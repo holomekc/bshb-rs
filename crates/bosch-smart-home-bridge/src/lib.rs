@@ -5,6 +5,7 @@ mod cert;
 mod client;
 mod error;
 mod pairing;
+mod polling;
 pub mod tls;
 
 pub use cert::{CertificateOptions, ClientCertificate, KeyAlgorithm};
@@ -13,5 +14,6 @@ pub use client::{
 };
 pub use error::{Error, Result, ShcError};
 pub use pairing::{Pairing, PairingResponse, generate_identifier};
+pub use polling::{EventStream, LongPollConfig, PollItem};
 pub use reqwest::Method;
 pub use tls::{BOSCH_SHC_ROOT_CA_PEM, ServerVerification};
