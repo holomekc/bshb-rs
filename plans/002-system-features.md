@@ -33,3 +33,5 @@ Goal: expose controller-level features in HA (both MQTT and native): open window
 - No geofencing: the reference controller does not offer it; no code for features we cannot run.
 - Energy backfill only native (recorder statistics); MQTT cannot import history.
 - Live checks are read-only for alarm, firmware, reboot, heating schedules; a harmless config switch may be toggled and restored.
+- [x] Live follow-ups: counts render as `0`, message/incident timestamps RFC 3339.
+- [ ] Open: MQTT entity ids of the temperature-drop switches come out as `switch.<room>_<room>_temperaturabsenkung…` although name (`Temperaturabsenkung bei offenem Fenster`) and device (`<room>`) are right — find why HA doubles the room.

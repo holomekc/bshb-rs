@@ -33,6 +33,7 @@ mod intrusion;
 mod messages;
 mod software;
 mod states;
+mod time;
 mod triggers;
 
 use serde_json::{Map, Value};
@@ -352,6 +353,95 @@ mod tests {
             Some("rcc")
         );
         assert_eq!(room_device(&devices, "hz_3", &["RoomClimateControl"]), None);
+    }
+
+    #[test]
+    fn counts_are_whole_numbers() {
+        let mut system = SystemStates::new();
+        let entry = json!([{"identifier": "x", "name": "x"}]);
+        system.insert_source(
+            OPEN_WINDOWS,
+            200,
+            json!({"allDoors": entry, "allWindows": entry, "allOthers": entry}),
+        );
+        system.insert_source(INTRUSION_SYSTEM, 200, json!({"@type": "systemState"}));
+        system.insert_source(MESSAGES, 200, json!([]));
+        let entities = system_entities("c", &system, &[]);
+        let counts = [
+            "open_doors",
+            "open_windows",
+            "open_others",
+            "security_gaps",
+            "messages",
+            "arming_time_remaining",
+        ];
+        for role in counts {
+            let e = entities.iter().find(|e| e.role == role);
+            assert_eq!(
+                e.and_then(|e| e.suggested_display_precision),
+                Some(0),
+                "{role}"
+            );
+        }
+    }
+
+    /// Room features sit on devices named after their room (room climate controls) or placed
+    /// in it: Home Assistant prefixes the device name, so the entity name must not repeat it.
+    #[test]
+    fn room_entities_do_not_repeat_the_room() {
+        use crate::translations::{Language, display_name};
+        let rcc = "roomClimateControl_hz_1";
+        let devices = vec![
+            json!({"id": rcc, "name": "Living room", "roomId": "hz_1", "deviceServiceIds": ["RoomClimateControl"]}),
+            json!({"id": "motion", "name": "Living room", "roomId": "hz_1", "deviceServiceIds": ["LatestMotion"]}),
+            json!({"id": "twinguard", "name": "Living room", "roomId": "hz_1", "deviceServiceIds": ["AirQualityLevel"]}),
+        ];
+        let mut system = SystemStates::new();
+        system.insert_source(
+            SCHEDULE_META,
+            200,
+            json!({rcc: [{"id": "s1", "name": "Living room"}]}),
+        );
+        system.insert_source(
+            TEMPERATURE_DROP,
+            200,
+            json!([{"@type": "roomTemperatureDropService", "roomId": "hz_1", "name": "Living room", "enabled": true}]),
+        );
+        system.insert_source(
+            MOTION_LIGHTS,
+            200,
+            json!([{"@type": "motionlight", "id": "motion", "motionDetectorId": "motion", "name": "Living room", "enabled": true}]),
+        );
+        system.insert_source(
+            AIR_PURITY_GUARDIAN,
+            200,
+            json!([{"@type": "airPurityGuardian", "id": "airPurityGuardian_hz_1", "name": "Living room", "enabled": true}]),
+        );
+        let room: Vec<EntityDescription> = system_entities("c", &system, &devices)
+            .into_iter()
+            .filter(|e| e.device_id != "c")
+            .collect();
+        let roles: Vec<&str> = room.iter().map(|e| e.role.as_str()).collect();
+        for role in [
+            "next_setpoint",
+            "next_change",
+            "away_mode",
+            "schedule",
+            "temperature_drop",
+            "motion_light",
+            "air_purity_guardian",
+        ] {
+            assert!(roles.contains(&role), "{role} missing in {roles:?}");
+        }
+        for e in &room {
+            assert_eq!(e.name, None, "{}", e.unique_id);
+            assert!(e.translation_key.is_some(), "{}", e.unique_id);
+            for language in [Language::En, Language::De] {
+                let name = display_name(e, language).unwrap_or_default();
+                assert!(!name.is_empty(), "{}", e.unique_id);
+                assert!(!name.contains("Living room"), "{}: {name}", e.unique_id);
+            }
+        }
     }
 
     #[test]

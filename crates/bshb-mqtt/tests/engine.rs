@@ -365,7 +365,7 @@ async fn attributes_are_published_on_their_topic() {
         h.publisher
             .last(config["state_topic"].as_str().unwrap())
             .as_deref(),
-        Some("0.0")
+        Some("0")
     );
 }
 

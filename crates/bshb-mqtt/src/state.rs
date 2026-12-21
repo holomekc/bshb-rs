@@ -92,7 +92,7 @@ fn plain(value: &HaValue) -> String {
 /// Finite numbers as JSON numbers, everything else unknown.
 fn number(n: f64) -> String {
     if n.is_finite() {
-        json!(n).to_string()
+        n.to_string()
     } else {
         UNKNOWN.to_owned()
     }
@@ -192,7 +192,8 @@ mod tests {
             "OFF"
         );
         assert_eq!(retained(Platform::Sensor, &HaValue::Number(21.5)), "21.5");
-        assert_eq!(retained(Platform::Sensor, &HaValue::Number(3.0)), "3.0");
+        assert_eq!(retained(Platform::Sensor, &HaValue::Number(3.0)), "3");
+        assert_eq!(retained(Platform::Sensor, &HaValue::Number(21.5)), "21.5");
         assert_eq!(
             retained(Platform::Sensor, &HaValue::Number(f64::NAN)),
             "None"

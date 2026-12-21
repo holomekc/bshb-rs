@@ -170,6 +170,8 @@ pub struct EntityDescription {
     pub enabled_by_default: bool,
     /// Only set when the entity has no device class.
     pub icon: Option<String>,
+    /// Decimals Home Assistant shows. Counts carry `Some(0)` and integral numbers; consumers
+    /// publishing text should write integral numbers without decimals (`3`, not `3.0`).
     pub suggested_display_precision: Option<u8>,
     /// Options of enum sensors and selects (lowercase snake keys).
     pub options: Vec<String>,

@@ -3,6 +3,7 @@
 
 use serde_json::{Map, Value, json};
 
+use super::time::rfc3339;
 use super::{
     INTRUSION_PROFILES, INTRUSION_SYSTEM, SystemStates, describe as system_entity, device_name,
     device_room, items, text,
@@ -37,6 +38,7 @@ pub(crate) fn describe(controller_id: &str, system: &SystemStates) -> Vec<Entity
     };
     let mut gaps = entity(GAPS, Platform::Sensor, &[INTRUSION_SYSTEM]);
     gaps.state_class = Some(StateClass::Measurement);
+    gaps.suggested_display_precision = Some(0);
     gaps.icon = Some("mdi:shield-alert-outline".to_owned());
     gaps.has_attributes = true;
 
@@ -62,6 +64,7 @@ pub(crate) fn describe(controller_id: &str, system: &SystemStates) -> Vec<Entity
     let mut arming = entity(ARMING, Platform::Sensor, &[INTRUSION_SYSTEM]);
     arming.device_class = Some("duration".to_owned());
     arming.unit = Some("s".to_owned());
+    arming.suggested_display_precision = Some(0);
 
     let mut incident = entity(INCIDENT, Platform::Event, &[INTRUSION_SYSTEM]);
     incident.icon = Some("mdi:shield-alert".to_owned());
@@ -177,10 +180,7 @@ pub(crate) fn attributes(role: &str, states: &ServiceStates) -> Option<Map<Strin
                 "type".to_owned(),
                 json!(text(incident, "type").map(option_key)),
             );
-            out.insert(
-                "time".to_owned(),
-                incident.get("time").cloned().unwrap_or(Value::Null),
-            );
+            out.insert("time".to_owned(), rfc3339(incident.get("time")));
             out.insert("location".to_owned(), json!(text(incident, "location")));
             out.insert(
                 "location_id".to_owned(),
@@ -324,6 +324,6 @@ mod tests {
         let attrs = attributes(INCIDENT, &states).unwrap_or_default();
         assert_eq!(attrs["trigger_name"], "Front door");
         assert_eq!(attrs["location"], "Hall");
-        assert_eq!(attrs["time"], 300);
+        assert_eq!(attrs["time"], "1970-01-01T00:00:00.300Z");
     }
 }

@@ -5,6 +5,7 @@ use std::collections::BTreeMap;
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value, json};
 
+use super::time::rfc3339;
 use super::{MESSAGES, SystemStates, describe as system_entity, device_name, items, text};
 use crate::entities::option_key;
 use crate::model::{
@@ -45,6 +46,7 @@ pub(crate) fn describe(controller_id: &str, system: &SystemStates) -> Vec<Entity
     );
     count.translation_key = Some(COUNT.to_owned());
     count.state_class = Some(StateClass::Measurement);
+    count.suggested_display_precision = Some(0);
     count.icon = Some("mdi:message-alert-outline".to_owned());
     count.has_attributes = true;
     let mut event = system_entity(
@@ -123,7 +125,7 @@ fn summary(message: &Value) -> Value {
         "category": category(message).map(option_key),
         "source_type": text(message, "sourceType").map(option_key),
         "source_id": text(message, "sourceId"),
-        "timestamp": message.get("timestamp"),
+        "timestamp": rfc3339(message.get("timestamp")),
     })
 }
 
@@ -255,7 +257,7 @@ mod tests {
             200,
             json!([
                 {"@type": "message", "id": "m-1", "messageCode": {"name": "UPDATE_SUCCESS", "category": "SW_UPDATE"},
-                 "sourceType": "CONTROLLER", "timestamp": 300, "arguments": {"version": "1.1"}},
+                 "sourceType": "CONTROLLER", "timestamp": 1_797_823_800_000_u64, "arguments": {"version": "1.1"}},
                 {"@type": "message", "id": "m-2", "messageCode": {"name": "DEVICE_UNAVAILABLE", "category": "WARNING"},
                  "sourceType": "DEVICE", "sourceId": "dev:1", "timestamp": 200, "arguments": {"deviceModel": "PLUG_COMPACT"}},
                 {"@type": "message", "id": "m 3", "messageCode": {"name": "INTRUSION_ALARM", "category": "ALARM"},
@@ -283,9 +285,11 @@ mod tests {
         );
         let attrs = attributes(EVENT, &states).unwrap_or_default();
         assert_eq!(attrs["code"], "update_success");
+        assert_eq!(attrs["timestamp"], "2026-12-21T03:30:00Z");
         assert_eq!(attrs["arguments"], json!({"version": "1.1"}));
         let list = attributes(COUNT, &states).unwrap_or_default();
         assert_eq!(list["messages"][1]["source_id"], "dev:1");
+        assert_eq!(list["messages"][1]["timestamp"], "1970-01-01T00:00:00.200Z");
         assert!(describe("c", &SystemStates::new()).is_empty());
     }
 

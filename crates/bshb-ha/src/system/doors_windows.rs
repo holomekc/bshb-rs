@@ -36,6 +36,7 @@ pub(crate) fn describe(controller_id: &str, system: &SystemStates) -> Vec<Entity
         );
         e.translation_key = Some(role.clone());
         e.state_class = Some(StateClass::Measurement);
+        e.suggested_display_precision = Some(0);
         e.icon = Some((*icon).to_owned());
         e.has_attributes = true;
         out.push(e);

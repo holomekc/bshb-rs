@@ -2846,6 +2846,7 @@
     },
     "state_class": "measurement",
     "state_topic": "bshb/00-00-00-00-00-01/doors_windows_open_windows",
+    "suggested_display_precision": 0,
     "unique_id": "bshb_00-00-00-00-00-01_doors_windows_open_windows"
   },
   "homeassistant/sensor/bshb/00-00-00-00-00-01_messages_messages/config": {
@@ -2874,6 +2875,7 @@
     },
     "state_class": "measurement",
     "state_topic": "bshb/00-00-00-00-00-01/messages_messages",
+    "suggested_display_precision": 0,
     "unique_id": "bshb_00-00-00-00-00-01_messages_messages"
   },
   "homeassistant/sensor/bshb/hdm_ZigBee_0000000000000001_CommunicationQuality_communication_quality/config": {
