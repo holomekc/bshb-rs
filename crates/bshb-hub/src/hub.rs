@@ -282,17 +282,24 @@ async fn refresh(shared: &Shared) -> Option<Update> {
 }
 
 /// Records online state and error; returns the update to deliver, if anything changed.
+///
+/// Logs only after releasing the lock: a log subscriber may block (Python logging waits for
+/// the interpreter lock, which a caller of [`Hub::online`] may hold while waiting for this one).
 fn set_status(shared: &Shared, applied: Applied, error: Option<ControllerError>) -> Option<Update> {
-    let mut status = lock(&shared.status);
     let online = error.is_none();
-    let status_changed = status.online != online || status.error != error;
-    if status.online && !online {
+    let (was_online, status_changed) = {
+        let mut status = lock(&shared.status);
+        let was_online = status.online;
+        let status_changed = was_online != online || status.error != error;
+        status.online = online;
+        status.error.clone_from(&error);
+        (was_online, status_changed)
+    };
+    if was_online && !online {
         tracing::info!(error = ?error.as_ref().map(ToString::to_string), "controller unavailable");
-    } else if !status.online && online {
+    } else if !was_online && online {
         tracing::info!("controller available again");
     }
-    status.online = online;
-    status.error.clone_from(&error);
     (status_changed || !applied.is_empty()).then_some(Update {
         changed: applied.changed,
         structure_changed: applied.structure_changed,
