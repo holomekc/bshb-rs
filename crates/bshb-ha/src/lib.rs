@@ -10,6 +10,9 @@
 //!   [`user_defined_state_entities`] for controller-level entities.
 //! - [`value`]: current value of an entity from its device's [`ServiceStates`].
 //! - [`command`]: SHC requests for a Home Assistant command.
+//! - [`system_entities`], [`SystemStates`], [`repair_issues`], [`device_triggers`],
+//!   [`energy_statistics`]: controller-level features beyond device services (see the
+//!   `system` module docs on [`SystemStates`] and [`system_sources`]).
 //! - `translations/en.json`, `translations/de.json`: entity names and enum states, also
 //!   available through [`entity_name`], [`state_label`] and [`display_name`].
 
@@ -26,6 +29,7 @@ mod model;
 mod schema;
 mod spec;
 mod states;
+mod system;
 mod translations;
 mod value;
 
@@ -36,9 +40,14 @@ pub use entities::entities;
 pub use model::{
     AlarmState, ClimateValue, ColorMode, Command, CommandError, CoverState, CoverValue,
     EntityCategory, EntityDescription, EventValue, Features, HaCommand, HaValue, HvacAction,
-    HvacMode, LightOn, LightValue, Method, Platform, StateClass,
+    HvacMode, LightOn, LightValue, Method, Platform, StateClass, UpdateValue,
 };
 pub use states::ServiceStates;
+pub use system::{
+    DeviceTrigger, IssueSeverity, RepairIssue, Sample, StatisticPoint, SystemSource, SystemStates,
+    attributes, device_triggers, energy_statistics, history_samples, refresh_after, repair_issues,
+    system_entities, system_sources,
+};
 pub use translations::{Language, display_name, entity_name, state_label};
 pub use value::value;
 

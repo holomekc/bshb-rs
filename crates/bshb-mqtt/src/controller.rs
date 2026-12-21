@@ -106,6 +106,7 @@ impl Controller for BshcClient {
         let method = match command.method() {
             bshb_ha::Method::Post => Method::POST,
             bshb_ha::Method::Put => Method::PUT,
+            bshb_ha::Method::Delete => Method::DELETE,
         };
         let path = format!("{API_ROOT}{}", command.path());
         tracing::debug!(%method, %path, body = ?command.body(), "sending command");

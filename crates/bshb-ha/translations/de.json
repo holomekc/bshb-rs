@@ -1,6 +1,9 @@
 {
   "entity": {
     "binary_sensor": {
+      "any_open": {
+        "name": "Tür oder Fenster offen"
+      },
       "child_lock": {
         "name": "Kindersicherung"
       },
@@ -12,6 +15,12 @@
       },
       "privacy_mode": {
         "name": "Privatsphäre-Modus"
+      },
+      "security_gap": {
+        "name": "Sicherheitslücke"
+      },
+      "smoke_system": {
+        "name": "Rauchwarnsystem"
       },
       "ventilation": {
         "name": "Lüften"
@@ -26,9 +35,27 @@
       },
       "start_leakage_test": {
         "name": "Wassermeldertest starten"
+      },
+      "water_alarm_mute": {
+        "name": "Wasseralarm stummschalten"
       }
     },
     "event": {
+      "alarm_incident": {
+        "name": "Alarmereignis",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "alarm_muted": "Alarm stummgeschaltet",
+              "high_priority_alarm": "Alarm mit hoher Priorität",
+              "intrusion_detected": "Einbruch erkannt",
+              "sabotage_detected": "Sabotage erkannt",
+              "system_armed": "System scharf geschaltet",
+              "system_disarmed": "System unscharf geschaltet"
+            }
+          }
+        }
+      },
       "button": {
         "name": "Taste",
         "state_attributes": {
@@ -46,6 +73,20 @@
               "upper_left_button_press_short": "Taste oben links, kurz gedrückt",
               "upper_right_button_press_long": "Taste oben rechts, lang gedrückt",
               "upper_right_button_press_short": "Taste oben rechts, kurz gedrückt"
+            }
+          }
+        }
+      },
+      "message": {
+        "name": "Meldung",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "alarm": "Alarm",
+              "error": "Fehler",
+              "info": "Information",
+              "sw_update": "Software-Update",
+              "warning": "Warnung"
             }
           }
         }
@@ -98,6 +139,17 @@
           "low": "Niedrig",
           "middle": "Mittel",
           "unknown": "Unbekannt"
+        }
+      },
+      "schedule": {
+        "name": "Heizprogramm",
+        "state": {
+          "custom_schedule_1": "Programm 1",
+          "custom_schedule_2": "Programm 2",
+          "custom_schedule_3": "Programm 3",
+          "custom_schedule_4": "Programm 4",
+          "custom_schedule_5": "Programm 5",
+          "system_schedule": "Standardprogramm"
         }
       },
       "smoke_sensitivity": {
@@ -155,6 +207,14 @@
       }
     },
     "sensor": {
+      "active_profile": {
+        "name": "Alarmprofil",
+        "state": {
+          "full_protection": "Vollschutz",
+          "individual_protection": "Individueller Schutz",
+          "partial_protection": "Teilschutz"
+        }
+      },
       "air_quality": {
         "name": "Luftqualität",
         "state": {
@@ -200,6 +260,9 @@
           "pre_alarm": "Voralarm"
         }
       },
+      "arming_time_remaining": {
+        "name": "Zeit bis scharf"
+      },
       "communication_quality": {
         "name": "Verbindungsqualität",
         "state": {
@@ -235,6 +298,24 @@
           "success": "Erfolgreich"
         }
       },
+      "messages": {
+        "name": "Meldungen"
+      },
+      "next_change": {
+        "name": "Nächste Temperaturänderung"
+      },
+      "next_setpoint": {
+        "name": "Nächste Solltemperatur"
+      },
+      "open_doors": {
+        "name": "Offene Türen"
+      },
+      "open_others": {
+        "name": "Weitere offene Kontakte"
+      },
+      "open_windows": {
+        "name": "Offene Fenster"
+      },
       "purity_rating": {
         "name": "Bewertung Luftreinheit",
         "state": {
@@ -242,6 +323,9 @@
           "good": "Gut",
           "medium": "Mittel"
         }
+      },
+      "security_gaps": {
+        "name": "Sicherheitslücken"
       },
       "smoke_alarm_state": {
         "name": "Alarm",
@@ -301,11 +385,25 @@
       },
       "ventilation_delay": {
         "name": "Lüftungsverzögerung"
+      },
+      "water_alarm": {
+        "name": "Wasseralarm",
+        "state": {
+          "alarm_muted": "Stummgeschaltet",
+          "alarm_off": "Aus",
+          "water_alarm": "Wasseralarm"
+        }
       }
     },
     "switch": {
       "acoustic_signal": {
         "name": "Akustisches Signal"
+      },
+      "air_purity_guardian": {
+        "name": "Luftreinheitswächter"
+      },
+      "away_mode": {
+        "name": "Abwesenheitsmodus"
       },
       "bypass": {
         "name": "Alarm-Überbrückung"
@@ -325,8 +423,14 @@
       "energy_saving_mode": {
         "name": "Energiesparmodus"
       },
+      "heat_surplus": {
+        "name": "Wärmeüberschuss"
+      },
       "humidity_warning": {
         "name": "Feuchtigkeitswarnung"
+      },
+      "motion_light": {
+        "name": "Bewegungslicht"
       },
       "nightly_promise": {
         "name": "Nachtversprechen"
@@ -352,9 +456,26 @@
       "tamper_protection": {
         "name": "Sabotageschutz"
       },
+      "temperature_drop": {
+        "name": "Temperaturabsenkung bei offenem Fenster"
+      },
       "vibration_detection": {
         "name": "Erschütterungserkennung"
       }
+    }
+  },
+  "issues": {
+    "controller_message": {
+      "description": "Der Controller meldet {code} ({category}) für {device}. Das Beheben löscht die Meldung auf dem Controller.",
+      "title": "Controller-Meldung: {code}"
+    },
+    "device_unavailable": {
+      "description": "{device} ist für den Controller nicht erreichbar. Prüfe Stromversorgung oder Batterien; das Beheben löscht die Meldung auf dem Controller.",
+      "title": "Gerät nicht erreichbar: {device}"
+    },
+    "intrusion_alarm": {
+      "description": "Die Einbruchmeldeanlage hat Alarm ausgelöst. Das Beheben löscht die Meldung auf dem Controller.",
+      "title": "Einbruchalarm"
     }
   }
 }

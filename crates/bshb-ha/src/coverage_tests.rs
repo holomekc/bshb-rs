@@ -6,6 +6,7 @@ use serde_json::{Map, Value, json};
 
 use crate::model::{EntityDescription, Features, Platform};
 use crate::spec::{SPECS, When};
+use crate::system::{SystemStates, issue_keys, system_entities};
 use crate::{entities, schema};
 
 const EN: &str = include_str!("../translations/en.json");
@@ -79,7 +80,118 @@ fn all_entities() -> Vec<EntityDescription> {
         &every.into_iter().collect::<Vec<_>>(),
         "GENERIC",
     ));
+    out.extend(system_entities(
+        "controller",
+        &full_system(),
+        &system_devices(),
+    ));
     out
+}
+
+fn system_devices() -> Vec<Value> {
+    vec![
+        json!({"id": "rcc", "roomId": "r1", "deviceServiceIds": ["RoomClimateControl"]}),
+        json!({"id": "motion", "roomId": "r1", "deviceServiceIds": ["LatestMotion"]}),
+        json!({"id": "air", "roomId": "r1", "deviceServiceIds": ["AirQualityLevel"]}),
+    ]
+}
+
+/// System state with every source present and every enum-like option in use.
+fn full_system() -> SystemStates {
+    let contact = json!([{"identifier": "c", "name": "Contact", "roomName": "Room"}]);
+    let custom = json!({"ScheduleType": "CUSTOM"});
+    let sources = [
+        (
+            "/doors-windows/openwindows",
+            json!({
+                "allDoors": contact, "openDoors": contact, "allWindows": contact,
+                "openWindows": [], "allOthers": contact, "openOthers": []
+            }),
+        ),
+        (
+            "/intrusion/states/system",
+            json!({
+                "@type": "systemState",
+                "armingState": {"state": "SYSTEM_DISARMED"},
+                "alarmState": {"incidents": []},
+                "activeConfigurationProfile": {"profileId": "0"},
+                "securityGapState": {"securityGaps": []}
+            }),
+        ),
+        (
+            "/intrusion/profiles",
+            json!([{"id": "0"}, {"id": "1"}, {"id": "2"}]),
+        ),
+        (
+            "/messages",
+            json!([{"id": "m", "messageCode": {"name": "DEVICE_UNAVAILABLE", "category": "WARNING"}}]),
+        ),
+        (
+            "/information",
+            json!({"version": "1.0", "updateState": "NO_UPDATE_AVAILABLE"}),
+        ),
+        (
+            "/schedule/meta",
+            json!({"rcc": [
+                {"id": "s", "attributeExtensionMap": {"ScheduleType": "SYSTEM"}},
+                {"id": "c1", "attributeExtensionMap": custom},
+                {"id": "c2", "attributeExtensionMap": custom},
+                {"id": "c3", "attributeExtensionMap": custom},
+                {"id": "c4", "attributeExtensionMap": custom},
+                {"id": "c5", "attributeExtensionMap": custom}
+            ]}),
+        ),
+        (
+            "/automation/rules",
+            json!([{"id": "rule", "name": "Rule", "enabled": true}]),
+        ),
+        (
+            "/motionlights",
+            json!([{"id": "motion", "motionDetectorId": "motion", "enabled": true}]),
+        ),
+        (
+            "/wateralarm",
+            json!({"available": true, "state": "ALARM_OFF"}),
+        ),
+        (
+            "/smoke/states/system",
+            json!({"systemAvailability": {"available": true}}),
+        ),
+        ("/heatsurplus/status", json!({"active": false})),
+        (
+            "/airquality/airpurityguardian",
+            json!([{"id": "airPurityGuardian_r1", "enabled": true}]),
+        ),
+        ("/relay/boiler", json!([])),
+        (
+            "/climate/temperaturedropservice",
+            json!([{"roomId": "r1", "enabled": true}]),
+        ),
+    ];
+    let mut system = SystemStates::new();
+    for (path, body) in sources {
+        assert!(system.insert_source(path, 200, body), "{path}");
+    }
+    system
+}
+
+#[test]
+fn every_system_source_is_covered() {
+    let covered: BTreeSet<String> =
+        system_entities("controller", &full_system(), &system_devices())
+            .into_iter()
+            .flat_map(|e| e.sources)
+            .collect();
+    for source in crate::system_sources() {
+        // the boiler relay lists devices only and has no state for an entity
+        if source.path != "/relay/boiler" {
+            assert!(
+                covered.contains(source.path),
+                "{} has no entity",
+                source.path
+            );
+        }
+    }
 }
 
 #[test]
@@ -99,14 +211,17 @@ fn every_schema_model_maps_with_unique_ids() {
         assert!(e.unique_id.starts_with(&e.device_id));
     }
     let platforms: BTreeSet<Platform> = all.iter().map(|e| e.platform).collect();
-    assert_eq!(platforms.len(), 11, "{platforms:?}");
+    assert_eq!(platforms.len(), 12, "{platforms:?}");
 }
 
 #[test]
 fn every_named_entity_has_a_name() {
     for e in all_entities() {
         assert!(
-            e.use_device_name || e.translation_key.is_some() || e.device_class.is_some(),
+            e.use_device_name
+                || e.name.is_some()
+                || e.translation_key.is_some()
+                || e.device_class.is_some(),
             "{} has no name",
             e.unique_id
         );
@@ -156,7 +271,11 @@ fn leaves(prefix: &str, value: &Value, out: &mut BTreeSet<String>) {
 
 #[test]
 fn translations_match_the_entities() {
-    let needed: BTreeSet<String> = all_entities().iter().flat_map(required).collect();
+    let mut needed: BTreeSet<String> = all_entities().iter().flat_map(required).collect();
+    for key in issue_keys() {
+        needed.insert(format!("issues.{key}.title"));
+        needed.insert(format!("issues.{key}.description"));
+    }
     for (lang, text) in [("en", EN), ("de", DE)] {
         let json: Value = serde_json::from_str(text).expect("valid json");
         let mut have = BTreeSet::new();

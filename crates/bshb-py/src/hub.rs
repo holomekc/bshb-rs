@@ -291,7 +291,10 @@ impl Hub {
 /// What changed since the previous update.
 #[pyclass(frozen, module = "bshb", get_all)]
 #[derive(Debug, Clone)]
-#[expect(clippy::struct_excessive_bools, reason = "independent flags read from Python")]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "independent flags read from Python"
+)]
 pub struct Update {
     /// Unique ids of entities whose value or availability may have changed.
     changed: BTreeSet<String>,

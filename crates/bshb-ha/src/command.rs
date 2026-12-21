@@ -5,7 +5,7 @@ use serde_json::{Map, Value, json};
 use crate::entities::option_key;
 use crate::model::{Command, CommandError, EntityDescription, HaCommand, Method};
 use crate::spec::{self, Kind};
-use crate::{alarm, climate, controller, cover, light, schema};
+use crate::{alarm, climate, controller, cover, light, schema, system};
 
 /// SHC requests that execute `cmd` on `entity`, in order. Only fields that are writable per
 /// schema are written.
@@ -14,13 +14,18 @@ pub fn command(entity: &EntityDescription, cmd: &HaCommand) -> Result<Vec<Comman
         return simple(spec.service, spec.kind, entity, cmd).map(|c| vec![c]);
     }
     match (entity.service_id.as_str(), entity.role.as_str()) {
-        (climate::SERVICE, climate::ROLE) => climate::command(entity, cmd).map(|c| vec![c]),
+        (climate::SERVICE, climate::ROLE) => match cmd {
+            HaCommand::SetTemporaryTemperature { .. } => system::temporary(entity, cmd),
+            _ => climate::command(entity, cmd),
+        }
+        .map(|c| vec![c]),
         (alarm::SERVICE, alarm::ROLE) => alarm::command(entity, cmd).map(|c| vec![c]),
         (cover::SERVICE, cover::ROLE) => cover::command(entity, cmd).map(|c| vec![c]),
         (_, light::ROLE) => light::command(entity, cmd),
         (_, controller::SCENARIO_ROLE | controller::USER_DEFINED_STATE_ROLE) => {
             controller::command(entity, cmd).map(|c| vec![c])
         }
+        _ if system::handles(entity) => system::command(entity, cmd, None),
         _ => Err(unsupported(entity, cmd)),
     }
 }

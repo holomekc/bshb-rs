@@ -93,6 +93,7 @@ pub(crate) fn value_to_py(py: Python<'_>, value: &HaValue) -> PyResult<Py<PyAny>
         HaValue::Cover(v) => serde_json::to_value(v).unwrap_or(Value::Null),
         HaValue::Light(v) => serde_json::to_value(v).unwrap_or(Value::Null),
         HaValue::Event(v) => serde_json::to_value(v).unwrap_or(Value::Null),
+        HaValue::Update(v) => serde_json::to_value(v).unwrap_or(Value::Null),
     };
     to_py(py, &json)
 }

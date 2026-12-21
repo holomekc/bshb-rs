@@ -1,0 +1,66 @@
+{
+  "devices": [
+    {"id": "roomClimateControl_hz_1", "name": "-RoomClimateControl-", "roomId": "hz_1", "deviceModel": "ROOM_CLIMATE_CONTROL", "deviceServiceIds": ["RoomClimateControl", "TemperatureLevel"]},
+    {"id": "hdm:ZigBee:0000000000000001", "name": "Living room window", "roomId": "hz_1", "deviceModel": "SWD2", "deviceServiceIds": ["ShutterContact", "Bypass"]},
+    {"id": "hdm:ZigBee:0000000000000002", "name": "Hall motion", "roomId": "hz_2", "deviceModel": "MD", "deviceServiceIds": ["LatestMotion"]}
+  ],
+  "rooms": [
+    {"id": "hz_1", "name": "Living room"},
+    {"id": "hz_2", "name": "Hall"}
+  ],
+  "services": [
+    {"id": "RoomClimateControl", "deviceId": "roomClimateControl_hz_1", "state": {"@type": "climateControlState", "away": false, "activeScheduleId": "schedule-2", "setpointTemperature": 21.0, "nextSetpointTemperature": 18.5, "nextSetPointTemperatureChange": "2026-01-01T22:00:00Z"}}
+  ],
+  "sources": {
+    "/doors-windows/openwindows": {
+      "allDoors": [{"identifier": "hdm:ZigBee:0000000000000003", "name": "Front door", "roomName": "Hall"}],
+      "openDoors": [],
+      "bypassedDoors": [],
+      "unknownDoors": [],
+      "allWindows": [{"identifier": "hdm:ZigBee:0000000000000001", "name": "Living room window", "roomName": "Living room"}],
+      "openWindows": [{"identifier": "hdm:ZigBee:0000000000000001", "name": "Living room window", "roomName": "Living room"}],
+      "bypassedWindows": [],
+      "unknownWindows": [],
+      "allOthers": [],
+      "openOthers": [],
+      "bypassedOthers": [],
+      "unknownOthers": []
+    },
+    "/intrusion/states/system": {
+      "@type": "systemState",
+      "systemAvailability": {"@type": "systemAvailabilityState", "available": true, "deleted": false},
+      "armingState": {"@type": "armingState", "state": "SYSTEM_DISARMED", "deleted": false},
+      "alarmState": {"@type": "alarmState", "value": "ALARM_OFF", "incidents": [], "deleted": false},
+      "activeConfigurationProfile": {"@type": "activeConfigurationProfile", "profileId": "1", "deleted": false},
+      "securityGapState": {"@type": "securityGapState", "securityGaps": [{"securityGapType": "OPEN", "deviceId": "hdm:ZigBee:0000000000000001", "deleted": false}], "deleted": false},
+      "deleted": false
+    },
+    "/intrusion/profiles": [
+      {"@type": "configurationProfile", "id": "0", "deleted": false},
+      {"@type": "configurationProfile", "id": "1", "deleted": false},
+      {"@type": "configurationProfile", "id": "2", "deleted": false}
+    ],
+    "/messages": [
+      {"@type": "message", "id": "00000000-0000-0000-0000-000000000001", "messageCode": {"name": "DEVICE_UNAVAILABLE", "category": "WARNING"}, "sourceType": "DEVICE", "sourceId": "hdm:ZigBee:0000000000000002", "timestamp": 1767225600000, "flags": [], "arguments": {"deviceName": "Hall motion"}}
+    ],
+    "/information": {"version": "10.0.0", "updateState": "UPDATE_AVAILABLE", "availableSoftwareVersion": "10.1.0"},
+    "/schedule/meta": {
+      "roomClimateControl_hz_1": [
+        {"id": "schedule-1", "attributeExtensionMap": {"ScheduleType": "SYSTEM", "ClimateRoomControlMode": "HEATING"}},
+        {"id": "schedule-2", "name": "Weekdays", "attributeExtensionMap": {"ScheduleType": "CUSTOM", "ClimateRoomControlMode": "HEATING"}},
+        {"id": "schedule-3", "attributeExtensionMap": {"ScheduleType": "CUSTOM", "ClimateRoomControlMode": "HEATING"}}
+      ]
+    },
+    "/automation/rules": [
+      {"@type": "automationRule", "id": "rule-1", "name": "Evening", "enabled": true, "deleted": false}
+    ],
+    "/motionlights": [
+      {"@type": "motionlight", "id": "hdm:ZigBee:0000000000000002", "motionDetectorId": "hdm:ZigBee:0000000000000002", "enabled": false}
+    ],
+    "/wateralarm": {"available": false},
+    "/smoke/states/system": {"systemAvailability": {"available": true}},
+    "/climate/temperaturedropservice": [
+      {"@type": "roomTemperatureDropService", "roomId": "hz_1", "configuration": {"enabled": true}}
+    ]
+  }
+}

@@ -17,6 +17,9 @@ pub(crate) struct Schema {
     pub(crate) devices: BTreeMap<String, DeviceSchema>,
     #[serde(default)]
     pub(crate) services: BTreeMap<String, ServiceSchema>,
+    /// Other `@type` objects (controller resources such as `automationRule`).
+    #[serde(default)]
+    pub(crate) types: BTreeMap<String, TypeSchema>,
     #[cfg(test)]
     #[serde(default)]
     pub(crate) endpoints: Vec<String>,
@@ -39,6 +42,12 @@ pub(crate) struct ServiceSchema {
     pub(crate) fields: BTreeMap<String, FieldSchema>,
     #[serde(default)]
     pub(crate) operations: Vec<String>,
+}
+
+#[derive(Debug, Default, Deserialize)]
+pub(crate) struct TypeSchema {
+    #[serde(default)]
+    pub(crate) fields: BTreeMap<String, FieldSchema>,
 }
 
 #[derive(Debug, Default, Deserialize)]
@@ -93,6 +102,26 @@ pub(crate) fn is_integer(service_id: &str, field_name: &str) -> bool {
 
 pub(crate) fn state_type(service_id: &str) -> Option<&'static str> {
     service(service_id).and_then(|s| s.state_type.as_deref())
+}
+
+/// Raw enum values of a field of the `@type` object `type_name` (empty if none).
+pub(crate) fn type_enum_values(type_name: &str, field_name: &str) -> &'static [String] {
+    schema()
+        .types
+        .get(type_name)
+        .and_then(|t| t.fields.get(field_name))
+        .and_then(|f| f.values.as_deref())
+        .unwrap_or(&[])
+}
+
+/// A field of the `@type` object `type_name` may be written when it exists and is not
+/// explicitly read-only.
+pub(crate) fn is_type_field_writable(type_name: &str, field_name: &str) -> bool {
+    schema()
+        .types
+        .get(type_name)
+        .and_then(|t| t.fields.get(field_name))
+        .is_some_and(|f| f.access.as_deref() != Some("r"))
 }
 
 pub(crate) fn has_operation(service_id: &str, operation: &str) -> bool {
@@ -151,5 +180,19 @@ mod tests {
         assert!(!has_endpoint("POST", "/intrusion/actions/explode"));
         assert!(is_integer("DisplayConfiguration", "displayBrightness"));
         assert!(!is_integer("TemperatureOffset", "offset"));
+    }
+
+    #[test]
+    fn type_fields() {
+        assert_eq!(
+            type_enum_values("waterAlarmSystemState", "state"),
+            ["ALARM_MUTED", "ALARM_OFF", "WATER_ALARM"]
+        );
+        assert!(type_enum_values("waterAlarmSystemState", "missing").is_empty());
+        assert!(is_type_field_writable("automationRule", "enabled"));
+        // explicitly read-only
+        assert!(!is_type_field_writable("waterAlarmSystemState", "state"));
+        assert!(!is_type_field_writable("automationRule", "noSuchField"));
+        assert!(!is_type_field_writable("noSuchType", "enabled"));
     }
 }

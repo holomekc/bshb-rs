@@ -6,7 +6,7 @@ use crate::entities::option_key;
 use crate::model::{EntityDescription, HaValue};
 use crate::spec::{self, Kind};
 use crate::states::ServiceStates;
-use crate::{alarm, climate, controller, cover, event, light};
+use crate::{alarm, climate, controller, cover, event, light, system};
 
 /// Current Home Assistant value of `entity`, computed from the states of its device (see
 /// [`EntityDescription::sources`]). Missing or unexpected data yields [`HaValue::Unknown`].
@@ -24,7 +24,7 @@ pub fn value(entity: &EntityDescription, states: &ServiceStates) -> HaValue {
         (_, controller::USER_DEFINED_STATE_ROLE) => {
             controller::user_defined_state_value(entity, states)
         }
-        _ => HaValue::Unknown,
+        _ => system::value(entity, states),
     }
 }
 

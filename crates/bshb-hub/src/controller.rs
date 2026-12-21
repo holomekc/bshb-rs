@@ -137,6 +137,7 @@ impl Controller for ShcController {
         let method = match method {
             Method::Post => bosch_smart_home_bridge::Method::POST,
             Method::Put => bosch_smart_home_bridge::Method::PUT,
+            Method::Delete => bosch_smart_home_bridge::Method::DELETE,
         };
         Box::pin(async move {
             self.client

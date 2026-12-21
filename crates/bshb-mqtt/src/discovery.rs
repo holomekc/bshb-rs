@@ -111,6 +111,12 @@ impl Discovery<'_> {
                 c.insert("command_topic".into(), command(None));
                 c.insert("payload_press".into(), json!("PRESS"));
             }
+            Platform::Update => {
+                c.insert("state_topic".into(), json!(state));
+                c.insert("command_topic".into(), command(None));
+                c.insert("payload_install".into(), json!("INSTALL"));
+                c.insert("device_class".into(), json!("firmware"));
+            }
             Platform::Number => {
                 c.insert("state_topic".into(), json!(state));
                 c.insert("command_topic".into(), command(None));

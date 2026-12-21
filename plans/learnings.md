@@ -1,1 +1,7 @@
 # Learnings (for flow:cleanup)
+- [ha] The schema has no `message` type: message categories (INFO, SW_UPDATE, WARNING, ERROR, ALARM) and `messageCode.name` values are not enumerated, so the mapping keeps them as constants with a fallback -> bshb-ha-mapping
+- [ha] `measurementsPage` histories only know TEMPERATURE, HUMIDITY, PURITY, QUALITY, ILLUMINANCE, LOUDNESS; there is no energy/power history, so `energy_statistics` needs counter samples collected by the consumer -> bshb-ha-mapping
+- [ha] `PresenceSimulationConfiguration` is not writable (`enabled` access r) and `/relay/boiler` lists device ids only: no presence simulation switch, no boiler entity -> bshb-ha-mapping
+- [ha] Full-resource PUTs (automation rules, motion lights, air purity guardians, temperature drop, schedule select) need the current document: they go through `SystemStates::command`; `bshb_ha::command` returns `CommandError::StateUnavailable` for them -> bshb-architecture
+- [ha] Adding `Platform`/`Method`/`HaValue`/`HaCommand` variants breaks bshb-mqtt's exhaustive matches (state.rs, discovery.rs, controller.rs); consider `#[non_exhaustive]` or update consumers in the same step -> bshb-architecture
+- [ha] Temperature drop documents keep `enabled` inside `configuration` (older shape: top level); unnamed schedules in `/schedule/meta` are common (all SYSTEM and some CUSTOM) and need fixed translated option keys -> bshb-ha-mapping

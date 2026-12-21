@@ -135,6 +135,7 @@ pub(crate) fn base(
         step: None,
         sources: vec![service_id.to_owned()],
         features: Features::None,
+        has_attributes: false,
     }
 }
 

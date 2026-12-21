@@ -18,6 +18,7 @@ pub enum Platform {
     Select,
     Sensor,
     Switch,
+    Update,
 }
 
 impl Platform {
@@ -35,6 +36,7 @@ impl Platform {
             Self::Select => "select",
             Self::Sensor => "sensor",
             Self::Switch => "switch",
+            Self::Update => "update",
         }
     }
 }
@@ -177,6 +179,9 @@ pub struct EntityDescription {
     /// Keys of the [`ServiceStates`](crate::ServiceStates) the value is computed from.
     pub sources: Vec<String>,
     pub features: Features,
+    /// The entity has extra state attributes, see [`attributes`](crate::attributes).
+    #[serde(default)]
+    pub has_attributes: bool,
 }
 
 /// Current Home Assistant value of an entity.
@@ -196,6 +201,8 @@ pub enum HaValue {
     Light(LightValue),
     /// Latest event; `id` changes with every new event (e.g. its timestamp).
     Event(EventValue),
+    /// Software update entity.
+    Update(UpdateValue),
 }
 
 #[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
@@ -232,6 +239,15 @@ pub struct EventValue {
     pub id: String,
 }
 
+/// State of an update entity.
+#[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
+pub struct UpdateValue {
+    pub installed_version: Option<String>,
+    /// Equals `installed_version` when no update is available.
+    pub latest_version: Option<String>,
+    pub in_progress: bool,
+}
+
 /// Parameters of a light `turn_on`.
 #[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
 pub struct LightOn {
@@ -263,6 +279,15 @@ pub enum HaCommand {
     /// 0 = closed, 100 = open.
     SetCoverPosition(u8),
     LightOn(LightOn),
+    /// Install the available software update (update entities).
+    Install,
+    /// Climate entities: hold `temperature` until `until` (RFC 3339 timestamp with offset, e.g.
+    /// `2026-12-21T18:00:00+01:00`), then return to the schedule. The consumer computes `until`
+    /// from the requested duration: this crate has no clock or time zone.
+    SetTemporaryTemperature {
+        temperature: f64,
+        until: String,
+    },
 }
 
 /// HTTP method of a [`Command`].
@@ -271,6 +296,7 @@ pub enum HaCommand {
 pub enum Method {
     Post,
     Put,
+    Delete,
 }
 
 impl Method {
@@ -278,6 +304,7 @@ impl Method {
         match self {
             Self::Post => "POST",
             Self::Put => "PUT",
+            Self::Delete => "DELETE",
         }
     }
 }
@@ -382,6 +409,10 @@ pub enum CommandError {
     InvalidOption(String),
     #[error("value {value} is outside {min}..={max}")]
     OutOfRange { value: f64, min: f64, max: f64 },
+    /// The command rewrites a controller resource whose current document is needed; use
+    /// [`SystemStates::command`](crate::SystemStates::command).
+    #[error("entity {unique_id} needs the current system state for this command")]
+    StateUnavailable { unique_id: String },
 }
 
 #[cfg(test)]

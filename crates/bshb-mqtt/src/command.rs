@@ -44,6 +44,7 @@ pub fn parse(
             _ => Err(invalid()),
         },
         (Platform::Button, None) => Ok(HaCommand::Press),
+        (Platform::Update, None) if text.eq_ignore_ascii_case("INSTALL") => Ok(HaCommand::Install),
         (Platform::Number, None) => float(text).map(HaCommand::SetValue).ok_or_else(invalid),
         (Platform::Select, None) if !text.is_empty() => {
             Ok(HaCommand::SelectOption(text.to_owned()))

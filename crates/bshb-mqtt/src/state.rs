@@ -62,6 +62,15 @@ pub fn payload(entity: &EntityDescription, value: &HaValue) -> StatePayload {
             HaValue::Alarm(state) => alarm(*state).to_owned(),
             _ => UNKNOWN.to_owned(),
         }),
+        Platform::Update => retained(match value {
+            HaValue::Update(u) => json!({
+                "installed_version": u.installed_version,
+                "latest_version": u.latest_version,
+                "in_progress": u.in_progress,
+            })
+            .to_string(),
+            _ => json!({"installed_version": null, "latest_version": null}).to_string(),
+        }),
         Platform::BinarySensor
         | Platform::Switch
         | Platform::Sensor

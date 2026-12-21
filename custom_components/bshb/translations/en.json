@@ -86,6 +86,9 @@
   },
   "entity": {
     "binary_sensor": {
+      "any_open": {
+        "name": "Door or window open"
+      },
       "child_lock": {
         "name": "Child lock"
       },
@@ -97,6 +100,12 @@
       },
       "privacy_mode": {
         "name": "Privacy mode"
+      },
+      "security_gap": {
+        "name": "Security gap"
+      },
+      "smoke_system": {
+        "name": "Smoke detection system"
       },
       "ventilation": {
         "name": "Ventilation"
@@ -111,9 +120,27 @@
       },
       "start_leakage_test": {
         "name": "Start leakage test"
+      },
+      "water_alarm_mute": {
+        "name": "Mute water alarm"
       }
     },
     "event": {
+      "alarm_incident": {
+        "name": "Alarm incident",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "alarm_muted": "Alarm muted",
+              "high_priority_alarm": "High-priority alarm",
+              "intrusion_detected": "Intrusion detected",
+              "sabotage_detected": "Sabotage detected",
+              "system_armed": "System armed",
+              "system_disarmed": "System disarmed"
+            }
+          }
+        }
+      },
       "button": {
         "name": "Button",
         "state_attributes": {
@@ -131,6 +158,20 @@
               "upper_left_button_press_short": "Upper left button, short press",
               "upper_right_button_press_long": "Upper right button, long press",
               "upper_right_button_press_short": "Upper right button, short press"
+            }
+          }
+        }
+      },
+      "message": {
+        "name": "Message",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "alarm": "Alarm",
+              "error": "Error",
+              "info": "Information",
+              "sw_update": "Software update",
+              "warning": "Warning"
             }
           }
         }
@@ -183,6 +224,17 @@
           "low": "Low",
           "middle": "Medium",
           "unknown": "Unknown"
+        }
+      },
+      "schedule": {
+        "name": "Heating schedule",
+        "state": {
+          "custom_schedule_1": "Schedule 1",
+          "custom_schedule_2": "Schedule 2",
+          "custom_schedule_3": "Schedule 3",
+          "custom_schedule_4": "Schedule 4",
+          "custom_schedule_5": "Schedule 5",
+          "system_schedule": "Default schedule"
         }
       },
       "smoke_sensitivity": {
@@ -240,6 +292,14 @@
       }
     },
     "sensor": {
+      "active_profile": {
+        "name": "Alarm profile",
+        "state": {
+          "full_protection": "Full protection",
+          "individual_protection": "Individual protection",
+          "partial_protection": "Partial protection"
+        }
+      },
       "air_quality": {
         "name": "Air quality",
         "state": {
@@ -285,6 +345,9 @@
           "pre_alarm": "Pre-alarm"
         }
       },
+      "arming_time_remaining": {
+        "name": "Time until armed"
+      },
       "communication_quality": {
         "name": "Communication quality",
         "state": {
@@ -320,6 +383,24 @@
           "success": "Successful"
         }
       },
+      "messages": {
+        "name": "Messages"
+      },
+      "next_change": {
+        "name": "Next temperature change"
+      },
+      "next_setpoint": {
+        "name": "Next target temperature"
+      },
+      "open_doors": {
+        "name": "Open doors"
+      },
+      "open_others": {
+        "name": "Other open contacts"
+      },
+      "open_windows": {
+        "name": "Open windows"
+      },
       "purity_rating": {
         "name": "Air purity rating",
         "state": {
@@ -327,6 +408,9 @@
           "good": "Good",
           "medium": "Medium"
         }
+      },
+      "security_gaps": {
+        "name": "Security gaps"
       },
       "smoke_alarm_state": {
         "name": "Alarm",
@@ -386,11 +470,25 @@
       },
       "ventilation_delay": {
         "name": "Ventilation delay"
+      },
+      "water_alarm": {
+        "name": "Water alarm",
+        "state": {
+          "alarm_muted": "Muted",
+          "alarm_off": "Off",
+          "water_alarm": "Water alarm"
+        }
       }
     },
     "switch": {
       "acoustic_signal": {
         "name": "Acoustic signal"
+      },
+      "air_purity_guardian": {
+        "name": "Air purity guardian"
+      },
+      "away_mode": {
+        "name": "Away mode"
       },
       "bypass": {
         "name": "Alarm bypass"
@@ -410,8 +508,14 @@
       "energy_saving_mode": {
         "name": "Energy saving mode"
       },
+      "heat_surplus": {
+        "name": "Heat surplus"
+      },
       "humidity_warning": {
         "name": "Humidity warning"
+      },
+      "motion_light": {
+        "name": "Motion light"
       },
       "nightly_promise": {
         "name": "Nightly promise"
@@ -436,6 +540,9 @@
       },
       "tamper_protection": {
         "name": "Tamper protection"
+      },
+      "temperature_drop": {
+        "name": "Temperature drop when window open"
       },
       "vibration_detection": {
         "name": "Vibration detection"
