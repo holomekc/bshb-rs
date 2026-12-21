@@ -81,13 +81,21 @@ pub(crate) fn enum_values(service_id: &str, field_name: &str) -> &'static [Strin
         .unwrap_or(&[])
 }
 
+/// Known schema gap: fields the controller accepts in `PUT …/state` although the schema marks
+/// them read-only (switching the presence simulation on and off).
+const WRITABLE_DESPITE_SCHEMA: &[(&str, &str)] = &[("PresenceSimulationConfiguration", "enabled")];
+
 /// A field can be written with `PUT …/state` when its service is writable, the service has a
 /// state `@type` and the field is not explicitly read-only (`access: "r"`). Unknown access
-/// (`null`) of a writable service counts as writable.
+/// (`null`) of a writable service counts as writable. [`WRITABLE_DESPITE_SCHEMA`] only needs
+/// the field and the state `@type`.
 pub(crate) fn is_writable(service_id: &str, field_name: &str) -> bool {
     let Some(service) = service(service_id) else {
         return false;
     };
+    if WRITABLE_DESPITE_SCHEMA.contains(&(service_id, field_name)) {
+        return service.state_type.is_some() && service.fields.contains_key(field_name);
+    }
     service.writable
         && service.state_type.is_some()
         && service
@@ -168,6 +176,24 @@ mod tests {
         assert!(!is_writable("ImpulseSwitch", "impulseState"));
         assert!(!is_writable("RoomClimateControl", "noSuchField"));
         assert!(!is_writable("NoSuchService", "value"));
+        // known schema gap
+        assert!(is_writable("PresenceSimulationConfiguration", "enabled"));
+        assert!(!is_writable(
+            "PresenceSimulationConfiguration",
+            "runningStartTime"
+        ));
+    }
+
+    #[test]
+    fn writable_exceptions_are_still_needed() {
+        for (service_id, field_name) in WRITABLE_DESPITE_SCHEMA {
+            let service = service(service_id).expect("service exists");
+            let field = service.fields.get(*field_name).expect("field exists");
+            assert!(
+                !service.writable || field.access.as_deref() == Some("r"),
+                "{service_id}.{field_name} is writable per schema now: drop the exception"
+            );
+        }
     }
 
     #[test]

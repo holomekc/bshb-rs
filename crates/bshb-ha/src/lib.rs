@@ -8,7 +8,8 @@
 //! - [`ha_device`] / [`controller_device`]: device registry entries.
 //! - [`entities`]: entity descriptions of a device; [`scenario_entities`] and
 //!   [`user_defined_state_entities`] for controller-level entities.
-//! - [`value`]: current value of an entity from its device's [`ServiceStates`].
+//! - [`value`]: current value of an entity from its device's [`ServiceStates`];
+//!   [`expires_at`]: when a time-dependent value (motion hold) changes on its own.
 //! - [`command`]: SHC requests for a Home Assistant command.
 //! - [`system_entities`], [`SystemStates`], [`repair_issues`], [`device_triggers`]:
 //!   controller-level features beyond device services (see the
@@ -48,7 +49,7 @@ pub use system::{
     device_triggers, refresh_after, repair_issues, system_entities, system_sources,
 };
 pub use translations::{Language, display_name, entity_name, state_label};
-pub use value::value;
+pub use value::{expires_at, value};
 
 #[cfg(test)]
 mod coverage_tests;

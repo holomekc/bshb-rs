@@ -32,7 +32,7 @@ mod intrusion;
 mod messages;
 mod software;
 mod states;
-mod time;
+pub(crate) mod time;
 mod triggers;
 
 use serde_json::{Map, Value};

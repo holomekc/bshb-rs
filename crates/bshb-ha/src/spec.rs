@@ -24,6 +24,9 @@ pub(crate) enum Kind {
     OneOf(&'static str, &'static [&'static str]),
     /// Binary sensor from a boolean field.
     Flag(&'static str),
+    /// Binary sensor, on for `hold_ms` after the ISO 8601 timestamp in the field (the controller
+    /// only reports when something happened, not whether it is still going on).
+    Recent { field: &'static str, hold_ms: u64 },
     /// Binary sensor, on when `faults.entries[].type` contains one of the types (any if empty).
     /// A service without state has no faults.
     Fault(&'static [&'static str]),
@@ -61,7 +64,9 @@ impl Kind {
     pub(crate) fn platform(self) -> Platform {
         match self {
             Self::Measure(_) | Self::Enum(_) | Self::Timestamp(_) => Platform::Sensor,
-            Self::OneOf(..) | Self::Flag(_) | Self::Fault(_) => Platform::BinarySensor,
+            Self::OneOf(..) | Self::Flag(_) | Self::Recent { .. } | Self::Fault(_) => {
+                Platform::BinarySensor
+            }
             Self::SwitchEnum { .. } | Self::SwitchFlag(_) => Platform::Switch,
             Self::Number { .. } => Platform::Number,
             Self::Select { .. } => Platform::Select,
@@ -80,6 +85,7 @@ impl Kind {
             | Self::Timestamp(f)
             | Self::OneOf(f, _)
             | Self::Flag(f)
+            | Self::Recent { field: f, .. }
             | Self::SwitchFlag(f)
             | Self::SwitchEnum { field: f, .. }
             | Self::Number { field: f, .. }
@@ -239,6 +245,8 @@ const NOT_SWITCH_MODELS: &[&str] = &[
 const DOOR_PROFILES: &[&str] = &["ENTRANCE_DOOR", "FRENCH_WINDOW"];
 const LOW_BATTERY: &[&str] = &["LOW_BATTERY", "CRITICALLY_LOW_BATTERY"];
 const ANY_FAULT: &[&str] = &[];
+/// Motion detectors report motion only as it happens: shown as motion for this long.
+const MOTION_HOLD_MS: u64 = 3 * 60 * 1000;
 
 pub(crate) static SPECS: &[Spec] = &[
     // --- climate sensors and thermostat settings
@@ -456,6 +464,15 @@ pub(crate) static SPECS: &[Spec] = &[
     .config()
     .icon("mdi:tune-variant"),
     spec("SurveillanceAlarm", "alarm_state", Kind::Enum("value")).icon("mdi:alarm-light"),
+    // smoke of any detector (Twinguards have no alarm service of their own); muted = still on
+    spec(
+        "SurveillanceAlarm",
+        "smoke",
+        Kind::OneOf("value", &["ALARM_ON", "ALARM_MUTED"]),
+    )
+    .main()
+    .class("smoke")
+    .when(When::Models(&["SMOKE_DETECTION_SYSTEM"])),
     spec(
         "IntrusionDetectionControl",
         "mute",
@@ -634,21 +651,18 @@ pub(crate) static SPECS: &[Spec] = &[
         "temperature_rating",
         Kind::Enum("temperatureRating"),
     )
-    .disabled()
     .icon("mdi:thermometer-check"),
     spec(
         "AirQualityLevel",
         "humidity_rating",
         Kind::Enum("humidityRating"),
     )
-    .disabled()
     .icon("mdi:water-check"),
     spec(
         "AirQualityLevel",
         "purity_rating",
         Kind::Enum("purityRating"),
     )
-    .disabled()
     .icon("mdi:molecule-co2"),
     spec("SmokeDetectorCheck", "smoke_test", Kind::Enum("value"))
         .diagnostic()
@@ -682,6 +696,16 @@ pub(crate) static SPECS: &[Spec] = &[
         .class("smoke"),
     spec("Alarm", "smoke_alarm_state", Kind::Enum("value")).icon("mdi:alarm-light"),
     // --- motion detectors
+    spec(
+        "LatestMotion",
+        "motion_detected",
+        Kind::Recent {
+            field: "latestMotionDetected",
+            hold_ms: MOTION_HOLD_MS,
+        },
+    )
+    .main()
+    .class("motion"),
     spec(
         "LatestMotion",
         "last_motion",
@@ -801,9 +825,9 @@ pub(crate) static SPECS: &[Spec] = &[
     spec(
         "PresenceSimulationConfiguration",
         "presence_simulation",
-        Kind::Flag("enabled"),
+        Kind::SwitchFlag("enabled"),
     )
-    .class("running"),
+    .icon("mdi:home-clock"),
     spec(
         "VentilationDelay",
         "ventilation_delay",

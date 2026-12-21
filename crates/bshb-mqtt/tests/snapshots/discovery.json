@@ -750,6 +750,39 @@
     "state_topic": "bshb/hdm_ZigBee_000000000000000e/DeviceDefect_defect",
     "unique_id": "bshb_hdm:ZigBee:000000000000000e_DeviceDefect_defect"
   },
+  "homeassistant/binary_sensor/bshb/hdm_ZigBee_000000000000000e_LatestMotion_motion_detected/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/hdm_ZigBee_000000000000000e/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "device": {
+      "identifiers": [
+        "bshb_hdm:ZigBee:000000000000000e"
+      ],
+      "manufacturer": "Bosch",
+      "model": "MD",
+      "name": "Motion detector 1",
+      "serial_number": "000000000000000E",
+      "suggested_area": "Living room",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "device_class": "motion",
+    "name": null,
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "payload_off": "OFF",
+    "payload_on": "ON",
+    "state_topic": "bshb/hdm_ZigBee_000000000000000e/LatestMotion_motion_detected",
+    "unique_id": "bshb_hdm:ZigBee:000000000000000e_LatestMotion_motion_detected"
+  },
   "homeassistant/binary_sensor/bshb/hdm_ZigBee_000000000000000f_BatteryLevel_battery/config": {
     "availability": [
       {
@@ -782,37 +815,6 @@
     "payload_on": "ON",
     "state_topic": "bshb/hdm_ZigBee_000000000000000f/BatteryLevel_battery",
     "unique_id": "bshb_hdm:ZigBee:000000000000000f_BatteryLevel_battery"
-  },
-  "homeassistant/binary_sensor/bshb/presenceSimulationService_PresenceSimulationConfiguration_presence_simulation/config": {
-    "availability": [
-      {
-        "topic": "bshb/bridge/state"
-      },
-      {
-        "topic": "bshb/presenceSimulationService/availability"
-      }
-    ],
-    "availability_mode": "all",
-    "device": {
-      "identifiers": [
-        "bshb_presenceSimulationService"
-      ],
-      "manufacturer": "Bosch",
-      "model": "PRESENCE_SIMULATION_SERVICE",
-      "name": "Presence Simulation Service",
-      "via_device": "bshb_00-00-00-00-00-01"
-    },
-    "device_class": "running",
-    "name": "Presence simulation",
-    "origin": {
-      "name": "bshb-mqtt",
-      "support_url": "https://github.com/holomekc/bshb-rs",
-      "sw_version": "0.0.0-test"
-    },
-    "payload_off": "OFF",
-    "payload_on": "ON",
-    "state_topic": "bshb/presenceSimulationService/PresenceSimulationConfiguration_presence_simulation",
-    "unique_id": "bshb_presenceSimulationService_PresenceSimulationConfiguration_presence_simulation"
   },
   "homeassistant/binary_sensor/bshb/roomClimateControl_hz_1_RoomClimateControl_heat_demand/config": {
     "availability": [
@@ -1005,6 +1007,37 @@
     "payload_on": "ON",
     "state_topic": "bshb/roomClimateControl_hz_3/RoomClimateControl_ventilation",
     "unique_id": "bshb_roomClimateControl_hz_3_RoomClimateControl_ventilation"
+  },
+  "homeassistant/binary_sensor/bshb/smokeDetectionSystem_SurveillanceAlarm_smoke/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/smokeDetectionSystem/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "device": {
+      "identifiers": [
+        "bshb_smokeDetectionSystem"
+      ],
+      "manufacturer": "Bosch",
+      "model": "SMOKE_DETECTION_SYSTEM",
+      "name": "Smoke Detection System",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "device_class": "smoke",
+    "name": null,
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "payload_off": "OFF",
+    "payload_on": "ON",
+    "state_topic": "bshb/smokeDetectionSystem/SurveillanceAlarm_smoke",
+    "unique_id": "bshb_smokeDetectionSystem_SurveillanceAlarm_smoke"
   },
   "homeassistant/button/bshb/00-00-00-00-00-01_automation_rule_rule-1_automation_rule_trigger/config": {
     "availability": [
@@ -3721,7 +3754,6 @@
       "via_device": "bshb_00-00-00-00-00-01"
     },
     "device_class": "enum",
-    "enabled_by_default": false,
     "icon": "mdi:water-check",
     "name": "Humidity rating",
     "options": [
@@ -3792,7 +3824,6 @@
       "via_device": "bshb_00-00-00-00-00-01"
     },
     "device_class": "enum",
-    "enabled_by_default": false,
     "icon": "mdi:molecule-co2",
     "name": "Air purity rating",
     "options": [
@@ -3863,7 +3894,6 @@
       "via_device": "bshb_00-00-00-00-00-01"
     },
     "device_class": "enum",
-    "enabled_by_default": false,
     "icon": "mdi:thermometer-check",
     "name": "Temperature rating",
     "options": [
@@ -5440,6 +5470,38 @@
     "payload_on": "ON",
     "state_topic": "bshb/hdm_ZigBee_000000000000000f/Thermostat_child_lock",
     "unique_id": "bshb_hdm:ZigBee:000000000000000f_Thermostat_child_lock"
+  },
+  "homeassistant/switch/bshb/presenceSimulationService_PresenceSimulationConfiguration_presence_simulation/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/presenceSimulationService/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "command_topic": "bshb/presenceSimulationService/PresenceSimulationConfiguration_presence_simulation/set",
+    "device": {
+      "identifiers": [
+        "bshb_presenceSimulationService"
+      ],
+      "manufacturer": "Bosch",
+      "model": "PRESENCE_SIMULATION_SERVICE",
+      "name": "Presence Simulation Service",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "icon": "mdi:home-clock",
+    "name": "Presence simulation",
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "payload_off": "OFF",
+    "payload_on": "ON",
+    "state_topic": "bshb/presenceSimulationService/PresenceSimulationConfiguration_presence_simulation",
+    "unique_id": "bshb_presenceSimulationService_PresenceSimulationConfiguration_presence_simulation"
   },
   "homeassistant/switch/bshb/roomClimateControl_hz_1_RoomClimateControl_away_mode/config": {
     "availability": [

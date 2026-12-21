@@ -15,6 +15,7 @@ static NULL: Value = Value::Null;
 pub struct ServiceStates<'a> {
     states: BTreeMap<&'a str, &'a Value>,
     faults: BTreeMap<&'a str, &'a Value>,
+    now: Option<u64>,
 }
 
 impl<'a> ServiceStates<'a> {
@@ -47,6 +48,17 @@ impl<'a> ServiceStates<'a> {
     /// Sets the state object of `key` (a service id or another source key).
     pub fn insert(&mut self, key: &'a str, state: &'a Value) {
         self.states.insert(key, state);
+    }
+
+    /// The current time (milliseconds since the epoch) for values that depend on it, such as
+    /// motion that turns off after a hold time (see [`expires_at`](crate::expires_at)). Without
+    /// it such values are unknown.
+    pub fn set_now(&mut self, epoch_millis: u64) {
+        self.now = Some(epoch_millis);
+    }
+
+    pub(crate) fn now(&self) -> Option<u64> {
+        self.now
     }
 
     /// State of `key`; `Some(null)` when the service is present without state.

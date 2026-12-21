@@ -280,6 +280,8 @@ fn twinguard() {
         text("cold")
     );
     assert_eq!(inst.value(TWINGUARD, "humidity_rating"), text("good"));
+    assert_eq!(inst.value(TWINGUARD, "temperature_rating"), text("bad"));
+    assert_eq!(inst.value(TWINGUARD, "purity_rating"), text("good"));
     assert_eq!(inst.value(TWINGUARD, "smoke_test"), text("none"));
     assert_eq!(inst.value(TWINGUARD, "smoke_sensitivity"), text("middle"));
     assert_eq!(
@@ -301,6 +303,17 @@ fn motion_detector() {
     );
     assert_eq!(inst.value(MOTION, "last_motion"), Some(HaValue::Unknown));
     assert_eq!(inst.value(MOTION, "motion"), Some(HaValue::Unknown));
+    // no clock: unknown; a detector that never saw motion is off
+    assert_eq!(
+        inst.value(MOTION, "motion_detected"),
+        Some(HaValue::Unknown)
+    );
+    let sensor = inst
+        .entity(MOTION, "motion_detected")
+        .expect("motion sensor");
+    let mut states = ServiceStates::for_device(MOTION, &inst.services);
+    states.set_now(1_797_847_200_000);
+    assert_eq!(value(&sensor, &states), HaValue::Bool(false));
     assert_eq!(inst.value(MOTION, "defect"), Some(HaValue::Bool(false)));
     let motion = inst.entity(MOTION, "motion").expect("motion");
     assert_eq!(motion.platform, Platform::Event);
@@ -328,6 +341,11 @@ fn system_services() {
         text("alarm_off")
     );
     assert!(inst.entity("smokeDetectionSystem", "mute").is_some());
+    assert_eq!(
+        inst.value("smokeDetectionSystem", "smoke"),
+        Some(HaValue::Bool(false))
+    );
+    assert!(inst.entity(TWINGUARD, "smoke").is_none());
     assert_eq!(
         inst.value("presenceSimulationService", "presence_simulation"),
         Some(HaValue::Bool(false))

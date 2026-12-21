@@ -10,9 +10,6 @@
       "heat_demand": {
         "name": "Wärmebedarf"
       },
-      "presence_simulation": {
-        "name": "Anwesenheitssimulation"
-      },
       "privacy_mode": {
         "name": "Privatsphäre-Modus"
       },
@@ -440,6 +437,9 @@
       },
       "pre_alarm": {
         "name": "Voralarm"
+      },
+      "presence_simulation": {
+        "name": "Anwesenheitssimulation"
       },
       "push_notifications": {
         "name": "Push-Benachrichtigungen"
