@@ -1,0 +1,31 @@
+[package]
+name = "bshb-hub"
+description = "Live view of a Bosch Smart Home Controller as Home Assistant devices and entities: snapshot, push updates, commands"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[features]
+# `testing::FakeController`: an in-memory controller for tests of code that uses the hub.
+testing = []
+
+[dependencies]
+bosch-smart-home-bridge.workspace = true
+bshb-ha.workspace = true
+futures-core = "0.3"
+futures-util = { version = "0.3", default-features = false, features = ["std"] }
+rustls = { version = "0.23", default-features = false }
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tokio = { version = "1", default-features = false, features = ["macros", "rt", "sync", "time"] }
+tracing.workspace = true
+
+[dev-dependencies]
+bshb-hub = { path = ".", features = ["testing"] }
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "sync", "time", "test-util"] }
+
+[lints]
+workspace = true

@@ -9,3 +9,13 @@
 
 # Personal notes for Claude Code
 CLAUDE.local.md
+
+# Python: virtual environments, caches and built wheels
+.venv*/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+/dist/
+*.pyd
+*.so

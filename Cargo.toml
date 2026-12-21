@@ -10,7 +10,9 @@ license = "MIT"
 repository = "https://github.com/holomekc/bshb-rs"
 
 [workspace.dependencies]
+bosch-smart-home-bridge = { path = "crates/bosch-smart-home-bridge" }
 bshb-ha = { path = "crates/bshb-ha" }
+bshb-hub = { path = "crates/bshb-hub" }
 bshb-model = { path = "crates/bshb-model" }
 
 serde = { version = "1", features = ["derive"] }

@@ -1,0 +1,733 @@
+//! The cached documents of one controller and the Home Assistant view derived from them.
+
+use std::collections::{BTreeMap, BTreeSet};
+
+use bshb_ha::{
+    EntityDescription, HaDevice, HaValue, ServiceStates, controller_device, entities, ha_device,
+    is_available, scenario_entities, user_defined_state_entities, user_defined_state_key,
+};
+use serde::Serialize;
+use serde_json::{Map, Value, json};
+
+/// Fallback controller id for an installation without devices.
+const DEFAULT_CONTROLLER_ID: &str = "controller";
+
+/// The documents the hub loads from the controller.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct Documents {
+    /// `/information`, if it could be read.
+    pub information: Option<Value>,
+    /// `/devices`.
+    pub devices: Vec<Value>,
+    /// `/services` (`DeviceServiceData` of all devices).
+    pub services: Vec<Value>,
+    /// `/rooms`.
+    pub rooms: Vec<Value>,
+    /// `/scenarios`.
+    pub scenarios: Vec<Value>,
+    /// `/userdefinedstates`.
+    pub user_defined_states: Vec<Value>,
+}
+
+impl Documents {
+    /// Reads the documents from one JSON object with the keys `information`, `devices`,
+    /// `services`, `rooms`, `scenarios` and `userdefinedstates` (missing keys are empty).
+    pub fn from_value(value: &Value) -> Self {
+        let list = |key: &str| {
+            value
+                .get(key)
+                .and_then(Value::as_array)
+                .cloned()
+                .unwrap_or_default()
+        };
+        Self {
+            information: value.get("information").filter(|v| !v.is_null()).cloned(),
+            devices: list("devices"),
+            services: list("services"),
+            rooms: list("rooms"),
+            scenarios: list("scenarios"),
+            user_defined_states: list("userdefinedstates"),
+        }
+    }
+}
+
+/// Devices and entities of the controller for Home Assistant.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct Snapshot {
+    /// The controller; every other device is attached to it.
+    pub controller: HaDevice,
+    /// Devices that have at least one entity, in controller order.
+    pub devices: Vec<HaDevice>,
+    /// Entities of the devices, then scenarios and user-defined states.
+    pub entities: Vec<EntityDescription>,
+}
+
+/// What applying an event or a refresh changed.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Applied {
+    /// Unique ids of entities whose value or availability may have changed.
+    pub changed: BTreeSet<String>,
+    /// Devices, scenarios or user-defined states were added, removed, renamed or moved,
+    /// or devices got other services: the snapshot is outdated.
+    pub structure_changed: bool,
+}
+
+impl Applied {
+    /// Adds `other` to this result.
+    pub fn merge(&mut self, other: Self) {
+        self.changed.extend(other.changed);
+        self.structure_changed |= other.structure_changed;
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.changed.is_empty() && !self.structure_changed
+    }
+}
+
+/// The cached documents of one controller.
+#[derive(Debug, Clone)]
+pub struct Installation {
+    controller_id: String,
+    information: Option<Value>,
+    devices: Vec<Value>,
+    /// `DeviceServiceData` keyed by (device id, service id).
+    services: BTreeMap<(String, String), Value>,
+    rooms: Vec<Value>,
+    scenarios: Vec<Value>,
+    user_defined_states: Vec<Value>,
+    index: Index,
+}
+
+/// Entities derived from the documents.
+#[derive(Debug, Clone, Default)]
+struct Index {
+    order: Vec<String>,
+    entities: BTreeMap<String, EntityDescription>,
+    /// (device id, source key) → unique ids.
+    by_source: BTreeMap<(String, String), Vec<String>>,
+    /// device id → unique ids.
+    by_device: BTreeMap<String, Vec<String>>,
+}
+
+/// What makes up the structure of an installation; a change outdates the snapshot.
+#[derive(Debug, PartialEq)]
+struct Structure(Vec<Value>);
+
+impl Installation {
+    pub fn new(documents: Documents) -> Self {
+        let mut this = Self {
+            controller_id: DEFAULT_CONTROLLER_ID.to_owned(),
+            information: None,
+            devices: Vec::new(),
+            services: BTreeMap::new(),
+            rooms: Vec::new(),
+            scenarios: Vec::new(),
+            user_defined_states: Vec::new(),
+            index: Index::default(),
+        };
+        this.load(documents);
+        this
+    }
+
+    fn load(&mut self, documents: Documents) {
+        self.controller_id = controller_id(&documents.devices);
+        self.information = documents.information;
+        self.devices = documents.devices;
+        self.services = documents
+            .services
+            .into_iter()
+            .filter_map(|s| Some((service_key(&s)?, s)))
+            .collect();
+        self.rooms = documents.rooms;
+        self.scenarios = documents.scenarios;
+        self.user_defined_states = documents
+            .user_defined_states
+            .into_iter()
+            .filter(|s| !is_deleted(s))
+            .collect();
+        self.reindex();
+    }
+
+    /// Id of the controller device (`rootDeviceId` of the devices).
+    pub fn controller_id(&self) -> &str {
+        &self.controller_id
+    }
+
+    pub fn snapshot(&self) -> Snapshot {
+        let controller = controller_device(&self.controller_id, self.information.as_ref());
+        let devices = self
+            .devices
+            .iter()
+            .filter_map(|d| ha_device(d, &self.rooms))
+            .filter(|d| d.id != self.controller_id && self.index.by_device.contains_key(&d.id))
+            .collect();
+        let entities = self
+            .index
+            .order
+            .iter()
+            .filter_map(|id| self.index.entities.get(id).cloned())
+            .collect();
+        Snapshot {
+            controller,
+            devices,
+            entities,
+        }
+    }
+
+    pub fn entity(&self, unique_id: &str) -> Option<&EntityDescription> {
+        self.index.entities.get(unique_id)
+    }
+
+    /// Unique ids of all entities, in snapshot order.
+    pub fn unique_ids(&self) -> impl Iterator<Item = &str> {
+        self.index.order.iter().map(String::as_str)
+    }
+
+    /// Current value of an entity; `None` for unknown unique ids.
+    pub fn value(&self, unique_id: &str) -> Option<HaValue> {
+        let entity = self.entity(unique_id)?;
+        let keys: Vec<String>;
+        let mut states = ServiceStates::new();
+        for service in self.device_services(&entity.device_id) {
+            states.insert_service(service);
+        }
+        if entity.device_id == self.controller_id {
+            keys = self
+                .user_defined_states
+                .iter()
+                .map(|s| user_defined_state_key(text(s, "id").unwrap_or_default()))
+                .collect();
+            for (key, state) in keys.iter().zip(&self.user_defined_states) {
+                states.insert(key, state);
+            }
+        }
+        Some(bshb_ha::value(entity, &states))
+    }
+
+    /// Whether a device is reachable; the controller always is.
+    pub fn is_available(&self, device_id: &str) -> bool {
+        device_id == self.controller_id || self.device(device_id).is_some_and(is_available)
+    }
+
+    /// Applies one long polling event.
+    pub fn apply(&mut self, event: &Value) -> Applied {
+        let before = self.structure();
+        let mut applied = Applied::default();
+        match text(event, "@type") {
+            Some("DeviceServiceData") => {
+                if let Some(key) = service_key(event) {
+                    applied.changed = self.ids_of_source(&key.0, &key.1);
+                    let merged = match self.services.get(&key) {
+                        Some(old) => merge_service(old, event),
+                        None => event.clone(),
+                    };
+                    self.services.insert(key, merged);
+                }
+            }
+            Some("device") => {
+                if let Some(id) = text(event, "id") {
+                    let status =
+                        |d: Option<&Value>| d.and_then(|d| text(d, "status")).map(str::to_owned);
+                    if status(self.device(id)) != status(Some(event)) || is_deleted(event) {
+                        applied.changed = self.ids_of_device(id);
+                    }
+                    upsert(&mut self.devices, event);
+                }
+            }
+            Some("room") => upsert(&mut self.rooms, event),
+            Some("scenario") => upsert(&mut self.scenarios, event),
+            Some("userDefinedState") => {
+                if let Some(id) = text(event, "id") {
+                    applied.changed =
+                        self.ids_of_source(&self.controller_id, &user_defined_state_key(id));
+                    upsert(&mut self.user_defined_states, event);
+                }
+            }
+            _ => {}
+        }
+        if self.structure() != before {
+            applied.structure_changed = true;
+            self.reindex();
+        }
+        applied
+    }
+
+    /// Replaces all documents with freshly loaded ones (after a resubscribe). Every entity
+    /// counts as changed.
+    pub fn replace(&mut self, documents: Documents) -> Applied {
+        let before = (self.controller_id.clone(), self.structure());
+        self.load(documents);
+        let structure_changed = before != (self.controller_id.clone(), self.structure());
+        Applied {
+            changed: self.index.order.iter().cloned().collect(),
+            structure_changed,
+        }
+    }
+
+    /// Devices with their service states and entity values, for diagnostics. Device ids
+    /// (they contain serial numbers) are replaced by `device_<n>`, the controller id by
+    /// `controller`.
+    pub fn diagnostics(&self) -> Value {
+        let devices: Vec<Value> = self
+            .devices
+            .iter()
+            .enumerate()
+            .filter_map(|(n, device)| {
+                let id = text(device, "id")?;
+                let services: Map<String, Value> = self
+                    .device_services(id)
+                    .filter_map(|s| {
+                        Some((
+                            text(s, "id")?.to_owned(),
+                            s.get("state").cloned().unwrap_or(Value::Null),
+                        ))
+                    })
+                    .collect();
+                let entities: Vec<Value> = self
+                    .ids_of_device(id)
+                    .iter()
+                    .filter_map(|uid| {
+                        let e = self.entity(uid)?;
+                        Some(json!({
+                            "platform": e.platform,
+                            "service": e.service_id,
+                            "role": e.role,
+                            "value": self.value(uid),
+                        }))
+                    })
+                    .collect();
+                Some(json!({
+                    "id": format!("device_{}", n + 1),
+                    "model": text(device, "deviceModel"),
+                    "manufacturer": text(device, "manufacturer"),
+                    "status": text(device, "status"),
+                    "services": services,
+                    "entities": entities,
+                }))
+            })
+            .collect();
+        let mut aliases: Vec<(String, String)> = self
+            .devices
+            .iter()
+            .enumerate()
+            .filter_map(|(n, d)| Some((text(d, "id")?.to_owned(), format!("device_{}", n + 1))))
+            .collect();
+        aliases.push((self.controller_id.clone(), "controller".to_owned()));
+        // Longer ids first, so an id that contains another one is replaced whole.
+        aliases.sort_by_key(|(id, _)| std::cmp::Reverse(id.len()));
+        let mut diagnostics = json!({
+            "information": self.information.as_ref().map(|i| json!({"version": text(i, "version")})),
+            "devices": devices,
+            "scenarios": self.scenarios.len(),
+            "user_defined_states": self.user_defined_states.len(),
+            "entities": self.index.order.len(),
+        });
+        anonymize(&mut diagnostics, &aliases);
+        diagnostics
+    }
+
+    fn device(&self, id: &str) -> Option<&Value> {
+        self.devices.iter().find(|d| text(d, "id") == Some(id))
+    }
+
+    fn device_services<'a>(&'a self, device_id: &'a str) -> impl Iterator<Item = &'a Value> {
+        self.services
+            .range((device_id.to_owned(), String::new())..)
+            .take_while(move |((device, _), _)| device == device_id)
+            .map(|(_, service)| service)
+    }
+
+    fn ids_of_source(&self, device_id: &str, source: &str) -> BTreeSet<String> {
+        self.index
+            .by_source
+            .get(&(device_id.to_owned(), source.to_owned()))
+            .into_iter()
+            .flatten()
+            .cloned()
+            .collect()
+    }
+
+    fn ids_of_device(&self, device_id: &str) -> BTreeSet<String> {
+        self.index
+            .by_device
+            .get(device_id)
+            .into_iter()
+            .flatten()
+            .cloned()
+            .collect()
+    }
+
+    fn structure(&self) -> Structure {
+        let pick = |doc: &Value, keys: &[&str]| -> Value {
+            let mut picked = Map::new();
+            for key in keys {
+                if let Some(v) = doc.get(*key) {
+                    picked.insert((*key).to_owned(), v.clone());
+                }
+            }
+            Value::Object(picked)
+        };
+        let devices = self.devices.iter().map(|d| {
+            pick(
+                d,
+                &[
+                    "id",
+                    "name",
+                    "roomId",
+                    "deviceModel",
+                    "profile",
+                    "deviceServiceIds",
+                    "rootDeviceId",
+                ],
+            )
+        });
+        let named = |docs: &[Value]| {
+            docs.iter()
+                .map(|d| pick(d, &["id", "name"]))
+                .collect::<Vec<_>>()
+        };
+        let mut parts: Vec<Value> = devices.collect();
+        parts.push(Value::Array(named(&self.scenarios)));
+        parts.push(Value::Array(named(&self.user_defined_states)));
+        Structure(parts)
+    }
+
+    fn reindex(&mut self) {
+        let services: Vec<Value> = self.services.values().cloned().collect();
+        let mut described: Vec<EntityDescription> = self
+            .devices
+            .iter()
+            .flat_map(|device| entities(device, &services))
+            .collect();
+        described.extend(scenario_entities(&self.controller_id, &self.scenarios));
+        described.extend(user_defined_state_entities(
+            &self.controller_id,
+            &self.user_defined_states,
+        ));
+        let mut index = Index::default();
+        for entity in described {
+            if index.entities.contains_key(&entity.unique_id) {
+                continue;
+            }
+            let id = entity.unique_id.clone();
+            for source in &entity.sources {
+                index
+                    .by_source
+                    .entry((entity.device_id.clone(), source.clone()))
+                    .or_default()
+                    .push(id.clone());
+            }
+            index
+                .by_device
+                .entry(entity.device_id.clone())
+                .or_default()
+                .push(id.clone());
+            index.order.push(id.clone());
+            index.entities.insert(id, entity);
+        }
+        self.index = index;
+    }
+}
+
+/// Replaces every occurrence of an id in the strings of `value` by its alias.
+fn anonymize(value: &mut Value, aliases: &[(String, String)]) {
+    match value {
+        Value::String(s) => {
+            for (id, alias) in aliases {
+                if !id.is_empty() && s.contains(id.as_str()) {
+                    *s = s.replace(id.as_str(), alias);
+                }
+            }
+        }
+        Value::Array(items) => items.iter_mut().for_each(|v| anonymize(v, aliases)),
+        Value::Object(map) => map.values_mut().for_each(|v| anonymize(v, aliases)),
+        _ => {}
+    }
+}
+
+fn text<'a>(value: &'a Value, key: &str) -> Option<&'a str> {
+    value.get(key).and_then(Value::as_str)
+}
+
+fn is_deleted(value: &Value) -> bool {
+    value.get("deleted").and_then(Value::as_bool) == Some(true)
+}
+
+fn service_key(service: &Value) -> Option<(String, String)> {
+    Some((
+        text(service, "deviceId")?.to_owned(),
+        text(service, "id")?.to_owned(),
+    ))
+}
+
+/// The most common `rootDeviceId` of the devices.
+fn controller_id(devices: &[Value]) -> String {
+    let mut counts: BTreeMap<&str, usize> = BTreeMap::new();
+    for root in devices.iter().filter_map(|d| text(d, "rootDeviceId")) {
+        *counts.entry(root).or_default() += 1;
+    }
+    counts
+        .into_iter()
+        .max_by_key(|(_, count)| *count)
+        .map_or_else(
+            || DEFAULT_CONTROLLER_ID.to_owned(),
+            |(root, _)| root.to_owned(),
+        )
+}
+
+/// An event carries the current state and faults of a service; other fields (operations)
+/// are kept from the cached document when the event lacks them.
+fn merge_service(old: &Value, event: &Value) -> Value {
+    let mut merged = event.clone();
+    if let (Some(merged), Some(old)) = (merged.as_object_mut(), old.as_object()) {
+        for (key, value) in old {
+            if key != "state" && key != "faults" && !merged.contains_key(key) {
+                merged.insert(key.clone(), value.clone());
+            }
+        }
+    }
+    merged
+}
+
+/// Replaces the document with the same id, appends a new one, removes a deleted one.
+fn upsert(docs: &mut Vec<Value>, doc: &Value) {
+    let Some(id) = text(doc, "id") else {
+        return;
+    };
+    let position = docs.iter().position(|d| text(d, "id") == Some(id));
+    match (position, is_deleted(doc)) {
+        (Some(i), true) => {
+            docs.remove(i);
+        }
+        (Some(i), false) => docs[i] = doc.clone(),
+        (None, false) => docs.push(doc.clone()),
+        (None, true) => {}
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use bshb_ha::{AlarmState, Platform};
+
+    use super::*;
+
+    const ROOT: &str = "00-00-00-00-00-01";
+    const PLUG: &str = "hdm:ZigBee:0000000000000010";
+    const PLUG_SWITCH: &str = "hdm:ZigBee:0000000000000010_PowerSwitch_switch";
+
+    fn plug(status: &str) -> Value {
+        json!({"@type": "device", "id": PLUG, "rootDeviceId": ROOT, "deviceModel": "PLUG_COMPACT",
+            "name": "Plug", "roomId": "hz_1", "status": status, "manufacturer": "BOSCH",
+            "deviceServiceIds": ["PowerSwitch"]})
+    }
+
+    fn power(on: bool) -> Value {
+        json!({"@type": "DeviceServiceData", "id": "PowerSwitch", "deviceId": PLUG,
+            "state": {"@type": "powerSwitchState", "switchState": if on { "ON" } else { "OFF" }}})
+    }
+
+    fn documents() -> Documents {
+        Documents {
+            information: Some(json!({"version": "10.0"})),
+            devices: vec![plug("AVAILABLE")],
+            services: vec![power(false)],
+            rooms: vec![json!({"@type": "room", "id": "hz_1", "name": "Kitchen"})],
+            scenarios: vec![json!({"@type": "scenario", "id": "s1", "name": "Movie"})],
+            user_defined_states: vec![
+                json!({"@type": "userDefinedState", "id": "u1", "name": "Guests", "state": true}),
+                json!({"@type": "userDefinedState", "id": "u2", "name": "Old", "state": true, "deleted": true}),
+            ],
+        }
+    }
+
+    fn fixture() -> Installation {
+        let value: Value = serde_json::from_str(include_str!(
+            "../../bshb-ha/tests/fixtures/installation.json"
+        ))
+        .unwrap();
+        Installation::new(Documents::from_value(&value))
+    }
+
+    #[test]
+    fn snapshot_has_controller_devices_and_entities() {
+        let inst = Installation::new(documents());
+        assert_eq!(inst.controller_id(), ROOT);
+        let snapshot = inst.snapshot();
+        assert_eq!(snapshot.controller.id, ROOT);
+        assert_eq!(snapshot.controller.sw_version.as_deref(), Some("10.0"));
+        assert_eq!(snapshot.devices.len(), 1);
+        assert_eq!(
+            snapshot.devices[0].suggested_area.as_deref(),
+            Some("Kitchen")
+        );
+        assert_eq!(snapshot.devices[0].via_device.as_deref(), Some(ROOT));
+        let ids: Vec<&str> = snapshot
+            .entities
+            .iter()
+            .map(|e| e.unique_id.as_str())
+            .collect();
+        assert!(ids.contains(&PLUG_SWITCH), "{ids:?}");
+        assert!(ids.contains(&"00-00-00-00-00-01_scenario_s1"));
+        assert!(ids.contains(&"00-00-00-00-00-01_userdefinedstate_u1"));
+        assert!(!ids.iter().any(|id| id.ends_with("_u2")), "deleted state");
+        assert_eq!(ids, inst.unique_ids().collect::<Vec<_>>());
+    }
+
+    #[test]
+    fn values_come_from_service_and_user_defined_states() {
+        let inst = Installation::new(documents());
+        assert_eq!(inst.value(PLUG_SWITCH), Some(HaValue::Bool(false)));
+        assert_eq!(
+            inst.value("00-00-00-00-00-01_userdefinedstate_u1"),
+            Some(HaValue::Bool(true))
+        );
+        assert_eq!(inst.value("missing"), None);
+        assert!(inst.is_available(PLUG));
+        assert!(inst.is_available(ROOT));
+        assert!(!inst.is_available("hdm:ZigBee:unknown"));
+    }
+
+    #[test]
+    fn service_events_change_the_entities_of_their_source() {
+        let mut inst = Installation::new(documents());
+        let applied = inst.apply(&power(true));
+        assert_eq!(applied.changed, BTreeSet::from([PLUG_SWITCH.to_owned()]));
+        assert!(!applied.structure_changed);
+        assert_eq!(inst.value(PLUG_SWITCH), Some(HaValue::Bool(true)));
+        // other devices' services do not touch the plug
+        let other = json!({"@type": "DeviceServiceData", "id": "PowerSwitch", "deviceId": "x", "state": {}});
+        assert!(inst.apply(&other).is_empty());
+        // unknown and malformed events are ignored
+        assert!(
+            inst.apply(&json!({"@type": "message", "id": "m"}))
+                .is_empty()
+        );
+        assert!(inst.apply(&json!("garbage")).is_empty());
+    }
+
+    #[test]
+    fn service_events_keep_operations() {
+        let old = json!({"id": "PowerMeter", "deviceId": "d", "operations": ["reset"], "state": {"a": 1}, "faults": {"entries": []}});
+        let event = json!({"@type": "DeviceServiceData", "id": "PowerMeter", "deviceId": "d", "state": {"a": 2}});
+        let merged = merge_service(&old, &event);
+        assert_eq!(merged["operations"], json!(["reset"]));
+        assert_eq!(merged["state"], json!({"a": 2}));
+        assert!(merged.get("faults").is_none(), "faults cleared");
+    }
+
+    #[test]
+    fn device_status_changes_availability() {
+        let mut inst = Installation::new(documents());
+        let applied = inst.apply(&plug("UNAVAILABLE"));
+        assert_eq!(applied.changed, BTreeSet::from([PLUG_SWITCH.to_owned()]));
+        assert!(!applied.structure_changed);
+        assert!(!inst.is_available(PLUG));
+        // the same status again changes nothing
+        assert!(inst.apply(&plug("UNAVAILABLE")).is_empty());
+    }
+
+    #[test]
+    fn structural_changes_are_reported() {
+        let mut inst = Installation::new(documents());
+        let mut renamed = plug("AVAILABLE");
+        renamed["name"] = json!("Lamp");
+        assert!(inst.apply(&renamed).structure_changed);
+        let mut new_device = plug("AVAILABLE");
+        new_device["id"] = json!("hdm:ZigBee:0000000000000011");
+        let applied = inst.apply(&new_device);
+        assert!(applied.structure_changed);
+        assert!(
+            inst.entity("hdm:ZigBee:0000000000000011_PowerSwitch_switch")
+                .is_some()
+        );
+        let mut deleted = plug("AVAILABLE");
+        deleted["deleted"] = json!(true);
+        let applied = inst.apply(&deleted);
+        assert!(applied.structure_changed);
+        assert!(applied.changed.contains(PLUG_SWITCH));
+        assert!(inst.entity(PLUG_SWITCH).is_none());
+        // a room rename only changes suggested areas of new devices
+        assert!(
+            inst.apply(&json!({"@type": "room", "id": "hz_1", "name": "Hall"}))
+                .is_empty()
+        );
+    }
+
+    #[test]
+    fn scenarios_and_user_defined_states() {
+        let mut inst = Installation::new(documents());
+        let uds = "00-00-00-00-00-01_userdefinedstate_u1";
+        let applied = inst.apply(
+            &json!({"@type": "userDefinedState", "id": "u1", "name": "Guests", "state": false}),
+        );
+        assert_eq!(applied.changed, BTreeSet::from([uds.to_owned()]));
+        assert!(!applied.structure_changed);
+        assert_eq!(inst.value(uds), Some(HaValue::Bool(false)));
+        let applied = inst.apply(
+            &json!({"@type": "userDefinedState", "id": "u3", "name": "New", "state": false}),
+        );
+        assert!(applied.structure_changed);
+        assert!(
+            inst.apply(&json!({"@type": "scenario", "id": "s1", "name": "Cinema"}))
+                .structure_changed
+        );
+        assert!(
+            inst.apply(&json!({"@type": "scenario", "id": "s1", "name": "Cinema"}))
+                .is_empty()
+        );
+        assert!(
+            inst.apply(&json!({"@type": "scenario", "id": "s1", "deleted": true}))
+                .structure_changed
+        );
+        assert!(inst.entity("00-00-00-00-00-01_scenario_s1").is_none());
+    }
+
+    #[test]
+    fn replace_reports_everything_changed() {
+        let mut inst = Installation::new(documents());
+        let mut docs = documents();
+        docs.services = vec![power(true)];
+        let applied = inst.replace(docs.clone());
+        assert!(!applied.structure_changed);
+        assert_eq!(applied.changed.len(), inst.unique_ids().count());
+        assert_eq!(inst.value(PLUG_SWITCH), Some(HaValue::Bool(true)));
+        docs.scenarios.clear();
+        assert!(inst.replace(docs).structure_changed);
+    }
+
+    #[test]
+    fn a_complete_installation() {
+        let inst = fixture();
+        let snapshot = inst.snapshot();
+        assert_eq!(snapshot.controller.id, ROOT);
+        // the camera and the Hue bridge manager have no entities
+        assert_eq!(snapshot.devices.len(), 21);
+        assert!(snapshot.entities.len() > 100);
+        let alarm = snapshot
+            .entities
+            .iter()
+            .find(|e| e.platform == Platform::AlarmControlPanel)
+            .unwrap();
+        assert_eq!(
+            inst.value(&alarm.unique_id),
+            Some(HaValue::Alarm(AlarmState::ArmedAway))
+        );
+        let diagnostics = inst.diagnostics();
+        assert_eq!(diagnostics["devices"].as_array().map(Vec::len), Some(23));
+        let text = diagnostics.to_string();
+        assert!(!text.contains("hdm:ZigBee"), "no device ids in diagnostics");
+        assert!(!text.contains(ROOT));
+        assert!(text.contains("device_2"));
+    }
+
+    #[test]
+    fn controller_id_is_the_most_common_root() {
+        assert_eq!(controller_id(&[]), DEFAULT_CONTROLLER_ID);
+        let devices = [
+            json!({"rootDeviceId": "a"}),
+            json!({"rootDeviceId": "b"}),
+            json!({"rootDeviceId": "b"}),
+        ];
+        assert_eq!(controller_id(&devices), "b");
+    }
+}
