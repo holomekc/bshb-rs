@@ -84,7 +84,7 @@ pub(crate) fn public_information(
     certificate,
     system_password,
     *,
-    name = "Home Assistant".to_owned(),
+    name = "Home Assistant",
     identifier = None,
     attempts = 24,
     delay = 5.0,
@@ -97,7 +97,7 @@ pub(crate) fn pair<'py>(
     host: String,
     certificate: &Bound<'py, Certificate>,
     system_password: String,
-    name: String,
+    name: &str,
     identifier: Option<String>,
     attempts: u32,
     delay: f64,
@@ -107,6 +107,7 @@ pub(crate) fn pair<'py>(
     let delay = seconds(delay, "delay")?;
     let timeout = seconds(timeout, "timeout")?;
     let certificate = certificate.get().inner.clone();
+    let name = name.to_owned();
     let fake = testing::lookup(&host);
     future_into_py(py, async move {
         if let Some(fake) = fake {

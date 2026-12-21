@@ -1,17 +1,29 @@
 """The Rust extension. Import from `bshb` instead."""
 
 from collections.abc import AsyncIterator
-from typing import Any
+from typing import Any, Self, final
 
 from bshb.types import Command, DeviceTrigger, RepairIssue, Snapshot, Value
 
 __version__: str
+__all__ = [
+    "Certificate",
+    "FakeController",
+    "Hub",
+    "Update",
+    "UpdateStream",
+    "__version__",
+    "generate_certificate",
+    "pair",
+    "public_information",
+]
 
+@final
 class Certificate:
     """A client certificate with its private key, both PEM."""
 
-    def __init__(self, certificate_pem: str, private_key_pem: str) -> None: ...
-    def __eq__(self, other: object) -> bool: ...
+    def __new__(cls, certificate_pem: str, private_key_pem: str) -> Self: ...
+    def __eq__(self, other: object, /) -> bool: ...
     @property
     def certificate_pem(self) -> str: ...
     @property
@@ -41,6 +53,7 @@ async def pair(
     """Registers `certificate` with the controller; the user has to press its button.
     Retries `attempts` times, `delay` seconds apart."""
 
+@final
 class Update:
     """What changed since the previous update."""
 
@@ -58,10 +71,12 @@ class Update:
     @property
     def not_paired(self) -> bool: ...
 
+@final
 class UpdateStream(AsyncIterator[Update]):
     def __aiter__(self) -> UpdateStream: ...
     async def __anext__(self) -> Update: ...
 
+@final
 class Hub:
     """A connected controller."""
 
@@ -97,10 +112,11 @@ class Hub:
     async def close(self) -> None: ...
     def diagnostics(self) -> dict[str, Any]: ...
 
+@final
 class FakeController:
     """An in-memory controller, see `bshb.testing`."""
 
-    def __init__(self, host: str, installation: dict[str, Any]) -> None:
+    def __new__(cls, host: str, installation: dict[str, Any]) -> Self:
         """`installation`: `devices`, `services`, `rooms`, optionally `scenarios`,
         `userdefinedstates`, `information` and `system` (system source path → document)."""
     @property

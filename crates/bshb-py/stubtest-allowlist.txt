@@ -1,0 +1,4 @@
+# Genuine stubtest limitations only, one line of reason each.
+
+# A Literal with several values is a Union to mypy but a typing._LiteralGenericAlias at runtime.
+bshb.types.Platform
