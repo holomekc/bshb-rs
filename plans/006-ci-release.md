@@ -12,7 +12,7 @@ Goal: GitHub builds, checks and releases bshb-rs on its own (bridge, Docker imag
       PyPI publishing via trusted publishing (`bshb`, name free).
 - [ ] Release PR is NOT auto-merged; the first release happens when the user merges it.
 - [ ] Dependabot (cargo, pip, github-actions, docker) with pinned action SHAs as in wism.
-- [ ] actionlint clean; nothing in workflows refers to private data or research sources.
+- [ ] actionlint clean; nothing in workflows refers to private data.
 
 ## Steps
 - [x] 0. CI agent ported `.github/` (actionlint clean, nothing committed yet).
