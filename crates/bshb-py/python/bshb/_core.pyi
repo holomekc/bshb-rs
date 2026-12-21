@@ -49,6 +49,9 @@ class Update:
     @property
     def structure_changed(self) -> bool: ...
     @property
+    def refreshed(self) -> bool:
+        """All states were reloaded: changed values are the current state, not new events."""
+    @property
     def online(self) -> bool: ...
     @property
     def error(self) -> str | None: ...

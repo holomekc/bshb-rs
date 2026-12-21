@@ -94,6 +94,7 @@ async def test_updates_and_commands(fake: FakeController) -> None:
     first = await next_update(stream)
     assert first.online
     assert first.changed
+    assert first.refreshed
 
     switch = switch_entity(hub)
     before = hub.value(switch["unique_id"])
@@ -101,6 +102,7 @@ async def test_updates_and_commands(fake: FakeController) -> None:
     await hub.command(switch["unique_id"], command)
     update = await next_update(stream)
     assert switch["unique_id"] in update.changed
+    assert not update.refreshed
     assert hub.value(switch["unique_id"]) is (not before)
     request = fake.requests()[-1]
     assert request["method"] == "PUT"

@@ -291,12 +291,16 @@ impl Hub {
 /// What changed since the previous update.
 #[pyclass(frozen, module = "bshb", get_all)]
 #[derive(Debug, Clone)]
+#[expect(clippy::struct_excessive_bools, reason = "independent flags read from Python")]
 pub struct Update {
     /// Unique ids of entities whose value or availability may have changed.
     changed: BTreeSet<String>,
     /// Devices, scenarios or user-defined states were added, removed or renamed: take a
     /// new snapshot (reload).
     structure_changed: bool,
+    /// All states were reloaded (after subscribing again): changed values are the current
+    /// state, not new events.
+    refreshed: bool,
     online: bool,
     error: Option<String>,
     /// The controller rejected the client certificate (pair again).
@@ -307,9 +311,10 @@ pub struct Update {
 impl Update {
     fn __repr__(&self) -> String {
         format!(
-            "Update(changed={}, structure_changed={}, online={}, error={:?})",
+            "Update(changed={}, structure_changed={}, refreshed={}, online={}, error={:?})",
             self.changed.len(),
             self.structure_changed,
+            self.refreshed,
             self.online,
             self.error
         )
@@ -321,6 +326,7 @@ impl From<bshb_hub::Update> for Update {
         Self {
             changed: update.changed,
             structure_changed: update.structure_changed,
+            refreshed: update.refreshed,
             online: update.online,
             not_paired: matches!(update.error, Some(ControllerError::NotPaired(_))),
             error: update.error.map(|e| e.to_string()),
