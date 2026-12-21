@@ -106,7 +106,11 @@ pub(crate) fn keypad_state(key: &str, press: &str, timestamp: i64) -> Value {
 }
 
 /// The first entity of `platform` of a device.
-pub(crate) fn entity(snapshot: &Snapshot, device_id: &str, platform: Platform) -> EntityDescription {
+pub(crate) fn entity(
+    snapshot: &Snapshot,
+    device_id: &str,
+    platform: Platform,
+) -> EntityDescription {
     let device = snapshot
         .devices
         .iter()

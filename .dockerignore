@@ -1,0 +1,8 @@
+target
+recordings
+.git
+.claude
+.cargo
+.env
+*.pem
+CLAUDE.local.md
