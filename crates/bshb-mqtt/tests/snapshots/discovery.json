@@ -1,0 +1,4882 @@
+{
+  "homeassistant/alarm_control_panel/bshb/intrusionDetectionSystem_IntrusionDetectionControl_alarm_control_panel/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/intrusionDetectionSystem/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "code_arm_required": false,
+    "code_disarm_required": false,
+    "command_topic": "bshb/intrusionDetectionSystem/IntrusionDetectionControl_alarm_control_panel/set",
+    "device": {
+      "identifiers": [
+        "bshb_intrusionDetectionSystem"
+      ],
+      "manufacturer": "Bosch",
+      "model": "INTRUSION_DETECTION_SYSTEM",
+      "name": "Intrusion Detection System",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "name": null,
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "payload_arm_away": "ARM_AWAY",
+    "payload_arm_custom_bypass": "ARM_CUSTOM_BYPASS",
+    "payload_arm_home": "ARM_HOME",
+    "payload_disarm": "DISARM",
+    "state_topic": "bshb/intrusionDetectionSystem/IntrusionDetectionControl_alarm_control_panel",
+    "supported_features": [
+      "arm_home",
+      "arm_away",
+      "arm_custom_bypass"
+    ],
+    "unique_id": "bshb_intrusionDetectionSystem_IntrusionDetectionControl_alarm_control_panel"
+  },
+  "homeassistant/binary_sensor/bshb/00-00-00-00-00-01_bridge/config": {
+    "device": {
+      "identifiers": [
+        "bshb_00-00-00-00-00-01"
+      ],
+      "manufacturer": "Bosch",
+      "model": "SMART_HOME_CONTROLLER",
+      "name": "Smart Home Controller",
+      "sw_version": "10.0.0"
+    },
+    "device_class": "connectivity",
+    "entity_category": "diagnostic",
+    "name": "Bridge connection",
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "payload_off": "offline",
+    "payload_on": "online",
+    "state_topic": "bshb/bridge/state",
+    "unique_id": "bshb_00-00-00-00-00-01_bridge"
+  },
+  "homeassistant/binary_sensor/bshb/hdm_ZigBee_0000000000000001_BatteryLevel_battery/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/hdm_ZigBee_0000000000000001/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "device": {
+      "identifiers": [
+        "bshb_hdm:ZigBee:0000000000000001"
+      ],
+      "manufacturer": "Bosch",
+      "model": "SWD2",
+      "name": "Window contact 1",
+      "serial_number": "0000000000000001",
+      "suggested_area": "Bedroom",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "device_class": "battery",
+    "entity_category": "diagnostic",
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "payload_off": "OFF",
+    "payload_on": "ON",
+    "state_topic": "bshb/hdm_ZigBee_0000000000000001/BatteryLevel_battery",
+    "unique_id": "bshb_hdm:ZigBee:0000000000000001_BatteryLevel_battery"
+  },
+  "homeassistant/binary_sensor/bshb/hdm_ZigBee_0000000000000001_ShutterContact_contact/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/hdm_ZigBee_0000000000000001/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "device": {
+      "identifiers": [
+        "bshb_hdm:ZigBee:0000000000000001"
+      ],
+      "manufacturer": "Bosch",
+      "model": "SWD2",
+      "name": "Window contact 1",
+      "serial_number": "0000000000000001",
+      "suggested_area": "Bedroom",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "device_class": "window",
+    "name": null,
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "payload_off": "OFF",
+    "payload_on": "ON",
+    "state_topic": "bshb/hdm_ZigBee_0000000000000001/ShutterContact_contact",
+    "unique_id": "bshb_hdm:ZigBee:0000000000000001_ShutterContact_contact"
+  },
+  "homeassistant/binary_sensor/bshb/hdm_ZigBee_0000000000000002_BatteryLevel_battery/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/hdm_ZigBee_0000000000000002/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "device": {
+      "identifiers": [
+        "bshb_hdm:ZigBee:0000000000000002"
+      ],
+      "manufacturer": "Bosch",
+      "model": "TRV_GEN2",
+      "name": "Radiator thermostat 1",
+      "serial_number": "0000000000000002",
+      "suggested_area": "Living room",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "device_class": "battery",
+    "entity_category": "diagnostic",
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "payload_off": "OFF",
+    "payload_on": "ON",
+    "state_topic": "bshb/hdm_ZigBee_0000000000000002/BatteryLevel_battery",
+    "unique_id": "bshb_hdm:ZigBee:0000000000000002_BatteryLevel_battery"
+  },
+  "homeassistant/binary_sensor/bshb/hdm_ZigBee_0000000000000003_BatteryLevel_battery/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/hdm_ZigBee_0000000000000003/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "device": {
+      "identifiers": [
+        "bshb_hdm:ZigBee:0000000000000003"
+      ],
+      "manufacturer": "Bosch",
+      "model": "TRV_GEN2",
+      "name": "Radiator thermostat 2",
+      "serial_number": "0000000000000003",
+      "suggested_area": "Bedroom",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "device_class": "battery",
+    "entity_category": "diagnostic",
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "payload_off": "OFF",
+    "payload_on": "ON",
+    "state_topic": "bshb/hdm_ZigBee_0000000000000003/BatteryLevel_battery",
+    "unique_id": "bshb_hdm:ZigBee:0000000000000003_BatteryLevel_battery"
+  },
+  "homeassistant/binary_sensor/bshb/hdm_ZigBee_0000000000000004_BatteryLevel_battery/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/hdm_ZigBee_0000000000000004/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "device": {
+      "identifiers": [
+        "bshb_hdm:ZigBee:0000000000000004"
+      ],
+      "manufacturer": "Bosch",
+      "model": "SWD2",
+      "name": "Window contact 2",
+      "serial_number": "0000000000000004",
+      "suggested_area": "Living room",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "device_class": "battery",
+    "entity_category": "diagnostic",
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "payload_off": "OFF",
+    "payload_on": "ON",
+    "state_topic": "bshb/hdm_ZigBee_0000000000000004/BatteryLevel_battery",
+    "unique_id": "bshb_hdm:ZigBee:0000000000000004_BatteryLevel_battery"
+  },
+  "homeassistant/binary_sensor/bshb/hdm_ZigBee_0000000000000004_ShutterContact_contact/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/hdm_ZigBee_0000000000000004/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "device": {
+      "identifiers": [
+        "bshb_hdm:ZigBee:0000000000000004"
+      ],
+      "manufacturer": "Bosch",
+      "model": "SWD2",
+      "name": "Window contact 2",
+      "serial_number": "0000000000000004",
+      "suggested_area": "Living room",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "device_class": "window",
+    "name": null,
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "payload_off": "OFF",
+    "payload_on": "ON",
+    "state_topic": "bshb/hdm_ZigBee_0000000000000004/ShutterContact_contact",
+    "unique_id": "bshb_hdm:ZigBee:0000000000000004_ShutterContact_contact"
+  },
+  "homeassistant/binary_sensor/bshb/hdm_ZigBee_0000000000000007_BatteryLevel_battery/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/hdm_ZigBee_0000000000000007/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "device": {
+      "identifiers": [
+        "bshb_hdm:ZigBee:0000000000000007"
+      ],
+      "manufacturer": "Bosch",
+      "model": "SWD2",
+      "name": "Window contact 3",
+      "serial_number": "0000000000000007",
+      "suggested_area": "Living room",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "device_class": "battery",
+    "entity_category": "diagnostic",
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "payload_off": "OFF",
+    "payload_on": "ON",
+    "state_topic": "bshb/hdm_ZigBee_0000000000000007/BatteryLevel_battery",
+    "unique_id": "bshb_hdm:ZigBee:0000000000000007_BatteryLevel_battery"
+  },
+  "homeassistant/binary_sensor/bshb/hdm_ZigBee_0000000000000007_ShutterContact_contact/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/hdm_ZigBee_0000000000000007/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "device": {
+      "identifiers": [
+        "bshb_hdm:ZigBee:0000000000000007"
+      ],
+      "manufacturer": "Bosch",
+      "model": "SWD2",
+      "name": "Window contact 3",
+      "serial_number": "0000000000000007",
+      "suggested_area": "Living room",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "device_class": "window",
+    "name": null,
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "payload_off": "OFF",
+    "payload_on": "ON",
+    "state_topic": "bshb/hdm_ZigBee_0000000000000007/ShutterContact_contact",
+    "unique_id": "bshb_hdm:ZigBee:0000000000000007_ShutterContact_contact"
+  },
+  "homeassistant/binary_sensor/bshb/hdm_ZigBee_0000000000000008_BatteryLevel_battery/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/hdm_ZigBee_0000000000000008/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "device": {
+      "identifiers": [
+        "bshb_hdm:ZigBee:0000000000000008"
+      ],
+      "manufacturer": "Bosch",
+      "model": "SWD2_PLUS",
+      "name": "Door contact 1",
+      "serial_number": "0000000000000008",
+      "suggested_area": "Entrance",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "device_class": "battery",
+    "entity_category": "diagnostic",
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "payload_off": "OFF",
+    "payload_on": "ON",
+    "state_topic": "bshb/hdm_ZigBee_0000000000000008/BatteryLevel_battery",
+    "unique_id": "bshb_hdm:ZigBee:0000000000000008_BatteryLevel_battery"
+  },
+  "homeassistant/binary_sensor/bshb/hdm_ZigBee_0000000000000008_ShutterContact_contact/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/hdm_ZigBee_0000000000000008/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "device": {
+      "identifiers": [
+        "bshb_hdm:ZigBee:0000000000000008"
+      ],
+      "manufacturer": "Bosch",
+      "model": "SWD2_PLUS",
+      "name": "Door contact 1",
+      "serial_number": "0000000000000008",
+      "suggested_area": "Entrance",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "device_class": "door",
+    "name": null,
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "payload_off": "OFF",
+    "payload_on": "ON",
+    "state_topic": "bshb/hdm_ZigBee_0000000000000008/ShutterContact_contact",
+    "unique_id": "bshb_hdm:ZigBee:0000000000000008_ShutterContact_contact"
+  },
+  "homeassistant/binary_sensor/bshb/hdm_ZigBee_0000000000000008_VibrationSensor_vibration/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/hdm_ZigBee_0000000000000008/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "device": {
+      "identifiers": [
+        "bshb_hdm:ZigBee:0000000000000008"
+      ],
+      "manufacturer": "Bosch",
+      "model": "SWD2_PLUS",
+      "name": "Door contact 1",
+      "serial_number": "0000000000000008",
+      "suggested_area": "Entrance",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "device_class": "vibration",
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "payload_off": "OFF",
+    "payload_on": "ON",
+    "state_topic": "bshb/hdm_ZigBee_0000000000000008/VibrationSensor_vibration",
+    "unique_id": "bshb_hdm:ZigBee:0000000000000008_VibrationSensor_vibration"
+  },
+  "homeassistant/binary_sensor/bshb/hdm_ZigBee_0000000000000009_BatteryLevel_battery/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/hdm_ZigBee_0000000000000009/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "device": {
+      "identifiers": [
+        "bshb_hdm:ZigBee:0000000000000009"
+      ],
+      "manufacturer": "Bosch",
+      "model": "RTH2_BAT",
+      "name": "Wall thermostat 1",
+      "serial_number": "0000000000000009",
+      "suggested_area": "Living room",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "device_class": "battery",
+    "entity_category": "diagnostic",
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "payload_off": "OFF",
+    "payload_on": "ON",
+    "state_topic": "bshb/hdm_ZigBee_0000000000000009/BatteryLevel_battery",
+    "unique_id": "bshb_hdm:ZigBee:0000000000000009_BatteryLevel_battery"
+  },
+  "homeassistant/binary_sensor/bshb/hdm_ZigBee_000000000000000a_BatteryLevel_battery/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/hdm_ZigBee_000000000000000a/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "device": {
+      "identifiers": [
+        "bshb_hdm:ZigBee:000000000000000a"
+      ],
+      "manufacturer": "Bosch",
+      "model": "TWINGUARD",
+      "name": "Twinguard 1",
+      "serial_number": "000000000000000A",
+      "suggested_area": "Living room",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "device_class": "battery",
+    "entity_category": "diagnostic",
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "payload_off": "OFF",
+    "payload_on": "ON",
+    "state_topic": "bshb/hdm_ZigBee_000000000000000a/BatteryLevel_battery",
+    "unique_id": "bshb_hdm:ZigBee:000000000000000a_BatteryLevel_battery"
+  },
+  "homeassistant/binary_sensor/bshb/hdm_ZigBee_000000000000000b_BatteryLevel_battery/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/hdm_ZigBee_000000000000000b/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "device": {
+      "identifiers": [
+        "bshb_hdm:ZigBee:000000000000000b"
+      ],
+      "manufacturer": "Bosch",
+      "model": "SWD2",
+      "name": "Window contact 4",
+      "serial_number": "000000000000000B",
+      "suggested_area": "Living room",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "device_class": "battery",
+    "entity_category": "diagnostic",
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "payload_off": "OFF",
+    "payload_on": "ON",
+    "state_topic": "bshb/hdm_ZigBee_000000000000000b/BatteryLevel_battery",
+    "unique_id": "bshb_hdm:ZigBee:000000000000000b_BatteryLevel_battery"
+  },
+  "homeassistant/binary_sensor/bshb/hdm_ZigBee_000000000000000b_ShutterContact_contact/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/hdm_ZigBee_000000000000000b/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "device": {
+      "identifiers": [
+        "bshb_hdm:ZigBee:000000000000000b"
+      ],
+      "manufacturer": "Bosch",
+      "model": "SWD2",
+      "name": "Window contact 4",
+      "serial_number": "000000000000000B",
+      "suggested_area": "Living room",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "device_class": "window",
+    "name": null,
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "payload_off": "OFF",
+    "payload_on": "ON",
+    "state_topic": "bshb/hdm_ZigBee_000000000000000b/ShutterContact_contact",
+    "unique_id": "bshb_hdm:ZigBee:000000000000000b_ShutterContact_contact"
+  },
+  "homeassistant/binary_sensor/bshb/hdm_ZigBee_000000000000000c_BatteryLevel_battery/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/hdm_ZigBee_000000000000000c/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "device": {
+      "identifiers": [
+        "bshb_hdm:ZigBee:000000000000000c"
+      ],
+      "manufacturer": "Bosch",
+      "model": "TRV_GEN2",
+      "name": "Radiator thermostat 3",
+      "serial_number": "000000000000000C",
+      "suggested_area": "Bathroom",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "device_class": "battery",
+    "entity_category": "diagnostic",
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "payload_off": "OFF",
+    "payload_on": "ON",
+    "state_topic": "bshb/hdm_ZigBee_000000000000000c/BatteryLevel_battery",
+    "unique_id": "bshb_hdm:ZigBee:000000000000000c_BatteryLevel_battery"
+  },
+  "homeassistant/binary_sensor/bshb/hdm_ZigBee_000000000000000d_BatteryLevel_battery/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/hdm_ZigBee_000000000000000d/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "device": {
+      "identifiers": [
+        "bshb_hdm:ZigBee:000000000000000d"
+      ],
+      "manufacturer": "Bosch",
+      "model": "SWD2",
+      "name": "Window contact 5",
+      "serial_number": "000000000000000D",
+      "suggested_area": "Living room",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "device_class": "battery",
+    "entity_category": "diagnostic",
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "payload_off": "OFF",
+    "payload_on": "ON",
+    "state_topic": "bshb/hdm_ZigBee_000000000000000d/BatteryLevel_battery",
+    "unique_id": "bshb_hdm:ZigBee:000000000000000d_BatteryLevel_battery"
+  },
+  "homeassistant/binary_sensor/bshb/hdm_ZigBee_000000000000000d_ShutterContact_contact/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/hdm_ZigBee_000000000000000d/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "device": {
+      "identifiers": [
+        "bshb_hdm:ZigBee:000000000000000d"
+      ],
+      "manufacturer": "Bosch",
+      "model": "SWD2",
+      "name": "Window contact 5",
+      "serial_number": "000000000000000D",
+      "suggested_area": "Living room",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "device_class": "window",
+    "name": null,
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "payload_off": "OFF",
+    "payload_on": "ON",
+    "state_topic": "bshb/hdm_ZigBee_000000000000000d/ShutterContact_contact",
+    "unique_id": "bshb_hdm:ZigBee:000000000000000d_ShutterContact_contact"
+  },
+  "homeassistant/binary_sensor/bshb/hdm_ZigBee_000000000000000e_BatteryLevel_battery/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/hdm_ZigBee_000000000000000e/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "device": {
+      "identifiers": [
+        "bshb_hdm:ZigBee:000000000000000e"
+      ],
+      "manufacturer": "Bosch",
+      "model": "MD",
+      "name": "Motion detector 1",
+      "serial_number": "000000000000000E",
+      "suggested_area": "Living room",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "device_class": "battery",
+    "entity_category": "diagnostic",
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "payload_off": "OFF",
+    "payload_on": "ON",
+    "state_topic": "bshb/hdm_ZigBee_000000000000000e/BatteryLevel_battery",
+    "unique_id": "bshb_hdm:ZigBee:000000000000000e_BatteryLevel_battery"
+  },
+  "homeassistant/binary_sensor/bshb/hdm_ZigBee_000000000000000e_DeviceDefect_defect/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/hdm_ZigBee_000000000000000e/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "device": {
+      "identifiers": [
+        "bshb_hdm:ZigBee:000000000000000e"
+      ],
+      "manufacturer": "Bosch",
+      "model": "MD",
+      "name": "Motion detector 1",
+      "serial_number": "000000000000000E",
+      "suggested_area": "Living room",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "device_class": "problem",
+    "entity_category": "diagnostic",
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "payload_off": "OFF",
+    "payload_on": "ON",
+    "state_topic": "bshb/hdm_ZigBee_000000000000000e/DeviceDefect_defect",
+    "unique_id": "bshb_hdm:ZigBee:000000000000000e_DeviceDefect_defect"
+  },
+  "homeassistant/binary_sensor/bshb/hdm_ZigBee_000000000000000f_BatteryLevel_battery/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/hdm_ZigBee_000000000000000f/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "device": {
+      "identifiers": [
+        "bshb_hdm:ZigBee:000000000000000f"
+      ],
+      "manufacturer": "Bosch",
+      "model": "RTH2_BAT",
+      "name": "Wall thermostat 2",
+      "serial_number": "000000000000000F",
+      "suggested_area": "Bedroom",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "device_class": "battery",
+    "entity_category": "diagnostic",
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "payload_off": "OFF",
+    "payload_on": "ON",
+    "state_topic": "bshb/hdm_ZigBee_000000000000000f/BatteryLevel_battery",
+    "unique_id": "bshb_hdm:ZigBee:000000000000000f_BatteryLevel_battery"
+  },
+  "homeassistant/binary_sensor/bshb/presenceSimulationService_PresenceSimulationConfiguration_presence_simulation/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/presenceSimulationService/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "device": {
+      "identifiers": [
+        "bshb_presenceSimulationService"
+      ],
+      "manufacturer": "Bosch",
+      "model": "PRESENCE_SIMULATION_SERVICE",
+      "name": "Presence Simulation Service",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "device_class": "running",
+    "name": "Presence simulation",
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "payload_off": "OFF",
+    "payload_on": "ON",
+    "state_topic": "bshb/presenceSimulationService/PresenceSimulationConfiguration_presence_simulation",
+    "unique_id": "bshb_presenceSimulationService_PresenceSimulationConfiguration_presence_simulation"
+  },
+  "homeassistant/binary_sensor/bshb/roomClimateControl_hz_1_RoomClimateControl_heat_demand/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/roomClimateControl_hz_1/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "device": {
+      "identifiers": [
+        "bshb_roomClimateControl_hz_1"
+      ],
+      "manufacturer": "Bosch",
+      "model": "ROOM_CLIMATE_CONTROL",
+      "name": "Living room",
+      "suggested_area": "Living room",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "device_class": "heat",
+    "name": "Heat demand",
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "payload_off": "OFF",
+    "payload_on": "ON",
+    "state_topic": "bshb/roomClimateControl_hz_1/RoomClimateControl_heat_demand",
+    "unique_id": "bshb_roomClimateControl_hz_1_RoomClimateControl_heat_demand"
+  },
+  "homeassistant/binary_sensor/bshb/roomClimateControl_hz_1_RoomClimateControl_ventilation/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/roomClimateControl_hz_1/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "device": {
+      "identifiers": [
+        "bshb_roomClimateControl_hz_1"
+      ],
+      "manufacturer": "Bosch",
+      "model": "ROOM_CLIMATE_CONTROL",
+      "name": "Living room",
+      "suggested_area": "Living room",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "device_class": "window",
+    "name": "Ventilation",
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "payload_off": "OFF",
+    "payload_on": "ON",
+    "state_topic": "bshb/roomClimateControl_hz_1/RoomClimateControl_ventilation",
+    "unique_id": "bshb_roomClimateControl_hz_1_RoomClimateControl_ventilation"
+  },
+  "homeassistant/binary_sensor/bshb/roomClimateControl_hz_2_RoomClimateControl_heat_demand/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/roomClimateControl_hz_2/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "device": {
+      "identifiers": [
+        "bshb_roomClimateControl_hz_2"
+      ],
+      "manufacturer": "Bosch",
+      "model": "ROOM_CLIMATE_CONTROL",
+      "name": "Bathroom",
+      "suggested_area": "Bathroom",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "device_class": "heat",
+    "name": "Heat demand",
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "payload_off": "OFF",
+    "payload_on": "ON",
+    "state_topic": "bshb/roomClimateControl_hz_2/RoomClimateControl_heat_demand",
+    "unique_id": "bshb_roomClimateControl_hz_2_RoomClimateControl_heat_demand"
+  },
+  "homeassistant/binary_sensor/bshb/roomClimateControl_hz_2_RoomClimateControl_ventilation/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/roomClimateControl_hz_2/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "device": {
+      "identifiers": [
+        "bshb_roomClimateControl_hz_2"
+      ],
+      "manufacturer": "Bosch",
+      "model": "ROOM_CLIMATE_CONTROL",
+      "name": "Bathroom",
+      "suggested_area": "Bathroom",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "device_class": "window",
+    "name": "Ventilation",
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "payload_off": "OFF",
+    "payload_on": "ON",
+    "state_topic": "bshb/roomClimateControl_hz_2/RoomClimateControl_ventilation",
+    "unique_id": "bshb_roomClimateControl_hz_2_RoomClimateControl_ventilation"
+  },
+  "homeassistant/binary_sensor/bshb/roomClimateControl_hz_3_RoomClimateControl_heat_demand/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/roomClimateControl_hz_3/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "device": {
+      "identifiers": [
+        "bshb_roomClimateControl_hz_3"
+      ],
+      "manufacturer": "Bosch",
+      "model": "ROOM_CLIMATE_CONTROL",
+      "name": "Bedroom",
+      "suggested_area": "Bedroom",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "device_class": "heat",
+    "name": "Heat demand",
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "payload_off": "OFF",
+    "payload_on": "ON",
+    "state_topic": "bshb/roomClimateControl_hz_3/RoomClimateControl_heat_demand",
+    "unique_id": "bshb_roomClimateControl_hz_3_RoomClimateControl_heat_demand"
+  },
+  "homeassistant/binary_sensor/bshb/roomClimateControl_hz_3_RoomClimateControl_ventilation/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/roomClimateControl_hz_3/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "device": {
+      "identifiers": [
+        "bshb_roomClimateControl_hz_3"
+      ],
+      "manufacturer": "Bosch",
+      "model": "ROOM_CLIMATE_CONTROL",
+      "name": "Bedroom",
+      "suggested_area": "Bedroom",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "device_class": "window",
+    "name": "Ventilation",
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "payload_off": "OFF",
+    "payload_on": "ON",
+    "state_topic": "bshb/roomClimateControl_hz_3/RoomClimateControl_ventilation",
+    "unique_id": "bshb_roomClimateControl_hz_3_RoomClimateControl_ventilation"
+  },
+  "homeassistant/button/bshb/00-00-00-00-00-01_scenario_sc1/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      }
+    ],
+    "availability_mode": "all",
+    "command_topic": "bshb/00-00-00-00-00-01/scenario_sc1/set",
+    "device": {
+      "identifiers": [
+        "bshb_00-00-00-00-00-01"
+      ],
+      "manufacturer": "Bosch",
+      "model": "SMART_HOME_CONTROLLER",
+      "name": "Smart Home Controller",
+      "sw_version": "10.0.0"
+    },
+    "icon": "mdi:play-circle-outline",
+    "name": "Good night",
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "payload_press": "PRESS",
+    "unique_id": "bshb_00-00-00-00-00-01_scenario_sc1"
+  },
+  "homeassistant/button/bshb/hdm_ZigBee_0000000000000005_PowerMeter_reset_energy/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/hdm_ZigBee_0000000000000005/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "command_topic": "bshb/hdm_ZigBee_0000000000000005/PowerMeter_reset_energy/set",
+    "device": {
+      "identifiers": [
+        "bshb_hdm:ZigBee:0000000000000005"
+      ],
+      "manufacturer": "Bosch",
+      "model": "PLUG_COMPACT",
+      "name": "Smart plug 1",
+      "serial_number": "0000000000000005",
+      "suggested_area": "Living room",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "enabled_by_default": false,
+    "entity_category": "config",
+    "icon": "mdi:counter",
+    "name": "Reset energy counter",
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "payload_press": "PRESS",
+    "unique_id": "bshb_hdm:ZigBee:0000000000000005_PowerMeter_reset_energy"
+  },
+  "homeassistant/button/bshb/intrusionDetectionSystem_IntrusionDetectionControl_mute/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/intrusionDetectionSystem/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "command_topic": "bshb/intrusionDetectionSystem/IntrusionDetectionControl_mute/set",
+    "device": {
+      "identifiers": [
+        "bshb_intrusionDetectionSystem"
+      ],
+      "manufacturer": "Bosch",
+      "model": "INTRUSION_DETECTION_SYSTEM",
+      "name": "Intrusion Detection System",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "icon": "mdi:volume-off",
+    "name": "Mute alarm",
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "payload_press": "PRESS",
+    "unique_id": "bshb_intrusionDetectionSystem_IntrusionDetectionControl_mute"
+  },
+  "homeassistant/button/bshb/smokeDetectionSystem_SmokeDetectionControl_mute/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/smokeDetectionSystem/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "command_topic": "bshb/smokeDetectionSystem/SmokeDetectionControl_mute/set",
+    "device": {
+      "identifiers": [
+        "bshb_smokeDetectionSystem"
+      ],
+      "manufacturer": "Bosch",
+      "model": "SMOKE_DETECTION_SYSTEM",
+      "name": "Smoke Detection System",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "icon": "mdi:volume-off",
+    "name": "Mute alarm",
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "payload_press": "PRESS",
+    "unique_id": "bshb_smokeDetectionSystem_SmokeDetectionControl_mute"
+  },
+  "homeassistant/climate/bshb/roomClimateControl_hz_1_RoomClimateControl_climate/config": {
+    "action_template": "{{ value_json.hvac_action }}",
+    "action_topic": "bshb/roomClimateControl_hz_1/RoomClimateControl_climate",
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/roomClimateControl_hz_1/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "current_temperature_template": "{{ value_json.current_temperature }}",
+    "current_temperature_topic": "bshb/roomClimateControl_hz_1/RoomClimateControl_climate",
+    "device": {
+      "identifiers": [
+        "bshb_roomClimateControl_hz_1"
+      ],
+      "manufacturer": "Bosch",
+      "model": "ROOM_CLIMATE_CONTROL",
+      "name": "Living room",
+      "suggested_area": "Living room",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "max_temp": 30.0,
+    "min_temp": 5.0,
+    "mode_command_topic": "bshb/roomClimateControl_hz_1/RoomClimateControl_climate/mode/set",
+    "mode_state_template": "{{ value_json.hvac_mode }}",
+    "mode_state_topic": "bshb/roomClimateControl_hz_1/RoomClimateControl_climate",
+    "modes": [
+      "auto",
+      "heat",
+      "off"
+    ],
+    "name": null,
+    "optimistic": false,
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "precision": 0.1,
+    "preset_mode_command_topic": "bshb/roomClimateControl_hz_1/RoomClimateControl_climate/preset/set",
+    "preset_mode_state_topic": "bshb/roomClimateControl_hz_1/RoomClimateControl_climate",
+    "preset_mode_value_template": "{{ value_json.preset_mode }}",
+    "preset_modes": [
+      "boost"
+    ],
+    "temp_step": 0.5,
+    "temperature_command_topic": "bshb/roomClimateControl_hz_1/RoomClimateControl_climate/temperature/set",
+    "temperature_state_template": "{{ value_json.target_temperature }}",
+    "temperature_state_topic": "bshb/roomClimateControl_hz_1/RoomClimateControl_climate",
+    "temperature_unit": "C",
+    "unique_id": "bshb_roomClimateControl_hz_1_RoomClimateControl_climate"
+  },
+  "homeassistant/climate/bshb/roomClimateControl_hz_2_RoomClimateControl_climate/config": {
+    "action_template": "{{ value_json.hvac_action }}",
+    "action_topic": "bshb/roomClimateControl_hz_2/RoomClimateControl_climate",
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/roomClimateControl_hz_2/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "current_temperature_template": "{{ value_json.current_temperature }}",
+    "current_temperature_topic": "bshb/roomClimateControl_hz_2/RoomClimateControl_climate",
+    "device": {
+      "identifiers": [
+        "bshb_roomClimateControl_hz_2"
+      ],
+      "manufacturer": "Bosch",
+      "model": "ROOM_CLIMATE_CONTROL",
+      "name": "Bathroom",
+      "suggested_area": "Bathroom",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "max_temp": 30.0,
+    "min_temp": 5.0,
+    "mode_command_topic": "bshb/roomClimateControl_hz_2/RoomClimateControl_climate/mode/set",
+    "mode_state_template": "{{ value_json.hvac_mode }}",
+    "mode_state_topic": "bshb/roomClimateControl_hz_2/RoomClimateControl_climate",
+    "modes": [
+      "auto",
+      "heat",
+      "off"
+    ],
+    "name": null,
+    "optimistic": false,
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "precision": 0.1,
+    "preset_mode_command_topic": "bshb/roomClimateControl_hz_2/RoomClimateControl_climate/preset/set",
+    "preset_mode_state_topic": "bshb/roomClimateControl_hz_2/RoomClimateControl_climate",
+    "preset_mode_value_template": "{{ value_json.preset_mode }}",
+    "preset_modes": [
+      "boost"
+    ],
+    "temp_step": 0.5,
+    "temperature_command_topic": "bshb/roomClimateControl_hz_2/RoomClimateControl_climate/temperature/set",
+    "temperature_state_template": "{{ value_json.target_temperature }}",
+    "temperature_state_topic": "bshb/roomClimateControl_hz_2/RoomClimateControl_climate",
+    "temperature_unit": "C",
+    "unique_id": "bshb_roomClimateControl_hz_2_RoomClimateControl_climate"
+  },
+  "homeassistant/climate/bshb/roomClimateControl_hz_3_RoomClimateControl_climate/config": {
+    "action_template": "{{ value_json.hvac_action }}",
+    "action_topic": "bshb/roomClimateControl_hz_3/RoomClimateControl_climate",
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/roomClimateControl_hz_3/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "current_temperature_template": "{{ value_json.current_temperature }}",
+    "current_temperature_topic": "bshb/roomClimateControl_hz_3/RoomClimateControl_climate",
+    "device": {
+      "identifiers": [
+        "bshb_roomClimateControl_hz_3"
+      ],
+      "manufacturer": "Bosch",
+      "model": "ROOM_CLIMATE_CONTROL",
+      "name": "Bedroom",
+      "suggested_area": "Bedroom",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "max_temp": 30.0,
+    "min_temp": 5.0,
+    "mode_command_topic": "bshb/roomClimateControl_hz_3/RoomClimateControl_climate/mode/set",
+    "mode_state_template": "{{ value_json.hvac_mode }}",
+    "mode_state_topic": "bshb/roomClimateControl_hz_3/RoomClimateControl_climate",
+    "modes": [
+      "auto",
+      "heat",
+      "off"
+    ],
+    "name": null,
+    "optimistic": false,
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "precision": 0.1,
+    "preset_mode_command_topic": "bshb/roomClimateControl_hz_3/RoomClimateControl_climate/preset/set",
+    "preset_mode_state_topic": "bshb/roomClimateControl_hz_3/RoomClimateControl_climate",
+    "preset_mode_value_template": "{{ value_json.preset_mode }}",
+    "preset_modes": [
+      "boost"
+    ],
+    "temp_step": 0.5,
+    "temperature_command_topic": "bshb/roomClimateControl_hz_3/RoomClimateControl_climate/temperature/set",
+    "temperature_state_template": "{{ value_json.target_temperature }}",
+    "temperature_state_topic": "bshb/roomClimateControl_hz_3/RoomClimateControl_climate",
+    "temperature_unit": "C",
+    "unique_id": "bshb_roomClimateControl_hz_3_RoomClimateControl_climate"
+  },
+  "homeassistant/cover/bshb/hdm_ZigBee_00000000000000f1_ShutterControl_cover/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/hdm_ZigBee_00000000000000f1/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "command_topic": "bshb/hdm_ZigBee_00000000000000f1/ShutterControl_cover/set",
+    "device": {
+      "identifiers": [
+        "bshb_hdm:ZigBee:00000000000000f1"
+      ],
+      "manufacturer": "Bosch",
+      "model": "MICROMODULE_SHUTTER",
+      "name": "Shutter",
+      "suggested_area": "Living room",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "device_class": "shutter",
+    "name": null,
+    "optimistic": false,
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "payload_close": "CLOSE",
+    "payload_open": "OPEN",
+    "payload_stop": "STOP",
+    "position_template": "{% if value_json.position is not none %}{{ value_json.position }}{% endif %}",
+    "position_topic": "bshb/hdm_ZigBee_00000000000000f1/ShutterControl_cover",
+    "set_position_topic": "bshb/hdm_ZigBee_00000000000000f1/ShutterControl_cover/position/set",
+    "state_topic": "bshb/hdm_ZigBee_00000000000000f1/ShutterControl_cover",
+    "unique_id": "bshb_hdm:ZigBee:00000000000000f1_ShutterControl_cover",
+    "value_template": "{{ value_json.state }}"
+  },
+  "homeassistant/event/bshb/hdm_ZigBee_000000000000000e_LatestMotion_motion/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/hdm_ZigBee_000000000000000e/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "device": {
+      "identifiers": [
+        "bshb_hdm:ZigBee:000000000000000e"
+      ],
+      "manufacturer": "Bosch",
+      "model": "MD",
+      "name": "Motion detector 1",
+      "serial_number": "000000000000000E",
+      "suggested_area": "Living room",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "device_class": "motion",
+    "event_types": [
+      "motion"
+    ],
+    "name": "Motion",
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "state_topic": "bshb/hdm_ZigBee_000000000000000e/LatestMotion_motion",
+    "unique_id": "bshb_hdm:ZigBee:000000000000000e_LatestMotion_motion"
+  },
+  "homeassistant/event/bshb/hdm_ZigBee_00000000000000f2_Keypad_button/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/hdm_ZigBee_00000000000000f2/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "device": {
+      "identifiers": [
+        "bshb_hdm:ZigBee:00000000000000f2"
+      ],
+      "manufacturer": "Bosch",
+      "model": "SWITCH2",
+      "name": "Switch",
+      "suggested_area": "Living room",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "device_class": "button",
+    "event_types": [
+      "lower_button_press_long",
+      "lower_button_press_short",
+      "lower_left_button_press_long",
+      "lower_left_button_press_short",
+      "lower_right_button_press_long",
+      "lower_right_button_press_short",
+      "upper_button_press_long",
+      "upper_button_press_short",
+      "upper_left_button_press_long",
+      "upper_left_button_press_short",
+      "upper_right_button_press_long",
+      "upper_right_button_press_short"
+    ],
+    "name": "Button",
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "state_topic": "bshb/hdm_ZigBee_00000000000000f2/Keypad_button",
+    "unique_id": "bshb_hdm:ZigBee:00000000000000f2_Keypad_button"
+  },
+  "homeassistant/light/bshb/hdm_HUE_1_BinarySwitch_light/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/hdm_HUE_1/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "brightness": true,
+    "brightness_scale": 255,
+    "color_temp_kelvin": true,
+    "command_topic": "bshb/hdm_HUE_1/BinarySwitch_light/set",
+    "device": {
+      "identifiers": [
+        "bshb_hdm:HUE:1"
+      ],
+      "manufacturer": "Bosch",
+      "model": "HUE_LIGHT",
+      "name": "Lamp",
+      "suggested_area": "Living room",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "max_kelvin": 6536,
+    "min_kelvin": 2000,
+    "name": null,
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "schema": "json",
+    "state_topic": "bshb/hdm_HUE_1/BinarySwitch_light",
+    "supported_color_modes": [
+      "color_temp",
+      "rgb"
+    ],
+    "unique_id": "bshb_hdm:HUE:1_BinarySwitch_light"
+  },
+  "homeassistant/number/bshb/hdm_ZigBee_0000000000000002_DisplayConfiguration_display_brightness/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/hdm_ZigBee_0000000000000002/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "command_topic": "bshb/hdm_ZigBee_0000000000000002/DisplayConfiguration_display_brightness/set",
+    "device": {
+      "identifiers": [
+        "bshb_hdm:ZigBee:0000000000000002"
+      ],
+      "manufacturer": "Bosch",
+      "model": "TRV_GEN2",
+      "name": "Radiator thermostat 1",
+      "serial_number": "0000000000000002",
+      "suggested_area": "Living room",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "entity_category": "config",
+    "icon": "mdi:brightness-6",
+    "max": 100.0,
+    "min": 10.0,
+    "name": "Display brightness",
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "state_topic": "bshb/hdm_ZigBee_0000000000000002/DisplayConfiguration_display_brightness",
+    "step": 10.0,
+    "unique_id": "bshb_hdm:ZigBee:0000000000000002_DisplayConfiguration_display_brightness",
+    "unit_of_measurement": "%"
+  },
+  "homeassistant/number/bshb/hdm_ZigBee_0000000000000002_DisplayConfiguration_display_on_time/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/hdm_ZigBee_0000000000000002/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "command_topic": "bshb/hdm_ZigBee_0000000000000002/DisplayConfiguration_display_on_time/set",
+    "device": {
+      "identifiers": [
+        "bshb_hdm:ZigBee:0000000000000002"
+      ],
+      "manufacturer": "Bosch",
+      "model": "TRV_GEN2",
+      "name": "Radiator thermostat 1",
+      "serial_number": "0000000000000002",
+      "suggested_area": "Living room",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "device_class": "duration",
+    "entity_category": "config",
+    "max": 30.0,
+    "min": 5.0,
+    "name": "Display on time",
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "state_topic": "bshb/hdm_ZigBee_0000000000000002/DisplayConfiguration_display_on_time",
+    "step": 5.0,
+    "unique_id": "bshb_hdm:ZigBee:0000000000000002_DisplayConfiguration_display_on_time",
+    "unit_of_measurement": "s"
+  },
+  "homeassistant/number/bshb/hdm_ZigBee_0000000000000002_TemperatureOffset_temperature_offset/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/hdm_ZigBee_0000000000000002/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "command_topic": "bshb/hdm_ZigBee_0000000000000002/TemperatureOffset_temperature_offset/set",
+    "device": {
+      "identifiers": [
+        "bshb_hdm:ZigBee:0000000000000002"
+      ],
+      "manufacturer": "Bosch",
+      "model": "TRV_GEN2",
+      "name": "Radiator thermostat 1",
+      "serial_number": "0000000000000002",
+      "suggested_area": "Living room",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "entity_category": "config",
+    "icon": "mdi:thermometer-chevron-up",
+    "max": 5.0,
+    "min": -5.0,
+    "name": "Temperature offset",
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "state_topic": "bshb/hdm_ZigBee_0000000000000002/TemperatureOffset_temperature_offset",
+    "step": 0.1,
+    "unique_id": "bshb_hdm:ZigBee:0000000000000002_TemperatureOffset_temperature_offset",
+    "unit_of_measurement": "°C"
+  },
+  "homeassistant/number/bshb/hdm_ZigBee_0000000000000003_DisplayConfiguration_display_brightness/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/hdm_ZigBee_0000000000000003/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "command_topic": "bshb/hdm_ZigBee_0000000000000003/DisplayConfiguration_display_brightness/set",
+    "device": {
+      "identifiers": [
+        "bshb_hdm:ZigBee:0000000000000003"
+      ],
+      "manufacturer": "Bosch",
+      "model": "TRV_GEN2",
+      "name": "Radiator thermostat 2",
+      "serial_number": "0000000000000003",
+      "suggested_area": "Bedroom",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "entity_category": "config",
+    "icon": "mdi:brightness-6",
+    "max": 100.0,
+    "min": 10.0,
+    "name": "Display brightness",
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "state_topic": "bshb/hdm_ZigBee_0000000000000003/DisplayConfiguration_display_brightness",
+    "step": 10.0,
+    "unique_id": "bshb_hdm:ZigBee:0000000000000003_DisplayConfiguration_display_brightness",
+    "unit_of_measurement": "%"
+  },
+  "homeassistant/number/bshb/hdm_ZigBee_0000000000000003_DisplayConfiguration_display_on_time/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/hdm_ZigBee_0000000000000003/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "command_topic": "bshb/hdm_ZigBee_0000000000000003/DisplayConfiguration_display_on_time/set",
+    "device": {
+      "identifiers": [
+        "bshb_hdm:ZigBee:0000000000000003"
+      ],
+      "manufacturer": "Bosch",
+      "model": "TRV_GEN2",
+      "name": "Radiator thermostat 2",
+      "serial_number": "0000000000000003",
+      "suggested_area": "Bedroom",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "device_class": "duration",
+    "entity_category": "config",
+    "max": 30.0,
+    "min": 5.0,
+    "name": "Display on time",
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "state_topic": "bshb/hdm_ZigBee_0000000000000003/DisplayConfiguration_display_on_time",
+    "step": 5.0,
+    "unique_id": "bshb_hdm:ZigBee:0000000000000003_DisplayConfiguration_display_on_time",
+    "unit_of_measurement": "s"
+  },
+  "homeassistant/number/bshb/hdm_ZigBee_0000000000000003_TemperatureOffset_temperature_offset/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/hdm_ZigBee_0000000000000003/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "command_topic": "bshb/hdm_ZigBee_0000000000000003/TemperatureOffset_temperature_offset/set",
+    "device": {
+      "identifiers": [
+        "bshb_hdm:ZigBee:0000000000000003"
+      ],
+      "manufacturer": "Bosch",
+      "model": "TRV_GEN2",
+      "name": "Radiator thermostat 2",
+      "serial_number": "0000000000000003",
+      "suggested_area": "Bedroom",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "entity_category": "config",
+    "icon": "mdi:thermometer-chevron-up",
+    "max": 5.0,
+    "min": -5.0,
+    "name": "Temperature offset",
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "state_topic": "bshb/hdm_ZigBee_0000000000000003/TemperatureOffset_temperature_offset",
+    "step": 0.1,
+    "unique_id": "bshb_hdm:ZigBee:0000000000000003_TemperatureOffset_temperature_offset",
+    "unit_of_measurement": "°C"
+  },
+  "homeassistant/number/bshb/hdm_ZigBee_0000000000000009_DisplayConfiguration_display_brightness/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/hdm_ZigBee_0000000000000009/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "command_topic": "bshb/hdm_ZigBee_0000000000000009/DisplayConfiguration_display_brightness/set",
+    "device": {
+      "identifiers": [
+        "bshb_hdm:ZigBee:0000000000000009"
+      ],
+      "manufacturer": "Bosch",
+      "model": "RTH2_BAT",
+      "name": "Wall thermostat 1",
+      "serial_number": "0000000000000009",
+      "suggested_area": "Living room",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "entity_category": "config",
+    "icon": "mdi:brightness-6",
+    "max": 100.0,
+    "min": 10.0,
+    "name": "Display brightness",
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "state_topic": "bshb/hdm_ZigBee_0000000000000009/DisplayConfiguration_display_brightness",
+    "step": 10.0,
+    "unique_id": "bshb_hdm:ZigBee:0000000000000009_DisplayConfiguration_display_brightness",
+    "unit_of_measurement": "%"
+  },
+  "homeassistant/number/bshb/hdm_ZigBee_0000000000000009_DisplayConfiguration_display_on_time/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/hdm_ZigBee_0000000000000009/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "command_topic": "bshb/hdm_ZigBee_0000000000000009/DisplayConfiguration_display_on_time/set",
+    "device": {
+      "identifiers": [
+        "bshb_hdm:ZigBee:0000000000000009"
+      ],
+      "manufacturer": "Bosch",
+      "model": "RTH2_BAT",
+      "name": "Wall thermostat 1",
+      "serial_number": "0000000000000009",
+      "suggested_area": "Living room",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "device_class": "duration",
+    "entity_category": "config",
+    "max": 30.0,
+    "min": 5.0,
+    "name": "Display on time",
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "state_topic": "bshb/hdm_ZigBee_0000000000000009/DisplayConfiguration_display_on_time",
+    "step": 5.0,
+    "unique_id": "bshb_hdm:ZigBee:0000000000000009_DisplayConfiguration_display_on_time",
+    "unit_of_measurement": "s"
+  },
+  "homeassistant/number/bshb/hdm_ZigBee_0000000000000009_TemperatureOffset_temperature_offset/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/hdm_ZigBee_0000000000000009/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "command_topic": "bshb/hdm_ZigBee_0000000000000009/TemperatureOffset_temperature_offset/set",
+    "device": {
+      "identifiers": [
+        "bshb_hdm:ZigBee:0000000000000009"
+      ],
+      "manufacturer": "Bosch",
+      "model": "RTH2_BAT",
+      "name": "Wall thermostat 1",
+      "serial_number": "0000000000000009",
+      "suggested_area": "Living room",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "entity_category": "config",
+    "icon": "mdi:thermometer-chevron-up",
+    "max": 5.0,
+    "min": -5.0,
+    "name": "Temperature offset",
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "state_topic": "bshb/hdm_ZigBee_0000000000000009/TemperatureOffset_temperature_offset",
+    "step": 0.1,
+    "unique_id": "bshb_hdm:ZigBee:0000000000000009_TemperatureOffset_temperature_offset",
+    "unit_of_measurement": "°C"
+  },
+  "homeassistant/number/bshb/hdm_ZigBee_000000000000000c_DisplayConfiguration_display_brightness/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/hdm_ZigBee_000000000000000c/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "command_topic": "bshb/hdm_ZigBee_000000000000000c/DisplayConfiguration_display_brightness/set",
+    "device": {
+      "identifiers": [
+        "bshb_hdm:ZigBee:000000000000000c"
+      ],
+      "manufacturer": "Bosch",
+      "model": "TRV_GEN2",
+      "name": "Radiator thermostat 3",
+      "serial_number": "000000000000000C",
+      "suggested_area": "Bathroom",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "entity_category": "config",
+    "icon": "mdi:brightness-6",
+    "max": 100.0,
+    "min": 10.0,
+    "name": "Display brightness",
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "state_topic": "bshb/hdm_ZigBee_000000000000000c/DisplayConfiguration_display_brightness",
+    "step": 10.0,
+    "unique_id": "bshb_hdm:ZigBee:000000000000000c_DisplayConfiguration_display_brightness",
+    "unit_of_measurement": "%"
+  },
+  "homeassistant/number/bshb/hdm_ZigBee_000000000000000c_DisplayConfiguration_display_on_time/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/hdm_ZigBee_000000000000000c/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "command_topic": "bshb/hdm_ZigBee_000000000000000c/DisplayConfiguration_display_on_time/set",
+    "device": {
+      "identifiers": [
+        "bshb_hdm:ZigBee:000000000000000c"
+      ],
+      "manufacturer": "Bosch",
+      "model": "TRV_GEN2",
+      "name": "Radiator thermostat 3",
+      "serial_number": "000000000000000C",
+      "suggested_area": "Bathroom",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "device_class": "duration",
+    "entity_category": "config",
+    "max": 30.0,
+    "min": 5.0,
+    "name": "Display on time",
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "state_topic": "bshb/hdm_ZigBee_000000000000000c/DisplayConfiguration_display_on_time",
+    "step": 5.0,
+    "unique_id": "bshb_hdm:ZigBee:000000000000000c_DisplayConfiguration_display_on_time",
+    "unit_of_measurement": "s"
+  },
+  "homeassistant/number/bshb/hdm_ZigBee_000000000000000c_TemperatureOffset_temperature_offset/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/hdm_ZigBee_000000000000000c/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "command_topic": "bshb/hdm_ZigBee_000000000000000c/TemperatureOffset_temperature_offset/set",
+    "device": {
+      "identifiers": [
+        "bshb_hdm:ZigBee:000000000000000c"
+      ],
+      "manufacturer": "Bosch",
+      "model": "TRV_GEN2",
+      "name": "Radiator thermostat 3",
+      "serial_number": "000000000000000C",
+      "suggested_area": "Bathroom",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "entity_category": "config",
+    "icon": "mdi:thermometer-chevron-up",
+    "max": 5.0,
+    "min": -5.0,
+    "name": "Temperature offset",
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "state_topic": "bshb/hdm_ZigBee_000000000000000c/TemperatureOffset_temperature_offset",
+    "step": 0.1,
+    "unique_id": "bshb_hdm:ZigBee:000000000000000c_TemperatureOffset_temperature_offset",
+    "unit_of_measurement": "°C"
+  },
+  "homeassistant/number/bshb/hdm_ZigBee_000000000000000f_DisplayConfiguration_display_brightness/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/hdm_ZigBee_000000000000000f/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "command_topic": "bshb/hdm_ZigBee_000000000000000f/DisplayConfiguration_display_brightness/set",
+    "device": {
+      "identifiers": [
+        "bshb_hdm:ZigBee:000000000000000f"
+      ],
+      "manufacturer": "Bosch",
+      "model": "RTH2_BAT",
+      "name": "Wall thermostat 2",
+      "serial_number": "000000000000000F",
+      "suggested_area": "Bedroom",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "entity_category": "config",
+    "icon": "mdi:brightness-6",
+    "max": 100.0,
+    "min": 10.0,
+    "name": "Display brightness",
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "state_topic": "bshb/hdm_ZigBee_000000000000000f/DisplayConfiguration_display_brightness",
+    "step": 10.0,
+    "unique_id": "bshb_hdm:ZigBee:000000000000000f_DisplayConfiguration_display_brightness",
+    "unit_of_measurement": "%"
+  },
+  "homeassistant/number/bshb/hdm_ZigBee_000000000000000f_DisplayConfiguration_display_on_time/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/hdm_ZigBee_000000000000000f/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "command_topic": "bshb/hdm_ZigBee_000000000000000f/DisplayConfiguration_display_on_time/set",
+    "device": {
+      "identifiers": [
+        "bshb_hdm:ZigBee:000000000000000f"
+      ],
+      "manufacturer": "Bosch",
+      "model": "RTH2_BAT",
+      "name": "Wall thermostat 2",
+      "serial_number": "000000000000000F",
+      "suggested_area": "Bedroom",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "device_class": "duration",
+    "entity_category": "config",
+    "max": 30.0,
+    "min": 5.0,
+    "name": "Display on time",
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "state_topic": "bshb/hdm_ZigBee_000000000000000f/DisplayConfiguration_display_on_time",
+    "step": 5.0,
+    "unique_id": "bshb_hdm:ZigBee:000000000000000f_DisplayConfiguration_display_on_time",
+    "unit_of_measurement": "s"
+  },
+  "homeassistant/number/bshb/hdm_ZigBee_000000000000000f_TemperatureOffset_temperature_offset/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/hdm_ZigBee_000000000000000f/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "command_topic": "bshb/hdm_ZigBee_000000000000000f/TemperatureOffset_temperature_offset/set",
+    "device": {
+      "identifiers": [
+        "bshb_hdm:ZigBee:000000000000000f"
+      ],
+      "manufacturer": "Bosch",
+      "model": "RTH2_BAT",
+      "name": "Wall thermostat 2",
+      "serial_number": "000000000000000F",
+      "suggested_area": "Bedroom",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "entity_category": "config",
+    "icon": "mdi:thermometer-chevron-up",
+    "max": 5.0,
+    "min": -5.0,
+    "name": "Temperature offset",
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "state_topic": "bshb/hdm_ZigBee_000000000000000f/TemperatureOffset_temperature_offset",
+    "step": 0.1,
+    "unique_id": "bshb_hdm:ZigBee:000000000000000f_TemperatureOffset_temperature_offset",
+    "unit_of_measurement": "°C"
+  },
+  "homeassistant/select/bshb/hdm_ZigBee_0000000000000002_DisplayDirection_display_direction/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/hdm_ZigBee_0000000000000002/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "command_topic": "bshb/hdm_ZigBee_0000000000000002/DisplayDirection_display_direction/set",
+    "device": {
+      "identifiers": [
+        "bshb_hdm:ZigBee:0000000000000002"
+      ],
+      "manufacturer": "Bosch",
+      "model": "TRV_GEN2",
+      "name": "Radiator thermostat 1",
+      "serial_number": "0000000000000002",
+      "suggested_area": "Living room",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "entity_category": "config",
+    "icon": "mdi:screen-rotation",
+    "name": "Display direction",
+    "options": [
+      "normal",
+      "reversed"
+    ],
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "state_topic": "bshb/hdm_ZigBee_0000000000000002/DisplayDirection_display_direction",
+    "unique_id": "bshb_hdm:ZigBee:0000000000000002_DisplayDirection_display_direction"
+  },
+  "homeassistant/select/bshb/hdm_ZigBee_0000000000000002_DisplayedTemperatureConfiguration_displayed_temperature/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/hdm_ZigBee_0000000000000002/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "command_topic": "bshb/hdm_ZigBee_0000000000000002/DisplayedTemperatureConfiguration_displayed_temperature/set",
+    "device": {
+      "identifiers": [
+        "bshb_hdm:ZigBee:0000000000000002"
+      ],
+      "manufacturer": "Bosch",
+      "model": "TRV_GEN2",
+      "name": "Radiator thermostat 1",
+      "serial_number": "0000000000000002",
+      "suggested_area": "Living room",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "entity_category": "config",
+    "icon": "mdi:thermometer",
+    "name": "Displayed temperature",
+    "options": [
+      "measured",
+      "setpoint"
+    ],
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "state_topic": "bshb/hdm_ZigBee_0000000000000002/DisplayedTemperatureConfiguration_displayed_temperature",
+    "unique_id": "bshb_hdm:ZigBee:0000000000000002_DisplayedTemperatureConfiguration_displayed_temperature"
+  },
+  "homeassistant/select/bshb/hdm_ZigBee_0000000000000003_DisplayDirection_display_direction/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/hdm_ZigBee_0000000000000003/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "command_topic": "bshb/hdm_ZigBee_0000000000000003/DisplayDirection_display_direction/set",
+    "device": {
+      "identifiers": [
+        "bshb_hdm:ZigBee:0000000000000003"
+      ],
+      "manufacturer": "Bosch",
+      "model": "TRV_GEN2",
+      "name": "Radiator thermostat 2",
+      "serial_number": "0000000000000003",
+      "suggested_area": "Bedroom",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "entity_category": "config",
+    "icon": "mdi:screen-rotation",
+    "name": "Display direction",
+    "options": [
+      "normal",
+      "reversed"
+    ],
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "state_topic": "bshb/hdm_ZigBee_0000000000000003/DisplayDirection_display_direction",
+    "unique_id": "bshb_hdm:ZigBee:0000000000000003_DisplayDirection_display_direction"
+  },
+  "homeassistant/select/bshb/hdm_ZigBee_0000000000000003_DisplayedTemperatureConfiguration_displayed_temperature/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/hdm_ZigBee_0000000000000003/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "command_topic": "bshb/hdm_ZigBee_0000000000000003/DisplayedTemperatureConfiguration_displayed_temperature/set",
+    "device": {
+      "identifiers": [
+        "bshb_hdm:ZigBee:0000000000000003"
+      ],
+      "manufacturer": "Bosch",
+      "model": "TRV_GEN2",
+      "name": "Radiator thermostat 2",
+      "serial_number": "0000000000000003",
+      "suggested_area": "Bedroom",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "entity_category": "config",
+    "icon": "mdi:thermometer",
+    "name": "Displayed temperature",
+    "options": [
+      "measured",
+      "setpoint"
+    ],
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "state_topic": "bshb/hdm_ZigBee_0000000000000003/DisplayedTemperatureConfiguration_displayed_temperature",
+    "unique_id": "bshb_hdm:ZigBee:0000000000000003_DisplayedTemperatureConfiguration_displayed_temperature"
+  },
+  "homeassistant/select/bshb/hdm_ZigBee_0000000000000005_PowerSwitchConfiguration_state_after_power_outage/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/hdm_ZigBee_0000000000000005/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "command_topic": "bshb/hdm_ZigBee_0000000000000005/PowerSwitchConfiguration_state_after_power_outage/set",
+    "device": {
+      "identifiers": [
+        "bshb_hdm:ZigBee:0000000000000005"
+      ],
+      "manufacturer": "Bosch",
+      "model": "PLUG_COMPACT",
+      "name": "Smart plug 1",
+      "serial_number": "0000000000000005",
+      "suggested_area": "Living room",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "entity_category": "config",
+    "icon": "mdi:power-plug-outline",
+    "name": "State after power outage",
+    "options": [
+      "last_state",
+      "off",
+      "on"
+    ],
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "state_topic": "bshb/hdm_ZigBee_0000000000000005/PowerSwitchConfiguration_state_after_power_outage",
+    "unique_id": "bshb_hdm:ZigBee:0000000000000005_PowerSwitchConfiguration_state_after_power_outage"
+  },
+  "homeassistant/select/bshb/hdm_ZigBee_0000000000000005_PowerSwitchProgram_switch_program/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/hdm_ZigBee_0000000000000005/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "command_topic": "bshb/hdm_ZigBee_0000000000000005/PowerSwitchProgram_switch_program/set",
+    "device": {
+      "identifiers": [
+        "bshb_hdm:ZigBee:0000000000000005"
+      ],
+      "manufacturer": "Bosch",
+      "model": "PLUG_COMPACT",
+      "name": "Smart plug 1",
+      "serial_number": "0000000000000005",
+      "suggested_area": "Living room",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "entity_category": "config",
+    "icon": "mdi:calendar-clock",
+    "name": "Switch program",
+    "options": [
+      "manual",
+      "schedule"
+    ],
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "state_topic": "bshb/hdm_ZigBee_0000000000000005/PowerSwitchProgram_switch_program",
+    "unique_id": "bshb_hdm:ZigBee:0000000000000005_PowerSwitchProgram_switch_program"
+  },
+  "homeassistant/select/bshb/hdm_ZigBee_0000000000000008_VibrationSensor_vibration_sensitivity/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/hdm_ZigBee_0000000000000008/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "command_topic": "bshb/hdm_ZigBee_0000000000000008/VibrationSensor_vibration_sensitivity/set",
+    "device": {
+      "identifiers": [
+        "bshb_hdm:ZigBee:0000000000000008"
+      ],
+      "manufacturer": "Bosch",
+      "model": "SWD2_PLUS",
+      "name": "Door contact 1",
+      "serial_number": "0000000000000008",
+      "suggested_area": "Entrance",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "entity_category": "config",
+    "icon": "mdi:tune-variant",
+    "name": "Vibration sensitivity",
+    "options": [
+      "high",
+      "low",
+      "medium",
+      "very_high",
+      "very_low"
+    ],
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "state_topic": "bshb/hdm_ZigBee_0000000000000008/VibrationSensor_vibration_sensitivity",
+    "unique_id": "bshb_hdm:ZigBee:0000000000000008_VibrationSensor_vibration_sensitivity"
+  },
+  "homeassistant/select/bshb/hdm_ZigBee_0000000000000009_TerminalConfiguration_terminal_type/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/hdm_ZigBee_0000000000000009/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "command_topic": "bshb/hdm_ZigBee_0000000000000009/TerminalConfiguration_terminal_type/set",
+    "device": {
+      "identifiers": [
+        "bshb_hdm:ZigBee:0000000000000009"
+      ],
+      "manufacturer": "Bosch",
+      "model": "RTH2_BAT",
+      "name": "Wall thermostat 1",
+      "serial_number": "0000000000000009",
+      "suggested_area": "Living room",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "entity_category": "config",
+    "icon": "mdi:connection",
+    "name": "Terminal",
+    "options": [
+      "floor_sensor_displayed",
+      "floor_sensor_displayed_and_used_for_regulation",
+      "not_connected"
+    ],
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "state_topic": "bshb/hdm_ZigBee_0000000000000009/TerminalConfiguration_terminal_type",
+    "unique_id": "bshb_hdm:ZigBee:0000000000000009_TerminalConfiguration_terminal_type"
+  },
+  "homeassistant/select/bshb/hdm_ZigBee_000000000000000a_SmokeSensitivity_smoke_sensitivity/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/hdm_ZigBee_000000000000000a/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "command_topic": "bshb/hdm_ZigBee_000000000000000a/SmokeSensitivity_smoke_sensitivity/set",
+    "device": {
+      "identifiers": [
+        "bshb_hdm:ZigBee:000000000000000a"
+      ],
+      "manufacturer": "Bosch",
+      "model": "TWINGUARD",
+      "name": "Twinguard 1",
+      "serial_number": "000000000000000A",
+      "suggested_area": "Living room",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "entity_category": "config",
+    "icon": "mdi:smoke-detector-variant",
+    "name": "Smoke sensitivity",
+    "options": [
+      "high",
+      "low",
+      "middle"
+    ],
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "state_topic": "bshb/hdm_ZigBee_000000000000000a/SmokeSensitivity_smoke_sensitivity",
+    "unique_id": "bshb_hdm:ZigBee:000000000000000a_SmokeSensitivity_smoke_sensitivity"
+  },
+  "homeassistant/select/bshb/hdm_ZigBee_000000000000000c_DisplayDirection_display_direction/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/hdm_ZigBee_000000000000000c/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "command_topic": "bshb/hdm_ZigBee_000000000000000c/DisplayDirection_display_direction/set",
+    "device": {
+      "identifiers": [
+        "bshb_hdm:ZigBee:000000000000000c"
+      ],
+      "manufacturer": "Bosch",
+      "model": "TRV_GEN2",
+      "name": "Radiator thermostat 3",
+      "serial_number": "000000000000000C",
+      "suggested_area": "Bathroom",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "entity_category": "config",
+    "icon": "mdi:screen-rotation",
+    "name": "Display direction",
+    "options": [
+      "normal",
+      "reversed"
+    ],
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "state_topic": "bshb/hdm_ZigBee_000000000000000c/DisplayDirection_display_direction",
+    "unique_id": "bshb_hdm:ZigBee:000000000000000c_DisplayDirection_display_direction"
+  },
+  "homeassistant/select/bshb/hdm_ZigBee_000000000000000c_DisplayedTemperatureConfiguration_displayed_temperature/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/hdm_ZigBee_000000000000000c/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "command_topic": "bshb/hdm_ZigBee_000000000000000c/DisplayedTemperatureConfiguration_displayed_temperature/set",
+    "device": {
+      "identifiers": [
+        "bshb_hdm:ZigBee:000000000000000c"
+      ],
+      "manufacturer": "Bosch",
+      "model": "TRV_GEN2",
+      "name": "Radiator thermostat 3",
+      "serial_number": "000000000000000C",
+      "suggested_area": "Bathroom",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "entity_category": "config",
+    "icon": "mdi:thermometer",
+    "name": "Displayed temperature",
+    "options": [
+      "measured",
+      "setpoint"
+    ],
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "state_topic": "bshb/hdm_ZigBee_000000000000000c/DisplayedTemperatureConfiguration_displayed_temperature",
+    "unique_id": "bshb_hdm:ZigBee:000000000000000c_DisplayedTemperatureConfiguration_displayed_temperature"
+  },
+  "homeassistant/select/bshb/hdm_ZigBee_000000000000000f_TerminalConfiguration_terminal_type/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/hdm_ZigBee_000000000000000f/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "command_topic": "bshb/hdm_ZigBee_000000000000000f/TerminalConfiguration_terminal_type/set",
+    "device": {
+      "identifiers": [
+        "bshb_hdm:ZigBee:000000000000000f"
+      ],
+      "manufacturer": "Bosch",
+      "model": "RTH2_BAT",
+      "name": "Wall thermostat 2",
+      "serial_number": "000000000000000F",
+      "suggested_area": "Bedroom",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "entity_category": "config",
+    "icon": "mdi:connection",
+    "name": "Terminal",
+    "options": [
+      "floor_sensor_displayed",
+      "floor_sensor_displayed_and_used_for_regulation",
+      "not_connected"
+    ],
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "state_topic": "bshb/hdm_ZigBee_000000000000000f/TerminalConfiguration_terminal_type",
+    "unique_id": "bshb_hdm:ZigBee:000000000000000f_TerminalConfiguration_terminal_type"
+  },
+  "homeassistant/sensor/bshb/hdm_ZigBee_0000000000000001_CommunicationQuality_communication_quality/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/hdm_ZigBee_0000000000000001/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "device": {
+      "identifiers": [
+        "bshb_hdm:ZigBee:0000000000000001"
+      ],
+      "manufacturer": "Bosch",
+      "model": "SWD2",
+      "name": "Window contact 1",
+      "serial_number": "0000000000000001",
+      "suggested_area": "Bedroom",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "device_class": "enum",
+    "enabled_by_default": false,
+    "entity_category": "diagnostic",
+    "icon": "mdi:signal",
+    "name": "Communication quality",
+    "options": [
+      "bad",
+      "fetching",
+      "good",
+      "normal",
+      "not_supported"
+    ],
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "state_topic": "bshb/hdm_ZigBee_0000000000000001/CommunicationQuality_communication_quality",
+    "unique_id": "bshb_hdm:ZigBee:0000000000000001_CommunicationQuality_communication_quality"
+  },
+  "homeassistant/sensor/bshb/hdm_ZigBee_0000000000000002_CommunicationQuality_communication_quality/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/hdm_ZigBee_0000000000000002/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "device": {
+      "identifiers": [
+        "bshb_hdm:ZigBee:0000000000000002"
+      ],
+      "manufacturer": "Bosch",
+      "model": "TRV_GEN2",
+      "name": "Radiator thermostat 1",
+      "serial_number": "0000000000000002",
+      "suggested_area": "Living room",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "device_class": "enum",
+    "enabled_by_default": false,
+    "entity_category": "diagnostic",
+    "icon": "mdi:signal",
+    "name": "Communication quality",
+    "options": [
+      "bad",
+      "fetching",
+      "good",
+      "normal",
+      "not_supported"
+    ],
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "state_topic": "bshb/hdm_ZigBee_0000000000000002/CommunicationQuality_communication_quality",
+    "unique_id": "bshb_hdm:ZigBee:0000000000000002_CommunicationQuality_communication_quality"
+  },
+  "homeassistant/sensor/bshb/hdm_ZigBee_0000000000000002_TemperatureLevel_temperature/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/hdm_ZigBee_0000000000000002/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "device": {
+      "identifiers": [
+        "bshb_hdm:ZigBee:0000000000000002"
+      ],
+      "manufacturer": "Bosch",
+      "model": "TRV_GEN2",
+      "name": "Radiator thermostat 1",
+      "serial_number": "0000000000000002",
+      "suggested_area": "Living room",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "device_class": "temperature",
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "state_class": "measurement",
+    "state_topic": "bshb/hdm_ZigBee_0000000000000002/TemperatureLevel_temperature",
+    "suggested_display_precision": 1,
+    "unique_id": "bshb_hdm:ZigBee:0000000000000002_TemperatureLevel_temperature",
+    "unit_of_measurement": "°C"
+  },
+  "homeassistant/sensor/bshb/hdm_ZigBee_0000000000000002_ValveTappet_valve_position/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/hdm_ZigBee_0000000000000002/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "device": {
+      "identifiers": [
+        "bshb_hdm:ZigBee:0000000000000002"
+      ],
+      "manufacturer": "Bosch",
+      "model": "TRV_GEN2",
+      "name": "Radiator thermostat 1",
+      "serial_number": "0000000000000002",
+      "suggested_area": "Living room",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "icon": "mdi:pipe-valve",
+    "name": "Valve position",
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "state_class": "measurement",
+    "state_topic": "bshb/hdm_ZigBee_0000000000000002/ValveTappet_valve_position",
+    "unique_id": "bshb_hdm:ZigBee:0000000000000002_ValveTappet_valve_position",
+    "unit_of_measurement": "%"
+  },
+  "homeassistant/sensor/bshb/hdm_ZigBee_0000000000000002_ValveTappet_valve_status/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/hdm_ZigBee_0000000000000002/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "device": {
+      "identifiers": [
+        "bshb_hdm:ZigBee:0000000000000002"
+      ],
+      "manufacturer": "Bosch",
+      "model": "TRV_GEN2",
+      "name": "Radiator thermostat 1",
+      "serial_number": "0000000000000002",
+      "suggested_area": "Living room",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "device_class": "enum",
+    "entity_category": "diagnostic",
+    "icon": "mdi:pipe-valve",
+    "name": "Valve status",
+    "options": [
+      "error",
+      "fix_motor_logic_in_progress",
+      "fix_motor_logic_requested",
+      "fix_motor_logic_successful",
+      "in_start_position",
+      "not_available",
+      "no_motor_error",
+      "no_valve_body_error",
+      "range_too_big",
+      "range_too_small",
+      "run_to_start_position",
+      "start_position_requested",
+      "valve_adaption_in_progress",
+      "valve_adaption_requested",
+      "valve_adaption_successful",
+      "valve_too_tight"
+    ],
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "state_topic": "bshb/hdm_ZigBee_0000000000000002/ValveTappet_valve_status",
+    "unique_id": "bshb_hdm:ZigBee:0000000000000002_ValveTappet_valve_status"
+  },
+  "homeassistant/sensor/bshb/hdm_ZigBee_0000000000000003_CommunicationQuality_communication_quality/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/hdm_ZigBee_0000000000000003/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "device": {
+      "identifiers": [
+        "bshb_hdm:ZigBee:0000000000000003"
+      ],
+      "manufacturer": "Bosch",
+      "model": "TRV_GEN2",
+      "name": "Radiator thermostat 2",
+      "serial_number": "0000000000000003",
+      "suggested_area": "Bedroom",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "device_class": "enum",
+    "enabled_by_default": false,
+    "entity_category": "diagnostic",
+    "icon": "mdi:signal",
+    "name": "Communication quality",
+    "options": [
+      "bad",
+      "fetching",
+      "good",
+      "normal",
+      "not_supported"
+    ],
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "state_topic": "bshb/hdm_ZigBee_0000000000000003/CommunicationQuality_communication_quality",
+    "unique_id": "bshb_hdm:ZigBee:0000000000000003_CommunicationQuality_communication_quality"
+  },
+  "homeassistant/sensor/bshb/hdm_ZigBee_0000000000000003_TemperatureLevel_temperature/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/hdm_ZigBee_0000000000000003/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "device": {
+      "identifiers": [
+        "bshb_hdm:ZigBee:0000000000000003"
+      ],
+      "manufacturer": "Bosch",
+      "model": "TRV_GEN2",
+      "name": "Radiator thermostat 2",
+      "serial_number": "0000000000000003",
+      "suggested_area": "Bedroom",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "device_class": "temperature",
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "state_class": "measurement",
+    "state_topic": "bshb/hdm_ZigBee_0000000000000003/TemperatureLevel_temperature",
+    "suggested_display_precision": 1,
+    "unique_id": "bshb_hdm:ZigBee:0000000000000003_TemperatureLevel_temperature",
+    "unit_of_measurement": "°C"
+  },
+  "homeassistant/sensor/bshb/hdm_ZigBee_0000000000000003_ValveTappet_valve_position/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/hdm_ZigBee_0000000000000003/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "device": {
+      "identifiers": [
+        "bshb_hdm:ZigBee:0000000000000003"
+      ],
+      "manufacturer": "Bosch",
+      "model": "TRV_GEN2",
+      "name": "Radiator thermostat 2",
+      "serial_number": "0000000000000003",
+      "suggested_area": "Bedroom",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "icon": "mdi:pipe-valve",
+    "name": "Valve position",
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "state_class": "measurement",
+    "state_topic": "bshb/hdm_ZigBee_0000000000000003/ValveTappet_valve_position",
+    "unique_id": "bshb_hdm:ZigBee:0000000000000003_ValveTappet_valve_position",
+    "unit_of_measurement": "%"
+  },
+  "homeassistant/sensor/bshb/hdm_ZigBee_0000000000000003_ValveTappet_valve_status/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/hdm_ZigBee_0000000000000003/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "device": {
+      "identifiers": [
+        "bshb_hdm:ZigBee:0000000000000003"
+      ],
+      "manufacturer": "Bosch",
+      "model": "TRV_GEN2",
+      "name": "Radiator thermostat 2",
+      "serial_number": "0000000000000003",
+      "suggested_area": "Bedroom",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "device_class": "enum",
+    "entity_category": "diagnostic",
+    "icon": "mdi:pipe-valve",
+    "name": "Valve status",
+    "options": [
+      "error",
+      "fix_motor_logic_in_progress",
+      "fix_motor_logic_requested",
+      "fix_motor_logic_successful",
+      "in_start_position",
+      "not_available",
+      "no_motor_error",
+      "no_valve_body_error",
+      "range_too_big",
+      "range_too_small",
+      "run_to_start_position",
+      "start_position_requested",
+      "valve_adaption_in_progress",
+      "valve_adaption_requested",
+      "valve_adaption_successful",
+      "valve_too_tight"
+    ],
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "state_topic": "bshb/hdm_ZigBee_0000000000000003/ValveTappet_valve_status",
+    "unique_id": "bshb_hdm:ZigBee:0000000000000003_ValveTappet_valve_status"
+  },
+  "homeassistant/sensor/bshb/hdm_ZigBee_0000000000000004_CommunicationQuality_communication_quality/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/hdm_ZigBee_0000000000000004/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "device": {
+      "identifiers": [
+        "bshb_hdm:ZigBee:0000000000000004"
+      ],
+      "manufacturer": "Bosch",
+      "model": "SWD2",
+      "name": "Window contact 2",
+      "serial_number": "0000000000000004",
+      "suggested_area": "Living room",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "device_class": "enum",
+    "enabled_by_default": false,
+    "entity_category": "diagnostic",
+    "icon": "mdi:signal",
+    "name": "Communication quality",
+    "options": [
+      "bad",
+      "fetching",
+      "good",
+      "normal",
+      "not_supported"
+    ],
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "state_topic": "bshb/hdm_ZigBee_0000000000000004/CommunicationQuality_communication_quality",
+    "unique_id": "bshb_hdm:ZigBee:0000000000000004_CommunicationQuality_communication_quality"
+  },
+  "homeassistant/sensor/bshb/hdm_ZigBee_0000000000000005_CommunicationQuality_communication_quality/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/hdm_ZigBee_0000000000000005/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "device": {
+      "identifiers": [
+        "bshb_hdm:ZigBee:0000000000000005"
+      ],
+      "manufacturer": "Bosch",
+      "model": "PLUG_COMPACT",
+      "name": "Smart plug 1",
+      "serial_number": "0000000000000005",
+      "suggested_area": "Living room",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "device_class": "enum",
+    "enabled_by_default": false,
+    "entity_category": "diagnostic",
+    "icon": "mdi:signal",
+    "name": "Communication quality",
+    "options": [
+      "bad",
+      "fetching",
+      "good",
+      "normal",
+      "not_supported"
+    ],
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "state_topic": "bshb/hdm_ZigBee_0000000000000005/CommunicationQuality_communication_quality",
+    "unique_id": "bshb_hdm:ZigBee:0000000000000005_CommunicationQuality_communication_quality"
+  },
+  "homeassistant/sensor/bshb/hdm_ZigBee_0000000000000005_PowerMeter_energy/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/hdm_ZigBee_0000000000000005/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "device": {
+      "identifiers": [
+        "bshb_hdm:ZigBee:0000000000000005"
+      ],
+      "manufacturer": "Bosch",
+      "model": "PLUG_COMPACT",
+      "name": "Smart plug 1",
+      "serial_number": "0000000000000005",
+      "suggested_area": "Living room",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "device_class": "energy",
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "state_class": "total_increasing",
+    "state_topic": "bshb/hdm_ZigBee_0000000000000005/PowerMeter_energy",
+    "suggested_display_precision": 0,
+    "unique_id": "bshb_hdm:ZigBee:0000000000000005_PowerMeter_energy",
+    "unit_of_measurement": "Wh"
+  },
+  "homeassistant/sensor/bshb/hdm_ZigBee_0000000000000005_PowerMeter_power/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/hdm_ZigBee_0000000000000005/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "device": {
+      "identifiers": [
+        "bshb_hdm:ZigBee:0000000000000005"
+      ],
+      "manufacturer": "Bosch",
+      "model": "PLUG_COMPACT",
+      "name": "Smart plug 1",
+      "serial_number": "0000000000000005",
+      "suggested_area": "Living room",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "device_class": "power",
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "state_class": "measurement",
+    "state_topic": "bshb/hdm_ZigBee_0000000000000005/PowerMeter_power",
+    "suggested_display_precision": 1,
+    "unique_id": "bshb_hdm:ZigBee:0000000000000005_PowerMeter_power",
+    "unit_of_measurement": "W"
+  },
+  "homeassistant/sensor/bshb/hdm_ZigBee_0000000000000007_CommunicationQuality_communication_quality/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/hdm_ZigBee_0000000000000007/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "device": {
+      "identifiers": [
+        "bshb_hdm:ZigBee:0000000000000007"
+      ],
+      "manufacturer": "Bosch",
+      "model": "SWD2",
+      "name": "Window contact 3",
+      "serial_number": "0000000000000007",
+      "suggested_area": "Living room",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "device_class": "enum",
+    "enabled_by_default": false,
+    "entity_category": "diagnostic",
+    "icon": "mdi:signal",
+    "name": "Communication quality",
+    "options": [
+      "bad",
+      "fetching",
+      "good",
+      "normal",
+      "not_supported"
+    ],
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "state_topic": "bshb/hdm_ZigBee_0000000000000007/CommunicationQuality_communication_quality",
+    "unique_id": "bshb_hdm:ZigBee:0000000000000007_CommunicationQuality_communication_quality"
+  },
+  "homeassistant/sensor/bshb/hdm_ZigBee_0000000000000008_CommunicationQuality_communication_quality/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/hdm_ZigBee_0000000000000008/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "device": {
+      "identifiers": [
+        "bshb_hdm:ZigBee:0000000000000008"
+      ],
+      "manufacturer": "Bosch",
+      "model": "SWD2_PLUS",
+      "name": "Door contact 1",
+      "serial_number": "0000000000000008",
+      "suggested_area": "Entrance",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "device_class": "enum",
+    "enabled_by_default": false,
+    "entity_category": "diagnostic",
+    "icon": "mdi:signal",
+    "name": "Communication quality",
+    "options": [
+      "bad",
+      "fetching",
+      "good",
+      "normal",
+      "not_supported"
+    ],
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "state_topic": "bshb/hdm_ZigBee_0000000000000008/CommunicationQuality_communication_quality",
+    "unique_id": "bshb_hdm:ZigBee:0000000000000008_CommunicationQuality_communication_quality"
+  },
+  "homeassistant/sensor/bshb/hdm_ZigBee_0000000000000009_CommunicationQuality_communication_quality/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/hdm_ZigBee_0000000000000009/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "device": {
+      "identifiers": [
+        "bshb_hdm:ZigBee:0000000000000009"
+      ],
+      "manufacturer": "Bosch",
+      "model": "RTH2_BAT",
+      "name": "Wall thermostat 1",
+      "serial_number": "0000000000000009",
+      "suggested_area": "Living room",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "device_class": "enum",
+    "enabled_by_default": false,
+    "entity_category": "diagnostic",
+    "icon": "mdi:signal",
+    "name": "Communication quality",
+    "options": [
+      "bad",
+      "fetching",
+      "good",
+      "normal",
+      "not_supported"
+    ],
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "state_topic": "bshb/hdm_ZigBee_0000000000000009/CommunicationQuality_communication_quality",
+    "unique_id": "bshb_hdm:ZigBee:0000000000000009_CommunicationQuality_communication_quality"
+  },
+  "homeassistant/sensor/bshb/hdm_ZigBee_0000000000000009_HumidityLevel_humidity/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/hdm_ZigBee_0000000000000009/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "device": {
+      "identifiers": [
+        "bshb_hdm:ZigBee:0000000000000009"
+      ],
+      "manufacturer": "Bosch",
+      "model": "RTH2_BAT",
+      "name": "Wall thermostat 1",
+      "serial_number": "0000000000000009",
+      "suggested_area": "Living room",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "device_class": "humidity",
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "state_class": "measurement",
+    "state_topic": "bshb/hdm_ZigBee_0000000000000009/HumidityLevel_humidity",
+    "suggested_display_precision": 0,
+    "unique_id": "bshb_hdm:ZigBee:0000000000000009_HumidityLevel_humidity",
+    "unit_of_measurement": "%"
+  },
+  "homeassistant/sensor/bshb/hdm_ZigBee_0000000000000009_TemperatureLevel_temperature/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/hdm_ZigBee_0000000000000009/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "device": {
+      "identifiers": [
+        "bshb_hdm:ZigBee:0000000000000009"
+      ],
+      "manufacturer": "Bosch",
+      "model": "RTH2_BAT",
+      "name": "Wall thermostat 1",
+      "serial_number": "0000000000000009",
+      "suggested_area": "Living room",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "device_class": "temperature",
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "state_class": "measurement",
+    "state_topic": "bshb/hdm_ZigBee_0000000000000009/TemperatureLevel_temperature",
+    "suggested_display_precision": 1,
+    "unique_id": "bshb_hdm:ZigBee:0000000000000009_TemperatureLevel_temperature",
+    "unit_of_measurement": "°C"
+  },
+  "homeassistant/sensor/bshb/hdm_ZigBee_000000000000000a_AirQualityLevel_air_quality/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/hdm_ZigBee_000000000000000a/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "device": {
+      "identifiers": [
+        "bshb_hdm:ZigBee:000000000000000a"
+      ],
+      "manufacturer": "Bosch",
+      "model": "TWINGUARD",
+      "name": "Twinguard 1",
+      "serial_number": "000000000000000A",
+      "suggested_area": "Living room",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "device_class": "enum",
+    "icon": "mdi:air-filter",
+    "name": "Air quality",
+    "options": [
+      "bad",
+      "good",
+      "medium"
+    ],
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "state_topic": "bshb/hdm_ZigBee_000000000000000a/AirQualityLevel_air_quality",
+    "unique_id": "bshb_hdm:ZigBee:000000000000000a_AirQualityLevel_air_quality"
+  },
+  "homeassistant/sensor/bshb/hdm_ZigBee_000000000000000a_AirQualityLevel_air_quality_description/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/hdm_ZigBee_000000000000000a/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "device": {
+      "identifiers": [
+        "bshb_hdm:ZigBee:000000000000000a"
+      ],
+      "manufacturer": "Bosch",
+      "model": "TWINGUARD",
+      "name": "Twinguard 1",
+      "serial_number": "000000000000000A",
+      "suggested_area": "Living room",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "device_class": "enum",
+    "icon": "mdi:air-filter",
+    "name": "Air quality description",
+    "options": [
+      "cold",
+      "cold_dry",
+      "cold_dry_stuffy",
+      "cold_humid",
+      "cold_humid_stuffy",
+      "cold_stuffy",
+      "dry",
+      "dry_stuffy",
+      "humid",
+      "humid_stuffy",
+      "little_cold",
+      "little_dry",
+      "little_humid",
+      "little_stuffy",
+      "little_warm",
+      "ok",
+      "stuffy",
+      "warm",
+      "warm_dry",
+      "warm_dry_stuffy",
+      "warm_humid",
+      "warm_humid_stuffy",
+      "warm_stuffy"
+    ],
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "state_topic": "bshb/hdm_ZigBee_000000000000000a/AirQualityLevel_air_quality_description",
+    "unique_id": "bshb_hdm:ZigBee:000000000000000a_AirQualityLevel_air_quality_description"
+  },
+  "homeassistant/sensor/bshb/hdm_ZigBee_000000000000000a_AirQualityLevel_humidity/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/hdm_ZigBee_000000000000000a/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "device": {
+      "identifiers": [
+        "bshb_hdm:ZigBee:000000000000000a"
+      ],
+      "manufacturer": "Bosch",
+      "model": "TWINGUARD",
+      "name": "Twinguard 1",
+      "serial_number": "000000000000000A",
+      "suggested_area": "Living room",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "device_class": "humidity",
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "state_class": "measurement",
+    "state_topic": "bshb/hdm_ZigBee_000000000000000a/AirQualityLevel_humidity",
+    "suggested_display_precision": 0,
+    "unique_id": "bshb_hdm:ZigBee:000000000000000a_AirQualityLevel_humidity",
+    "unit_of_measurement": "%"
+  },
+  "homeassistant/sensor/bshb/hdm_ZigBee_000000000000000a_AirQualityLevel_humidity_rating/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/hdm_ZigBee_000000000000000a/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "device": {
+      "identifiers": [
+        "bshb_hdm:ZigBee:000000000000000a"
+      ],
+      "manufacturer": "Bosch",
+      "model": "TWINGUARD",
+      "name": "Twinguard 1",
+      "serial_number": "000000000000000A",
+      "suggested_area": "Living room",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "device_class": "enum",
+    "enabled_by_default": false,
+    "icon": "mdi:water-check",
+    "name": "Humidity rating",
+    "options": [
+      "bad",
+      "good",
+      "medium"
+    ],
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "state_topic": "bshb/hdm_ZigBee_000000000000000a/AirQualityLevel_humidity_rating",
+    "unique_id": "bshb_hdm:ZigBee:000000000000000a_AirQualityLevel_humidity_rating"
+  },
+  "homeassistant/sensor/bshb/hdm_ZigBee_000000000000000a_AirQualityLevel_purity/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/hdm_ZigBee_000000000000000a/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "device": {
+      "identifiers": [
+        "bshb_hdm:ZigBee:000000000000000a"
+      ],
+      "manufacturer": "Bosch",
+      "model": "TWINGUARD",
+      "name": "Twinguard 1",
+      "serial_number": "000000000000000A",
+      "suggested_area": "Living room",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "device_class": "carbon_dioxide",
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "state_class": "measurement",
+    "state_topic": "bshb/hdm_ZigBee_000000000000000a/AirQualityLevel_purity",
+    "suggested_display_precision": 0,
+    "unique_id": "bshb_hdm:ZigBee:000000000000000a_AirQualityLevel_purity",
+    "unit_of_measurement": "ppm"
+  },
+  "homeassistant/sensor/bshb/hdm_ZigBee_000000000000000a_AirQualityLevel_purity_rating/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/hdm_ZigBee_000000000000000a/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "device": {
+      "identifiers": [
+        "bshb_hdm:ZigBee:000000000000000a"
+      ],
+      "manufacturer": "Bosch",
+      "model": "TWINGUARD",
+      "name": "Twinguard 1",
+      "serial_number": "000000000000000A",
+      "suggested_area": "Living room",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "device_class": "enum",
+    "enabled_by_default": false,
+    "icon": "mdi:molecule-co2",
+    "name": "Air purity rating",
+    "options": [
+      "bad",
+      "good",
+      "medium"
+    ],
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "state_topic": "bshb/hdm_ZigBee_000000000000000a/AirQualityLevel_purity_rating",
+    "unique_id": "bshb_hdm:ZigBee:000000000000000a_AirQualityLevel_purity_rating"
+  },
+  "homeassistant/sensor/bshb/hdm_ZigBee_000000000000000a_AirQualityLevel_temperature/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/hdm_ZigBee_000000000000000a/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "device": {
+      "identifiers": [
+        "bshb_hdm:ZigBee:000000000000000a"
+      ],
+      "manufacturer": "Bosch",
+      "model": "TWINGUARD",
+      "name": "Twinguard 1",
+      "serial_number": "000000000000000A",
+      "suggested_area": "Living room",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "device_class": "temperature",
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "state_class": "measurement",
+    "state_topic": "bshb/hdm_ZigBee_000000000000000a/AirQualityLevel_temperature",
+    "suggested_display_precision": 1,
+    "unique_id": "bshb_hdm:ZigBee:000000000000000a_AirQualityLevel_temperature",
+    "unit_of_measurement": "°C"
+  },
+  "homeassistant/sensor/bshb/hdm_ZigBee_000000000000000a_AirQualityLevel_temperature_rating/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/hdm_ZigBee_000000000000000a/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "device": {
+      "identifiers": [
+        "bshb_hdm:ZigBee:000000000000000a"
+      ],
+      "manufacturer": "Bosch",
+      "model": "TWINGUARD",
+      "name": "Twinguard 1",
+      "serial_number": "000000000000000A",
+      "suggested_area": "Living room",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "device_class": "enum",
+    "enabled_by_default": false,
+    "icon": "mdi:thermometer-check",
+    "name": "Temperature rating",
+    "options": [
+      "bad",
+      "good",
+      "medium"
+    ],
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "state_topic": "bshb/hdm_ZigBee_000000000000000a/AirQualityLevel_temperature_rating",
+    "unique_id": "bshb_hdm:ZigBee:000000000000000a_AirQualityLevel_temperature_rating"
+  },
+  "homeassistant/sensor/bshb/hdm_ZigBee_000000000000000a_CommunicationQuality_communication_quality/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/hdm_ZigBee_000000000000000a/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "device": {
+      "identifiers": [
+        "bshb_hdm:ZigBee:000000000000000a"
+      ],
+      "manufacturer": "Bosch",
+      "model": "TWINGUARD",
+      "name": "Twinguard 1",
+      "serial_number": "000000000000000A",
+      "suggested_area": "Living room",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "device_class": "enum",
+    "enabled_by_default": false,
+    "entity_category": "diagnostic",
+    "icon": "mdi:signal",
+    "name": "Communication quality",
+    "options": [
+      "bad",
+      "fetching",
+      "good",
+      "normal",
+      "not_supported"
+    ],
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "state_topic": "bshb/hdm_ZigBee_000000000000000a/CommunicationQuality_communication_quality",
+    "unique_id": "bshb_hdm:ZigBee:000000000000000a_CommunicationQuality_communication_quality"
+  },
+  "homeassistant/sensor/bshb/hdm_ZigBee_000000000000000a_SmokeDetectorCheck_smoke_test/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/hdm_ZigBee_000000000000000a/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "device": {
+      "identifiers": [
+        "bshb_hdm:ZigBee:000000000000000a"
+      ],
+      "manufacturer": "Bosch",
+      "model": "TWINGUARD",
+      "name": "Twinguard 1",
+      "serial_number": "000000000000000A",
+      "suggested_area": "Living room",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "device_class": "enum",
+    "entity_category": "diagnostic",
+    "icon": "mdi:smoke-detector-variant",
+    "name": "Smoke test",
+    "options": [
+      "communication_test_ok",
+      "communication_test_requested",
+      "communication_test_sent",
+      "none",
+      "smoke_test_failed",
+      "smoke_test_ok",
+      "smoke_test_requested"
+    ],
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "state_topic": "bshb/hdm_ZigBee_000000000000000a/SmokeDetectorCheck_smoke_test",
+    "unique_id": "bshb_hdm:ZigBee:000000000000000a_SmokeDetectorCheck_smoke_test"
+  },
+  "homeassistant/sensor/bshb/hdm_ZigBee_000000000000000b_CommunicationQuality_communication_quality/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/hdm_ZigBee_000000000000000b/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "device": {
+      "identifiers": [
+        "bshb_hdm:ZigBee:000000000000000b"
+      ],
+      "manufacturer": "Bosch",
+      "model": "SWD2",
+      "name": "Window contact 4",
+      "serial_number": "000000000000000B",
+      "suggested_area": "Living room",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "device_class": "enum",
+    "enabled_by_default": false,
+    "entity_category": "diagnostic",
+    "icon": "mdi:signal",
+    "name": "Communication quality",
+    "options": [
+      "bad",
+      "fetching",
+      "good",
+      "normal",
+      "not_supported"
+    ],
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "state_topic": "bshb/hdm_ZigBee_000000000000000b/CommunicationQuality_communication_quality",
+    "unique_id": "bshb_hdm:ZigBee:000000000000000b_CommunicationQuality_communication_quality"
+  },
+  "homeassistant/sensor/bshb/hdm_ZigBee_000000000000000c_CommunicationQuality_communication_quality/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/hdm_ZigBee_000000000000000c/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "device": {
+      "identifiers": [
+        "bshb_hdm:ZigBee:000000000000000c"
+      ],
+      "manufacturer": "Bosch",
+      "model": "TRV_GEN2",
+      "name": "Radiator thermostat 3",
+      "serial_number": "000000000000000C",
+      "suggested_area": "Bathroom",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "device_class": "enum",
+    "enabled_by_default": false,
+    "entity_category": "diagnostic",
+    "icon": "mdi:signal",
+    "name": "Communication quality",
+    "options": [
+      "bad",
+      "fetching",
+      "good",
+      "normal",
+      "not_supported"
+    ],
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "state_topic": "bshb/hdm_ZigBee_000000000000000c/CommunicationQuality_communication_quality",
+    "unique_id": "bshb_hdm:ZigBee:000000000000000c_CommunicationQuality_communication_quality"
+  },
+  "homeassistant/sensor/bshb/hdm_ZigBee_000000000000000c_TemperatureLevel_temperature/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/hdm_ZigBee_000000000000000c/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "device": {
+      "identifiers": [
+        "bshb_hdm:ZigBee:000000000000000c"
+      ],
+      "manufacturer": "Bosch",
+      "model": "TRV_GEN2",
+      "name": "Radiator thermostat 3",
+      "serial_number": "000000000000000C",
+      "suggested_area": "Bathroom",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "device_class": "temperature",
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "state_class": "measurement",
+    "state_topic": "bshb/hdm_ZigBee_000000000000000c/TemperatureLevel_temperature",
+    "suggested_display_precision": 1,
+    "unique_id": "bshb_hdm:ZigBee:000000000000000c_TemperatureLevel_temperature",
+    "unit_of_measurement": "°C"
+  },
+  "homeassistant/sensor/bshb/hdm_ZigBee_000000000000000c_ValveTappet_valve_position/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/hdm_ZigBee_000000000000000c/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "device": {
+      "identifiers": [
+        "bshb_hdm:ZigBee:000000000000000c"
+      ],
+      "manufacturer": "Bosch",
+      "model": "TRV_GEN2",
+      "name": "Radiator thermostat 3",
+      "serial_number": "000000000000000C",
+      "suggested_area": "Bathroom",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "icon": "mdi:pipe-valve",
+    "name": "Valve position",
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "state_class": "measurement",
+    "state_topic": "bshb/hdm_ZigBee_000000000000000c/ValveTappet_valve_position",
+    "unique_id": "bshb_hdm:ZigBee:000000000000000c_ValveTappet_valve_position",
+    "unit_of_measurement": "%"
+  },
+  "homeassistant/sensor/bshb/hdm_ZigBee_000000000000000c_ValveTappet_valve_status/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/hdm_ZigBee_000000000000000c/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "device": {
+      "identifiers": [
+        "bshb_hdm:ZigBee:000000000000000c"
+      ],
+      "manufacturer": "Bosch",
+      "model": "TRV_GEN2",
+      "name": "Radiator thermostat 3",
+      "serial_number": "000000000000000C",
+      "suggested_area": "Bathroom",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "device_class": "enum",
+    "entity_category": "diagnostic",
+    "icon": "mdi:pipe-valve",
+    "name": "Valve status",
+    "options": [
+      "error",
+      "fix_motor_logic_in_progress",
+      "fix_motor_logic_requested",
+      "fix_motor_logic_successful",
+      "in_start_position",
+      "not_available",
+      "no_motor_error",
+      "no_valve_body_error",
+      "range_too_big",
+      "range_too_small",
+      "run_to_start_position",
+      "start_position_requested",
+      "valve_adaption_in_progress",
+      "valve_adaption_requested",
+      "valve_adaption_successful",
+      "valve_too_tight"
+    ],
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "state_topic": "bshb/hdm_ZigBee_000000000000000c/ValveTappet_valve_status",
+    "unique_id": "bshb_hdm:ZigBee:000000000000000c_ValveTappet_valve_status"
+  },
+  "homeassistant/sensor/bshb/hdm_ZigBee_000000000000000d_CommunicationQuality_communication_quality/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/hdm_ZigBee_000000000000000d/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "device": {
+      "identifiers": [
+        "bshb_hdm:ZigBee:000000000000000d"
+      ],
+      "manufacturer": "Bosch",
+      "model": "SWD2",
+      "name": "Window contact 5",
+      "serial_number": "000000000000000D",
+      "suggested_area": "Living room",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "device_class": "enum",
+    "enabled_by_default": false,
+    "entity_category": "diagnostic",
+    "icon": "mdi:signal",
+    "name": "Communication quality",
+    "options": [
+      "bad",
+      "fetching",
+      "good",
+      "normal",
+      "not_supported"
+    ],
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "state_topic": "bshb/hdm_ZigBee_000000000000000d/CommunicationQuality_communication_quality",
+    "unique_id": "bshb_hdm:ZigBee:000000000000000d_CommunicationQuality_communication_quality"
+  },
+  "homeassistant/sensor/bshb/hdm_ZigBee_000000000000000e_CommunicationQuality_communication_quality/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/hdm_ZigBee_000000000000000e/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "device": {
+      "identifiers": [
+        "bshb_hdm:ZigBee:000000000000000e"
+      ],
+      "manufacturer": "Bosch",
+      "model": "MD",
+      "name": "Motion detector 1",
+      "serial_number": "000000000000000E",
+      "suggested_area": "Living room",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "device_class": "enum",
+    "enabled_by_default": false,
+    "entity_category": "diagnostic",
+    "icon": "mdi:signal",
+    "name": "Communication quality",
+    "options": [
+      "bad",
+      "fetching",
+      "good",
+      "normal",
+      "not_supported"
+    ],
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "state_topic": "bshb/hdm_ZigBee_000000000000000e/CommunicationQuality_communication_quality",
+    "unique_id": "bshb_hdm:ZigBee:000000000000000e_CommunicationQuality_communication_quality"
+  },
+  "homeassistant/sensor/bshb/hdm_ZigBee_000000000000000e_LatestMotion_last_motion/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/hdm_ZigBee_000000000000000e/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "device": {
+      "identifiers": [
+        "bshb_hdm:ZigBee:000000000000000e"
+      ],
+      "manufacturer": "Bosch",
+      "model": "MD",
+      "name": "Motion detector 1",
+      "serial_number": "000000000000000E",
+      "suggested_area": "Living room",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "device_class": "timestamp",
+    "name": "Last motion",
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "state_topic": "bshb/hdm_ZigBee_000000000000000e/LatestMotion_last_motion",
+    "unique_id": "bshb_hdm:ZigBee:000000000000000e_LatestMotion_last_motion"
+  },
+  "homeassistant/sensor/bshb/hdm_ZigBee_000000000000000e_MultiLevelSensor_illuminance/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/hdm_ZigBee_000000000000000e/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "device": {
+      "identifiers": [
+        "bshb_hdm:ZigBee:000000000000000e"
+      ],
+      "manufacturer": "Bosch",
+      "model": "MD",
+      "name": "Motion detector 1",
+      "serial_number": "000000000000000E",
+      "suggested_area": "Living room",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "device_class": "illuminance",
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "state_class": "measurement",
+    "state_topic": "bshb/hdm_ZigBee_000000000000000e/MultiLevelSensor_illuminance",
+    "suggested_display_precision": 0,
+    "unique_id": "bshb_hdm:ZigBee:000000000000000e_MultiLevelSensor_illuminance",
+    "unit_of_measurement": "lx"
+  },
+  "homeassistant/sensor/bshb/hdm_ZigBee_000000000000000f_CommunicationQuality_communication_quality/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/hdm_ZigBee_000000000000000f/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "device": {
+      "identifiers": [
+        "bshb_hdm:ZigBee:000000000000000f"
+      ],
+      "manufacturer": "Bosch",
+      "model": "RTH2_BAT",
+      "name": "Wall thermostat 2",
+      "serial_number": "000000000000000F",
+      "suggested_area": "Bedroom",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "device_class": "enum",
+    "enabled_by_default": false,
+    "entity_category": "diagnostic",
+    "icon": "mdi:signal",
+    "name": "Communication quality",
+    "options": [
+      "bad",
+      "fetching",
+      "good",
+      "normal",
+      "not_supported"
+    ],
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "state_topic": "bshb/hdm_ZigBee_000000000000000f/CommunicationQuality_communication_quality",
+    "unique_id": "bshb_hdm:ZigBee:000000000000000f_CommunicationQuality_communication_quality"
+  },
+  "homeassistant/sensor/bshb/hdm_ZigBee_000000000000000f_HumidityLevel_humidity/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/hdm_ZigBee_000000000000000f/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "device": {
+      "identifiers": [
+        "bshb_hdm:ZigBee:000000000000000f"
+      ],
+      "manufacturer": "Bosch",
+      "model": "RTH2_BAT",
+      "name": "Wall thermostat 2",
+      "serial_number": "000000000000000F",
+      "suggested_area": "Bedroom",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "device_class": "humidity",
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "state_class": "measurement",
+    "state_topic": "bshb/hdm_ZigBee_000000000000000f/HumidityLevel_humidity",
+    "suggested_display_precision": 0,
+    "unique_id": "bshb_hdm:ZigBee:000000000000000f_HumidityLevel_humidity",
+    "unit_of_measurement": "%"
+  },
+  "homeassistant/sensor/bshb/hdm_ZigBee_000000000000000f_TemperatureLevel_temperature/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/hdm_ZigBee_000000000000000f/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "device": {
+      "identifiers": [
+        "bshb_hdm:ZigBee:000000000000000f"
+      ],
+      "manufacturer": "Bosch",
+      "model": "RTH2_BAT",
+      "name": "Wall thermostat 2",
+      "serial_number": "000000000000000F",
+      "suggested_area": "Bedroom",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "device_class": "temperature",
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "state_class": "measurement",
+    "state_topic": "bshb/hdm_ZigBee_000000000000000f/TemperatureLevel_temperature",
+    "suggested_display_precision": 1,
+    "unique_id": "bshb_hdm:ZigBee:000000000000000f_TemperatureLevel_temperature",
+    "unit_of_measurement": "°C"
+  },
+  "homeassistant/sensor/bshb/intrusionDetectionSystem_SurveillanceAlarm_alarm_state/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/intrusionDetectionSystem/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "device": {
+      "identifiers": [
+        "bshb_intrusionDetectionSystem"
+      ],
+      "manufacturer": "Bosch",
+      "model": "INTRUSION_DETECTION_SYSTEM",
+      "name": "Intrusion Detection System",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "device_class": "enum",
+    "icon": "mdi:alarm-light",
+    "name": "Alarm",
+    "options": [
+      "alarm_muted",
+      "alarm_off",
+      "alarm_on",
+      "pre_alarm"
+    ],
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "state_topic": "bshb/intrusionDetectionSystem/SurveillanceAlarm_alarm_state",
+    "unique_id": "bshb_intrusionDetectionSystem_SurveillanceAlarm_alarm_state"
+  },
+  "homeassistant/sensor/bshb/roomClimateControl_hz_1_TemperatureLevel_temperature/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/roomClimateControl_hz_1/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "device": {
+      "identifiers": [
+        "bshb_roomClimateControl_hz_1"
+      ],
+      "manufacturer": "Bosch",
+      "model": "ROOM_CLIMATE_CONTROL",
+      "name": "Living room",
+      "suggested_area": "Living room",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "device_class": "temperature",
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "state_class": "measurement",
+    "state_topic": "bshb/roomClimateControl_hz_1/TemperatureLevel_temperature",
+    "suggested_display_precision": 1,
+    "unique_id": "bshb_roomClimateControl_hz_1_TemperatureLevel_temperature",
+    "unit_of_measurement": "°C"
+  },
+  "homeassistant/sensor/bshb/roomClimateControl_hz_2_TemperatureLevel_temperature/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/roomClimateControl_hz_2/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "device": {
+      "identifiers": [
+        "bshb_roomClimateControl_hz_2"
+      ],
+      "manufacturer": "Bosch",
+      "model": "ROOM_CLIMATE_CONTROL",
+      "name": "Bathroom",
+      "suggested_area": "Bathroom",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "device_class": "temperature",
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "state_class": "measurement",
+    "state_topic": "bshb/roomClimateControl_hz_2/TemperatureLevel_temperature",
+    "suggested_display_precision": 1,
+    "unique_id": "bshb_roomClimateControl_hz_2_TemperatureLevel_temperature",
+    "unit_of_measurement": "°C"
+  },
+  "homeassistant/sensor/bshb/roomClimateControl_hz_3_TemperatureLevel_temperature/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/roomClimateControl_hz_3/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "device": {
+      "identifiers": [
+        "bshb_roomClimateControl_hz_3"
+      ],
+      "manufacturer": "Bosch",
+      "model": "ROOM_CLIMATE_CONTROL",
+      "name": "Bedroom",
+      "suggested_area": "Bedroom",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "device_class": "temperature",
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "state_class": "measurement",
+    "state_topic": "bshb/roomClimateControl_hz_3/TemperatureLevel_temperature",
+    "suggested_display_precision": 1,
+    "unique_id": "bshb_roomClimateControl_hz_3_TemperatureLevel_temperature",
+    "unit_of_measurement": "°C"
+  },
+  "homeassistant/sensor/bshb/smokeDetectionSystem_SurveillanceAlarm_alarm_state/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/smokeDetectionSystem/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "device": {
+      "identifiers": [
+        "bshb_smokeDetectionSystem"
+      ],
+      "manufacturer": "Bosch",
+      "model": "SMOKE_DETECTION_SYSTEM",
+      "name": "Smoke Detection System",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "device_class": "enum",
+    "icon": "mdi:alarm-light",
+    "name": "Alarm",
+    "options": [
+      "alarm_muted",
+      "alarm_off",
+      "alarm_on",
+      "pre_alarm"
+    ],
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "state_topic": "bshb/smokeDetectionSystem/SurveillanceAlarm_alarm_state",
+    "unique_id": "bshb_smokeDetectionSystem_SurveillanceAlarm_alarm_state"
+  },
+  "homeassistant/sensor/bshb/ventilationService_VentilationDelay_ventilation_delay/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/ventilationService/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "device": {
+      "identifiers": [
+        "bshb_ventilationService"
+      ],
+      "manufacturer": "Bosch",
+      "model": "VENTILATION_SERVICE",
+      "name": "Ventilation Service",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "entity_category": "diagnostic",
+    "icon": "mdi:timer-outline",
+    "name": "Ventilation delay",
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "state_topic": "bshb/ventilationService/VentilationDelay_ventilation_delay",
+    "unique_id": "bshb_ventilationService_VentilationDelay_ventilation_delay"
+  },
+  "homeassistant/switch/bshb/00-00-00-00-00-01_userdefinedstate_uds1/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      }
+    ],
+    "availability_mode": "all",
+    "command_topic": "bshb/00-00-00-00-00-01/userdefinedstate_uds1/set",
+    "device": {
+      "identifiers": [
+        "bshb_00-00-00-00-00-01"
+      ],
+      "manufacturer": "Bosch",
+      "model": "SMART_HOME_CONTROLLER",
+      "name": "Smart Home Controller",
+      "sw_version": "10.0.0"
+    },
+    "icon": "mdi:toggle-switch-outline",
+    "name": "Guests",
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "payload_off": "OFF",
+    "payload_on": "ON",
+    "state_topic": "bshb/00-00-00-00-00-01/userdefinedstate_uds1",
+    "unique_id": "bshb_00-00-00-00-00-01_userdefinedstate_uds1"
+  },
+  "homeassistant/switch/bshb/hdm_ZigBee_0000000000000001_Bypass_bypass/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/hdm_ZigBee_0000000000000001/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "command_topic": "bshb/hdm_ZigBee_0000000000000001/Bypass_bypass/set",
+    "device": {
+      "identifiers": [
+        "bshb_hdm:ZigBee:0000000000000001"
+      ],
+      "manufacturer": "Bosch",
+      "model": "SWD2",
+      "name": "Window contact 1",
+      "serial_number": "0000000000000001",
+      "suggested_area": "Bedroom",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "icon": "mdi:shield-off-outline",
+    "name": "Alarm bypass",
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "payload_off": "OFF",
+    "payload_on": "ON",
+    "state_topic": "bshb/hdm_ZigBee_0000000000000001/Bypass_bypass",
+    "unique_id": "bshb_hdm:ZigBee:0000000000000001_Bypass_bypass"
+  },
+  "homeassistant/switch/bshb/hdm_ZigBee_0000000000000002_Thermostat_child_lock/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/hdm_ZigBee_0000000000000002/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "command_topic": "bshb/hdm_ZigBee_0000000000000002/Thermostat_child_lock/set",
+    "device": {
+      "identifiers": [
+        "bshb_hdm:ZigBee:0000000000000002"
+      ],
+      "manufacturer": "Bosch",
+      "model": "TRV_GEN2",
+      "name": "Radiator thermostat 1",
+      "serial_number": "0000000000000002",
+      "suggested_area": "Living room",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "entity_category": "config",
+    "icon": "mdi:lock",
+    "name": "Child lock",
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "payload_off": "OFF",
+    "payload_on": "ON",
+    "state_topic": "bshb/hdm_ZigBee_0000000000000002/Thermostat_child_lock",
+    "unique_id": "bshb_hdm:ZigBee:0000000000000002_Thermostat_child_lock"
+  },
+  "homeassistant/switch/bshb/hdm_ZigBee_0000000000000003_Thermostat_child_lock/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/hdm_ZigBee_0000000000000003/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "command_topic": "bshb/hdm_ZigBee_0000000000000003/Thermostat_child_lock/set",
+    "device": {
+      "identifiers": [
+        "bshb_hdm:ZigBee:0000000000000003"
+      ],
+      "manufacturer": "Bosch",
+      "model": "TRV_GEN2",
+      "name": "Radiator thermostat 2",
+      "serial_number": "0000000000000003",
+      "suggested_area": "Bedroom",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "entity_category": "config",
+    "icon": "mdi:lock",
+    "name": "Child lock",
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "payload_off": "OFF",
+    "payload_on": "ON",
+    "state_topic": "bshb/hdm_ZigBee_0000000000000003/Thermostat_child_lock",
+    "unique_id": "bshb_hdm:ZigBee:0000000000000003_Thermostat_child_lock"
+  },
+  "homeassistant/switch/bshb/hdm_ZigBee_0000000000000004_Bypass_bypass/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/hdm_ZigBee_0000000000000004/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "command_topic": "bshb/hdm_ZigBee_0000000000000004/Bypass_bypass/set",
+    "device": {
+      "identifiers": [
+        "bshb_hdm:ZigBee:0000000000000004"
+      ],
+      "manufacturer": "Bosch",
+      "model": "SWD2",
+      "name": "Window contact 2",
+      "serial_number": "0000000000000004",
+      "suggested_area": "Living room",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "icon": "mdi:shield-off-outline",
+    "name": "Alarm bypass",
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "payload_off": "OFF",
+    "payload_on": "ON",
+    "state_topic": "bshb/hdm_ZigBee_0000000000000004/Bypass_bypass",
+    "unique_id": "bshb_hdm:ZigBee:0000000000000004_Bypass_bypass"
+  },
+  "homeassistant/switch/bshb/hdm_ZigBee_0000000000000005_PowerSwitch_switch/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/hdm_ZigBee_0000000000000005/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "command_topic": "bshb/hdm_ZigBee_0000000000000005/PowerSwitch_switch/set",
+    "device": {
+      "identifiers": [
+        "bshb_hdm:ZigBee:0000000000000005"
+      ],
+      "manufacturer": "Bosch",
+      "model": "PLUG_COMPACT",
+      "name": "Smart plug 1",
+      "serial_number": "0000000000000005",
+      "suggested_area": "Living room",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "device_class": "outlet",
+    "name": null,
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "payload_off": "OFF",
+    "payload_on": "ON",
+    "state_topic": "bshb/hdm_ZigBee_0000000000000005/PowerSwitch_switch",
+    "unique_id": "bshb_hdm:ZigBee:0000000000000005_PowerSwitch_switch"
+  },
+  "homeassistant/switch/bshb/hdm_ZigBee_0000000000000007_Bypass_bypass/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/hdm_ZigBee_0000000000000007/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "command_topic": "bshb/hdm_ZigBee_0000000000000007/Bypass_bypass/set",
+    "device": {
+      "identifiers": [
+        "bshb_hdm:ZigBee:0000000000000007"
+      ],
+      "manufacturer": "Bosch",
+      "model": "SWD2",
+      "name": "Window contact 3",
+      "serial_number": "0000000000000007",
+      "suggested_area": "Living room",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "icon": "mdi:shield-off-outline",
+    "name": "Alarm bypass",
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "payload_off": "OFF",
+    "payload_on": "ON",
+    "state_topic": "bshb/hdm_ZigBee_0000000000000007/Bypass_bypass",
+    "unique_id": "bshb_hdm:ZigBee:0000000000000007_Bypass_bypass"
+  },
+  "homeassistant/switch/bshb/hdm_ZigBee_0000000000000008_Bypass_bypass/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/hdm_ZigBee_0000000000000008/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "command_topic": "bshb/hdm_ZigBee_0000000000000008/Bypass_bypass/set",
+    "device": {
+      "identifiers": [
+        "bshb_hdm:ZigBee:0000000000000008"
+      ],
+      "manufacturer": "Bosch",
+      "model": "SWD2_PLUS",
+      "name": "Door contact 1",
+      "serial_number": "0000000000000008",
+      "suggested_area": "Entrance",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "icon": "mdi:shield-off-outline",
+    "name": "Alarm bypass",
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "payload_off": "OFF",
+    "payload_on": "ON",
+    "state_topic": "bshb/hdm_ZigBee_0000000000000008/Bypass_bypass",
+    "unique_id": "bshb_hdm:ZigBee:0000000000000008_Bypass_bypass"
+  },
+  "homeassistant/switch/bshb/hdm_ZigBee_0000000000000008_VibrationSensor_vibration_detection/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/hdm_ZigBee_0000000000000008/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "command_topic": "bshb/hdm_ZigBee_0000000000000008/VibrationSensor_vibration_detection/set",
+    "device": {
+      "identifiers": [
+        "bshb_hdm:ZigBee:0000000000000008"
+      ],
+      "manufacturer": "Bosch",
+      "model": "SWD2_PLUS",
+      "name": "Door contact 1",
+      "serial_number": "0000000000000008",
+      "suggested_area": "Entrance",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "entity_category": "config",
+    "icon": "mdi:vibrate",
+    "name": "Vibration detection",
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "payload_off": "OFF",
+    "payload_on": "ON",
+    "state_topic": "bshb/hdm_ZigBee_0000000000000008/VibrationSensor_vibration_detection",
+    "unique_id": "bshb_hdm:ZigBee:0000000000000008_VibrationSensor_vibration_detection"
+  },
+  "homeassistant/switch/bshb/hdm_ZigBee_0000000000000009_DisplayConfiguration_humidity_warning/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/hdm_ZigBee_0000000000000009/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "command_topic": "bshb/hdm_ZigBee_0000000000000009/DisplayConfiguration_humidity_warning/set",
+    "device": {
+      "identifiers": [
+        "bshb_hdm:ZigBee:0000000000000009"
+      ],
+      "manufacturer": "Bosch",
+      "model": "RTH2_BAT",
+      "name": "Wall thermostat 1",
+      "serial_number": "0000000000000009",
+      "suggested_area": "Living room",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "entity_category": "config",
+    "icon": "mdi:water-alert",
+    "name": "Humidity warning",
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "payload_off": "OFF",
+    "payload_on": "ON",
+    "state_topic": "bshb/hdm_ZigBee_0000000000000009/DisplayConfiguration_humidity_warning",
+    "unique_id": "bshb_hdm:ZigBee:0000000000000009_DisplayConfiguration_humidity_warning"
+  },
+  "homeassistant/switch/bshb/hdm_ZigBee_0000000000000009_Thermostat_child_lock/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/hdm_ZigBee_0000000000000009/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "command_topic": "bshb/hdm_ZigBee_0000000000000009/Thermostat_child_lock/set",
+    "device": {
+      "identifiers": [
+        "bshb_hdm:ZigBee:0000000000000009"
+      ],
+      "manufacturer": "Bosch",
+      "model": "RTH2_BAT",
+      "name": "Wall thermostat 1",
+      "serial_number": "0000000000000009",
+      "suggested_area": "Living room",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "entity_category": "config",
+    "icon": "mdi:lock",
+    "name": "Child lock",
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "payload_off": "OFF",
+    "payload_on": "ON",
+    "state_topic": "bshb/hdm_ZigBee_0000000000000009/Thermostat_child_lock",
+    "unique_id": "bshb_hdm:ZigBee:0000000000000009_Thermostat_child_lock"
+  },
+  "homeassistant/switch/bshb/hdm_ZigBee_000000000000000a_SmokeSensitivity_pre_alarm/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/hdm_ZigBee_000000000000000a/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "command_topic": "bshb/hdm_ZigBee_000000000000000a/SmokeSensitivity_pre_alarm/set",
+    "device": {
+      "identifiers": [
+        "bshb_hdm:ZigBee:000000000000000a"
+      ],
+      "manufacturer": "Bosch",
+      "model": "TWINGUARD",
+      "name": "Twinguard 1",
+      "serial_number": "000000000000000A",
+      "suggested_area": "Living room",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "entity_category": "config",
+    "icon": "mdi:alarm-light-outline",
+    "name": "Pre-alarm",
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "payload_off": "OFF",
+    "payload_on": "ON",
+    "state_topic": "bshb/hdm_ZigBee_000000000000000a/SmokeSensitivity_pre_alarm",
+    "unique_id": "bshb_hdm:ZigBee:000000000000000a_SmokeSensitivity_pre_alarm"
+  },
+  "homeassistant/switch/bshb/hdm_ZigBee_000000000000000a_TwinguardNightlyPromise_nightly_promise/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/hdm_ZigBee_000000000000000a/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "command_topic": "bshb/hdm_ZigBee_000000000000000a/TwinguardNightlyPromise_nightly_promise/set",
+    "device": {
+      "identifiers": [
+        "bshb_hdm:ZigBee:000000000000000a"
+      ],
+      "manufacturer": "Bosch",
+      "model": "TWINGUARD",
+      "name": "Twinguard 1",
+      "serial_number": "000000000000000A",
+      "suggested_area": "Living room",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "entity_category": "config",
+    "icon": "mdi:weather-night",
+    "name": "Nightly promise",
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "payload_off": "OFF",
+    "payload_on": "ON",
+    "state_topic": "bshb/hdm_ZigBee_000000000000000a/TwinguardNightlyPromise_nightly_promise",
+    "unique_id": "bshb_hdm:ZigBee:000000000000000a_TwinguardNightlyPromise_nightly_promise"
+  },
+  "homeassistant/switch/bshb/hdm_ZigBee_000000000000000b_Bypass_bypass/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/hdm_ZigBee_000000000000000b/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "command_topic": "bshb/hdm_ZigBee_000000000000000b/Bypass_bypass/set",
+    "device": {
+      "identifiers": [
+        "bshb_hdm:ZigBee:000000000000000b"
+      ],
+      "manufacturer": "Bosch",
+      "model": "SWD2",
+      "name": "Window contact 4",
+      "serial_number": "000000000000000B",
+      "suggested_area": "Living room",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "icon": "mdi:shield-off-outline",
+    "name": "Alarm bypass",
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "payload_off": "OFF",
+    "payload_on": "ON",
+    "state_topic": "bshb/hdm_ZigBee_000000000000000b/Bypass_bypass",
+    "unique_id": "bshb_hdm:ZigBee:000000000000000b_Bypass_bypass"
+  },
+  "homeassistant/switch/bshb/hdm_ZigBee_000000000000000c_Thermostat_child_lock/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/hdm_ZigBee_000000000000000c/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "command_topic": "bshb/hdm_ZigBee_000000000000000c/Thermostat_child_lock/set",
+    "device": {
+      "identifiers": [
+        "bshb_hdm:ZigBee:000000000000000c"
+      ],
+      "manufacturer": "Bosch",
+      "model": "TRV_GEN2",
+      "name": "Radiator thermostat 3",
+      "serial_number": "000000000000000C",
+      "suggested_area": "Bathroom",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "entity_category": "config",
+    "icon": "mdi:lock",
+    "name": "Child lock",
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "payload_off": "OFF",
+    "payload_on": "ON",
+    "state_topic": "bshb/hdm_ZigBee_000000000000000c/Thermostat_child_lock",
+    "unique_id": "bshb_hdm:ZigBee:000000000000000c_Thermostat_child_lock"
+  },
+  "homeassistant/switch/bshb/hdm_ZigBee_000000000000000d_Bypass_bypass/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/hdm_ZigBee_000000000000000d/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "command_topic": "bshb/hdm_ZigBee_000000000000000d/Bypass_bypass/set",
+    "device": {
+      "identifiers": [
+        "bshb_hdm:ZigBee:000000000000000d"
+      ],
+      "manufacturer": "Bosch",
+      "model": "SWD2",
+      "name": "Window contact 5",
+      "serial_number": "000000000000000D",
+      "suggested_area": "Living room",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "icon": "mdi:shield-off-outline",
+    "name": "Alarm bypass",
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "payload_off": "OFF",
+    "payload_on": "ON",
+    "state_topic": "bshb/hdm_ZigBee_000000000000000d/Bypass_bypass",
+    "unique_id": "bshb_hdm:ZigBee:000000000000000d_Bypass_bypass"
+  },
+  "homeassistant/switch/bshb/hdm_ZigBee_000000000000000f_DisplayConfiguration_humidity_warning/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/hdm_ZigBee_000000000000000f/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "command_topic": "bshb/hdm_ZigBee_000000000000000f/DisplayConfiguration_humidity_warning/set",
+    "device": {
+      "identifiers": [
+        "bshb_hdm:ZigBee:000000000000000f"
+      ],
+      "manufacturer": "Bosch",
+      "model": "RTH2_BAT",
+      "name": "Wall thermostat 2",
+      "serial_number": "000000000000000F",
+      "suggested_area": "Bedroom",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "entity_category": "config",
+    "icon": "mdi:water-alert",
+    "name": "Humidity warning",
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "payload_off": "OFF",
+    "payload_on": "ON",
+    "state_topic": "bshb/hdm_ZigBee_000000000000000f/DisplayConfiguration_humidity_warning",
+    "unique_id": "bshb_hdm:ZigBee:000000000000000f_DisplayConfiguration_humidity_warning"
+  },
+  "homeassistant/switch/bshb/hdm_ZigBee_000000000000000f_Thermostat_child_lock/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/hdm_ZigBee_000000000000000f/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "command_topic": "bshb/hdm_ZigBee_000000000000000f/Thermostat_child_lock/set",
+    "device": {
+      "identifiers": [
+        "bshb_hdm:ZigBee:000000000000000f"
+      ],
+      "manufacturer": "Bosch",
+      "model": "RTH2_BAT",
+      "name": "Wall thermostat 2",
+      "serial_number": "000000000000000F",
+      "suggested_area": "Bedroom",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "entity_category": "config",
+    "icon": "mdi:lock",
+    "name": "Child lock",
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "payload_off": "OFF",
+    "payload_on": "ON",
+    "state_topic": "bshb/hdm_ZigBee_000000000000000f/Thermostat_child_lock",
+    "unique_id": "bshb_hdm:ZigBee:000000000000000f_Thermostat_child_lock"
+  },
+  "homeassistant/switch/bshb/roomClimateControl_hz_1_RoomClimateControl_summer_mode/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/roomClimateControl_hz_1/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "command_topic": "bshb/roomClimateControl_hz_1/RoomClimateControl_summer_mode/set",
+    "device": {
+      "identifiers": [
+        "bshb_roomClimateControl_hz_1"
+      ],
+      "manufacturer": "Bosch",
+      "model": "ROOM_CLIMATE_CONTROL",
+      "name": "Living room",
+      "suggested_area": "Living room",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "entity_category": "config",
+    "icon": "mdi:weather-sunny",
+    "name": "Summer mode",
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "payload_off": "OFF",
+    "payload_on": "ON",
+    "state_topic": "bshb/roomClimateControl_hz_1/RoomClimateControl_summer_mode",
+    "unique_id": "bshb_roomClimateControl_hz_1_RoomClimateControl_summer_mode"
+  },
+  "homeassistant/switch/bshb/roomClimateControl_hz_2_RoomClimateControl_summer_mode/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/roomClimateControl_hz_2/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "command_topic": "bshb/roomClimateControl_hz_2/RoomClimateControl_summer_mode/set",
+    "device": {
+      "identifiers": [
+        "bshb_roomClimateControl_hz_2"
+      ],
+      "manufacturer": "Bosch",
+      "model": "ROOM_CLIMATE_CONTROL",
+      "name": "Bathroom",
+      "suggested_area": "Bathroom",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "entity_category": "config",
+    "icon": "mdi:weather-sunny",
+    "name": "Summer mode",
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "payload_off": "OFF",
+    "payload_on": "ON",
+    "state_topic": "bshb/roomClimateControl_hz_2/RoomClimateControl_summer_mode",
+    "unique_id": "bshb_roomClimateControl_hz_2_RoomClimateControl_summer_mode"
+  },
+  "homeassistant/switch/bshb/roomClimateControl_hz_3_RoomClimateControl_summer_mode/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/roomClimateControl_hz_3/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "command_topic": "bshb/roomClimateControl_hz_3/RoomClimateControl_summer_mode/set",
+    "device": {
+      "identifiers": [
+        "bshb_roomClimateControl_hz_3"
+      ],
+      "manufacturer": "Bosch",
+      "model": "ROOM_CLIMATE_CONTROL",
+      "name": "Bedroom",
+      "suggested_area": "Bedroom",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "entity_category": "config",
+    "icon": "mdi:weather-sunny",
+    "name": "Summer mode",
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "payload_off": "OFF",
+    "payload_on": "ON",
+    "state_topic": "bshb/roomClimateControl_hz_3/RoomClimateControl_summer_mode",
+    "unique_id": "bshb_roomClimateControl_hz_3_RoomClimateControl_summer_mode"
+  }
+}
