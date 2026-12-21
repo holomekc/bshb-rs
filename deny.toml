@@ -9,7 +9,13 @@ all-features = true
 # directly.
 unmaintained = "workspace"
 yanked = "deny"
-ignore = []
+ignore = [
+    { id = "RUSTSEC-2026-0049", reason = "rumqttc 0.25 links rustls-webpki 0.102 only for an error type; certificates are verified by rustls with rustls-webpki 0.103" },
+    { id = "RUSTSEC-2026-0098", reason = "rumqttc 0.25 links rustls-webpki 0.102 only for an error type; certificates are verified by rustls with rustls-webpki 0.103" },
+    { id = "RUSTSEC-2026-0099", reason = "rumqttc 0.25 links rustls-webpki 0.102 only for an error type; certificates are verified by rustls with rustls-webpki 0.103" },
+    { id = "RUSTSEC-2026-0104", reason = "rumqttc 0.25 links rustls-webpki 0.102 only for an error type; certificates are verified by rustls with rustls-webpki 0.103" },
+    { id = "RUSTSEC-2026-0382", reason = "rumqttc 0.25 links rustls-webpki 0.102 only for an error type; certificates are verified by rustls with rustls-webpki 0.103" },
+]
 
 [licenses]
 # Permissive licenses only (the ones in the graph today): the bridge ships as static binaries,
