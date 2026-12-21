@@ -1,0 +1,42 @@
+# bshb-mqtt configuration. Every key can also be set by environment variable or command
+# line option (see `bshb-mqtt --help`); command line > environment > this file.
+
+# Log filter (RUST_LOG takes precedence), e.g. "info" or "bshb_mqtt=debug,info".
+log_level = "info"
+
+[shc]
+# Controller host name or IP address.
+host = "192.0.2.10"
+# Client certificate and key (PEM). Created by `bshb-mqtt pair` if they do not exist.
+cert_file = "/data/client-cert.pem"
+key_file = "/data/client-key.pem"
+# Controller system password: only needed for pairing; remove it afterwards.
+# system_password = ""
+# Controller certificate check: "bosch-root-ca" (default) or "insecure".
+tls = "bosch-root-ca"
+# Name in the controller's client list (shown with the prefix "OSS ").
+client_name = "bshb-mqtt"
+
+[mqtt]
+# Broker URL: mqtt://[user[:password]@]host[:port] or mqtts://… for TLS.
+url = "mqtt://localhost:1883"
+# Explicit settings override the URL:
+# host = "localhost"
+# port = 1883
+# username = ""
+# password = ""
+# tls = false
+# CA certificates (PEM) of the broker; default: bundled public root CAs.
+# ca_file = "/data/broker-ca.pem"
+client_id = "bshb-mqtt"
+# Root of all bridge topics.
+base_topic = "bshb"
+# Publish <base_topic>/bridge/info with version and counts.
+bridge_info = true
+
+[homeassistant]
+# Publish MQTT discovery configs.
+discovery = true
+discovery_prefix = "homeassistant"
+# Language of entity names: "en" or "de".
+language = "en"

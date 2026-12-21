@@ -1,0 +1,33 @@
+[package]
+name = "bshb-mqtt"
+description = "Bridge between the Bosch Smart Home Controller and MQTT with Home Assistant discovery"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[[bin]]
+name = "bshb-mqtt"
+path = "src/main.rs"
+
+[dependencies]
+anyhow = "1"
+bosch-smart-home-bridge = { path = "../bosch-smart-home-bridge" }
+bshb-ha.workspace = true
+clap = { version = "4", features = ["derive", "env"] }
+futures-util = { version = "0.3", default-features = false, features = ["std"] }
+rumqttc = { version = "0.25", default-features = false, features = ["use-rustls-no-provider"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12", "logging"] }
+rustls-pki-types = { version = "1", features = ["std"] }
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "signal", "sync", "time", "fs"] }
+toml = { version = "1", default-features = false, features = ["parse", "serde"] }
+tracing.workspace = true
+tracing-subscriber = { version = "0.3", default-features = false, features = ["env-filter", "fmt", "ansi", "std"] }
+webpki-roots = "1"
+
+[lints]
+workspace = true
