@@ -159,8 +159,10 @@ fn schedules(meta: Option<&Value>, device_id: &str) -> Vec<(String, String)> {
 
 pub(crate) fn value(entity: &EntityDescription, states: &ServiceStates) -> HaValue {
     let value = match entity.role.as_str() {
+        // Without a next change (a schedule with one temperature) the setpoint stays.
         NEXT_SETPOINT => states
             .number(SERVICE, "nextSetpointTemperature")
+            .or_else(|| states.number(SERVICE, "setpointTemperature"))
             .map(HaValue::Number),
         NEXT_CHANGE => states
             .text(SERVICE, "nextSetPointTemperatureChange")
@@ -439,6 +441,19 @@ mod tests {
         );
         let device_only = ServiceStates::for_device(RCC, &services);
         assert_eq!(value(&entity(SCHEDULE), &device_only), HaValue::Unknown);
+    }
+
+    #[test]
+    fn next_setpoint_without_a_change_is_the_current_one() {
+        // A schedule without switch points (one temperature all week) has no next change.
+        let services = vec![json!({"id": SERVICE, "deviceId": RCC, "state": {
+            "@type": "climateControlState", "setpointTemperature": 17.0
+        }})];
+        let states = ServiceStates::for_device(RCC, &services);
+        assert_eq!(
+            value(&entity(NEXT_SETPOINT), &states),
+            HaValue::Number(17.0)
+        );
     }
 
     #[test]
