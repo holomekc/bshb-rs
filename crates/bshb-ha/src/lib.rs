@@ -10,7 +10,8 @@
 //!   [`user_defined_state_entities`] for controller-level entities.
 //! - [`value`]: current value of an entity from its device's [`ServiceStates`].
 //! - [`command`]: SHC requests for a Home Assistant command.
-//! - `translations/en.json`, `translations/de.json`: entity names and enum states.
+//! - `translations/en.json`, `translations/de.json`: entity names and enum states, also
+//!   available through [`entity_name`], [`state_label`] and [`display_name`].
 
 mod alarm;
 mod climate;
@@ -25,6 +26,7 @@ mod model;
 mod schema;
 mod spec;
 mod states;
+mod translations;
 mod value;
 
 pub use command::command;
@@ -37,6 +39,7 @@ pub use model::{
     HvacMode, LightOn, LightValue, Method, Platform, StateClass,
 };
 pub use states::ServiceStates;
+pub use translations::{Language, display_name, entity_name, state_label};
 pub use value::value;
 
 #[cfg(test)]
