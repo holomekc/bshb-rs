@@ -15,7 +15,7 @@
     "bosch_smart_home_bridge"
   ],
   "requirements": [
-    "bshb==0.1.0"
+    "bshb==0.2.0"
   ],
   "version": "0.2.0",
   "zeroconf": [
