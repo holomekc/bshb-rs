@@ -1,0 +1,480 @@
+{
+  "config": {
+    "abort": {
+      "already_configured": "This controller is already configured.",
+      "reauth_successful": "The controller accepts the new client certificate.",
+      "reconfigure_successful": "The new address works.",
+      "unknown": "Unexpected error",
+      "wrong_controller": "A different controller answers at this address."
+    },
+    "error": {
+      "cannot_connect": "Failed to connect to the controller. Check the host.",
+      "certificate_not_accepted": "The controller does not accept this client certificate.",
+      "invalid_certificate": "The certificate or the private key cannot be read. Paste both in PEM format.",
+      "not_a_controller": "The device at this address does not answer like a Bosch Smart Home Controller.",
+      "pairing_failed": "Pairing failed. Check the system password and press the button on the controller after submitting.",
+      "tls_error": "The secure connection to the controller failed. If its certificate is not trusted, turn off certificate verification.",
+      "unknown": "Unexpected error"
+    },
+    "progress": {
+      "press_button": "Press the button on the front of the controller at {host} until its lights flash. Waiting up to two minutes."
+    },
+    "step": {
+      "certificate": {
+        "data": {
+          "certificate": "Client certificate (PEM)",
+          "private_key": "Private key (PEM)"
+        },
+        "data_description": {
+          "certificate": "Begins with -----BEGIN CERTIFICATE-----.",
+          "private_key": "Begins with -----BEGIN PRIVATE KEY----- or -----BEGIN RSA PRIVATE KEY-----."
+        },
+        "description": "Paste a client certificate and its private key that the controller at {host} already accepts, both in PEM format.",
+        "title": "Use an existing client certificate"
+      },
+      "credentials": {
+        "description": "Home Assistant identifies itself to the controller with a client certificate.",
+        "menu_options": {
+          "certificate": "Use an existing client certificate",
+          "pair": "Pair a new client certificate"
+        },
+        "title": "Client certificate"
+      },
+      "pair": {
+        "data": {
+          "client_name": "Client name",
+          "system_password": "System password"
+        },
+        "data_description": {
+          "client_name": "How Home Assistant is listed among the controller's clients.",
+          "system_password": "The password set when the controller was installed. It is used once and not stored."
+        },
+        "description": "Enter the system password of the controller at {host}. After you submit, press the button on the front of the controller until its lights flash.",
+        "title": "Pair with the controller"
+      },
+      "reauth_confirm": {
+        "description": "The controller at {host} no longer accepts the client certificate. Pair again or use another certificate.",
+        "menu_options": {
+          "certificate": "Use an existing client certificate",
+          "pair": "Pair a new client certificate"
+        },
+        "title": "Client certificate not accepted"
+      },
+      "reconfigure": {
+        "data": {
+          "host": "Host"
+        },
+        "data_description": {
+          "host": "Hostname or IP address of the controller in your network."
+        },
+        "title": "Change the controller's address"
+      },
+      "user": {
+        "data": {
+          "host": "Host",
+          "verify_certificate": "Verify the controller's certificate"
+        },
+        "data_description": {
+          "host": "Hostname or IP address of the controller in your network.",
+          "verify_certificate": "Check that the controller presents a certificate signed by Bosch. Turn off only if the connection fails with a certificate error."
+        },
+        "description": "Works alongside the Bosch SHC integration of Home Assistant; both can be set up for the same controller.",
+        "title": "Connect to the Bosch Smart Home Controller"
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "child_lock": {
+        "name": "Child lock"
+      },
+      "heat_demand": {
+        "name": "Heat demand"
+      },
+      "presence_simulation": {
+        "name": "Presence simulation"
+      },
+      "privacy_mode": {
+        "name": "Privacy mode"
+      },
+      "ventilation": {
+        "name": "Ventilation"
+      }
+    },
+    "button": {
+      "mute": {
+        "name": "Mute alarm"
+      },
+      "reset_energy": {
+        "name": "Reset energy counter"
+      },
+      "start_leakage_test": {
+        "name": "Start leakage test"
+      }
+    },
+    "event": {
+      "button": {
+        "name": "Button",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "lower_button_press_long": "Lower button, long press",
+              "lower_button_press_short": "Lower button, short press",
+              "lower_left_button_press_long": "Lower left button, long press",
+              "lower_left_button_press_short": "Lower left button, short press",
+              "lower_right_button_press_long": "Lower right button, long press",
+              "lower_right_button_press_short": "Lower right button, short press",
+              "upper_button_press_long": "Upper button, long press",
+              "upper_button_press_short": "Upper button, short press",
+              "upper_left_button_press_long": "Upper left button, long press",
+              "upper_left_button_press_short": "Upper left button, short press",
+              "upper_right_button_press_long": "Upper right button, long press",
+              "upper_right_button_press_short": "Upper right button, short press"
+            }
+          }
+        }
+      }
+    },
+    "number": {
+      "display_brightness": {
+        "name": "Display brightness"
+      },
+      "display_on_time": {
+        "name": "Display on time"
+      },
+      "led_brightness": {
+        "name": "LED brightness"
+      },
+      "temperature_offset": {
+        "name": "Temperature offset"
+      }
+    },
+    "select": {
+      "display_direction": {
+        "name": "Display direction",
+        "state": {
+          "normal": "Normal",
+          "reversed": "Reversed"
+        }
+      },
+      "displayed_temperature": {
+        "name": "Displayed temperature",
+        "state": {
+          "measured": "Measured",
+          "setpoint": "Setpoint"
+        }
+      },
+      "heater_type": {
+        "name": "Heater type",
+        "state": {
+          "convector_active": "Active convector",
+          "convector_passive": "Passive convector",
+          "floor_heating": "Floor heating",
+          "floor_heating_low_energy": "Low-energy floor heating",
+          "radiator": "Radiator",
+          "volt_free_heating": "Volt-free heating"
+        }
+      },
+      "motion_sensitivity": {
+        "name": "Motion sensitivity",
+        "state": {
+          "high": "High",
+          "low": "Low",
+          "middle": "Medium",
+          "unknown": "Unknown"
+        }
+      },
+      "smoke_sensitivity": {
+        "name": "Smoke sensitivity",
+        "state": {
+          "high": "High",
+          "low": "Low",
+          "middle": "Medium"
+        }
+      },
+      "state_after_power_outage": {
+        "name": "State after power outage",
+        "state": {
+          "last_state": "Last state",
+          "off": "Off",
+          "on": "On"
+        }
+      },
+      "switch_program": {
+        "name": "Switch program",
+        "state": {
+          "manual": "Manual",
+          "schedule": "Schedule"
+        }
+      },
+      "terminal_type": {
+        "name": "Terminal",
+        "state": {
+          "floor_sensor_connected": "Floor sensor connected",
+          "floor_sensor_displayed": "Floor sensor displayed",
+          "floor_sensor_displayed_and_used_for_regulation": "Floor sensor displayed and used for regulation",
+          "floor_sensor_used_for_regulation": "Floor sensor used for regulation",
+          "not_connected": "Not connected",
+          "outdoor_sensor_connected": "Outdoor sensor connected",
+          "volt_free_sensor_connected": "Volt-free sensor connected",
+          "volt_free_sensor_connected_and_used_for_operation": "Volt-free sensor used for operation"
+        }
+      },
+      "valve_type": {
+        "name": "Valve type",
+        "state": {
+          "normally_close": "Normally closed",
+          "normally_open": "Normally open"
+        }
+      },
+      "vibration_sensitivity": {
+        "name": "Vibration sensitivity",
+        "state": {
+          "high": "High",
+          "low": "Low",
+          "medium": "Medium",
+          "very_high": "Very high",
+          "very_low": "Very low"
+        }
+      }
+    },
+    "sensor": {
+      "air_quality": {
+        "name": "Air quality",
+        "state": {
+          "bad": "Bad",
+          "good": "Good",
+          "medium": "Medium"
+        }
+      },
+      "air_quality_description": {
+        "name": "Air quality description",
+        "state": {
+          "cold": "Cold",
+          "cold_dry": "Cold and dry",
+          "cold_dry_stuffy": "Cold, dry and stuffy",
+          "cold_humid": "Cold and humid",
+          "cold_humid_stuffy": "Cold, humid and stuffy",
+          "cold_stuffy": "Cold and stuffy",
+          "dry": "Dry",
+          "dry_stuffy": "Dry and stuffy",
+          "humid": "Humid",
+          "humid_stuffy": "Humid and stuffy",
+          "little_cold": "A little cold",
+          "little_dry": "A little dry",
+          "little_humid": "A little humid",
+          "little_stuffy": "A little stuffy",
+          "little_warm": "A little warm",
+          "ok": "OK",
+          "stuffy": "Stuffy",
+          "warm": "Warm",
+          "warm_dry": "Warm and dry",
+          "warm_dry_stuffy": "Warm, dry and stuffy",
+          "warm_humid": "Warm and humid",
+          "warm_humid_stuffy": "Warm, humid and stuffy",
+          "warm_stuffy": "Warm and stuffy"
+        }
+      },
+      "alarm_state": {
+        "name": "Alarm",
+        "state": {
+          "alarm_muted": "Alarm muted",
+          "alarm_off": "No alarm",
+          "alarm_on": "Alarm",
+          "pre_alarm": "Pre-alarm"
+        }
+      },
+      "communication_quality": {
+        "name": "Communication quality",
+        "state": {
+          "bad": "Bad",
+          "fetching": "Fetching",
+          "good": "Good",
+          "normal": "Normal",
+          "not_supported": "Not supported"
+        }
+      },
+      "energy_yield": {
+        "name": "Energy yield"
+      },
+      "floor_temperature": {
+        "name": "Floor temperature"
+      },
+      "humidity_rating": {
+        "name": "Humidity rating",
+        "state": {
+          "bad": "Bad",
+          "good": "Good",
+          "medium": "Medium"
+        }
+      },
+      "last_motion": {
+        "name": "Last motion"
+      },
+      "leakage_test": {
+        "name": "Leakage test",
+        "state": {
+          "failed": "Failed",
+          "none": "None",
+          "success": "Successful"
+        }
+      },
+      "purity_rating": {
+        "name": "Air purity rating",
+        "state": {
+          "bad": "Bad",
+          "good": "Good",
+          "medium": "Medium"
+        }
+      },
+      "smoke_alarm_state": {
+        "name": "Alarm",
+        "state": {
+          "idle_off": "No alarm",
+          "intrusion_alarm": "Intrusion alarm",
+          "intrusion_alarm_off_requested": "Intrusion alarm off requested",
+          "intrusion_alarm_on_requested": "Intrusion alarm on requested",
+          "mute_secondary_alarm_requested": "Mute requested",
+          "primary_alarm": "Smoke alarm",
+          "secondary_alarm": "Alarm from another detector"
+        }
+      },
+      "smoke_test": {
+        "name": "Smoke test",
+        "state": {
+          "communication_test_ok": "Communication test OK",
+          "communication_test_requested": "Communication test requested",
+          "communication_test_sent": "Communication test sent",
+          "none": "None",
+          "smoke_test_failed": "Smoke test failed",
+          "smoke_test_ok": "Smoke test OK",
+          "smoke_test_requested": "Smoke test requested"
+        }
+      },
+      "temperature_rating": {
+        "name": "Temperature rating",
+        "state": {
+          "bad": "Bad",
+          "good": "Good",
+          "medium": "Medium"
+        }
+      },
+      "valve_position": {
+        "name": "Valve position"
+      },
+      "valve_status": {
+        "name": "Valve status",
+        "state": {
+          "error": "Error",
+          "fix_motor_logic_in_progress": "Motor logic fix in progress",
+          "fix_motor_logic_requested": "Motor logic fix requested",
+          "fix_motor_logic_successful": "Motor logic fixed",
+          "in_start_position": "In start position",
+          "no_motor_error": "Motor error",
+          "no_valve_body_error": "No valve body",
+          "not_available": "Not available",
+          "range_too_big": "Range too big",
+          "range_too_small": "Range too small",
+          "run_to_start_position": "Moving to start position",
+          "start_position_requested": "Start position requested",
+          "valve_adaption_in_progress": "Valve adaption in progress",
+          "valve_adaption_requested": "Valve adaption requested",
+          "valve_adaption_successful": "Valve adaption successful",
+          "valve_too_tight": "Valve too tight"
+        }
+      },
+      "ventilation_delay": {
+        "name": "Ventilation delay"
+      }
+    },
+    "switch": {
+      "acoustic_signal": {
+        "name": "Acoustic signal"
+      },
+      "bypass": {
+        "name": "Alarm bypass"
+      },
+      "camera_light": {
+        "name": "Camera light"
+      },
+      "camera_notifications": {
+        "name": "Notifications"
+      },
+      "child_lock": {
+        "name": "Child lock"
+      },
+      "decalcification_protection": {
+        "name": "Decalcification protection"
+      },
+      "energy_saving_mode": {
+        "name": "Energy saving mode"
+      },
+      "humidity_warning": {
+        "name": "Humidity warning"
+      },
+      "nightly_promise": {
+        "name": "Nightly promise"
+      },
+      "pet_immunity": {
+        "name": "Pet immunity"
+      },
+      "pre_alarm": {
+        "name": "Pre-alarm"
+      },
+      "push_notifications": {
+        "name": "Push notifications"
+      },
+      "routing": {
+        "name": "Routing"
+      },
+      "silent_mode": {
+        "name": "Silent mode"
+      },
+      "summer_mode": {
+        "name": "Summer mode"
+      },
+      "tamper_protection": {
+        "name": "Tamper protection"
+      },
+      "vibration_detection": {
+        "name": "Vibration detection"
+      }
+    }
+  },
+  "exceptions": {
+    "cannot_connect": {
+      "message": "Failed to connect to the controller: {error}"
+    },
+    "command_failed": {
+      "message": "The controller did not execute the command: {error}"
+    },
+    "command_invalid": {
+      "message": "The command is not supported: {error}"
+    },
+    "invalid_certificate": {
+      "message": "The stored client certificate cannot be read."
+    },
+    "not_paired": {
+      "message": "The controller does not accept the client certificate."
+    }
+  },
+  "issues": {
+    "controller_offline": {
+      "description": "Home Assistant has not reached the controller {title} for a while: {error}\n\nCheck that it is powered and connected to the network. The integration reconnects on its own.",
+      "title": "{title} is unreachable"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "data": {
+          "verify_certificate": "Verify the controller's certificate"
+        },
+        "data_description": {
+          "verify_certificate": "Check that the controller presents a certificate signed by Bosch."
+        },
+        "title": "Options"
+      }
+    }
+  }
+}

@@ -1,0 +1,7 @@
+# Test environment of the Home Assistant integration (custom_components/bshb).
+# The tests run the real bshb library (crates/bshb-py) against `bshb.testing.FakeController`;
+# build it into the same environment first (`maturin develop` in crates/bshb-py).
+# pytest-homeassistant-custom-component 0.13.375 is Home Assistant 2026.10.4.
+pytest-homeassistant-custom-component==0.13.375
+ruff==0.17.6
+mypy==2.4.1

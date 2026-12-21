@@ -1,0 +1,21 @@
+{
+  "domain": "bshb",
+  "name": "Bosch Smart Home (local)",
+  "codeowners": [
+    "@holomekc"
+  ],
+  "config_flow": true,
+  "documentation": "https://github.com/holomekc/bshb-rs",
+  "integration_type": "hub",
+  "iot_class": "local_push",
+  "issue_tracker": "https://github.com/holomekc/bshb-rs/issues",
+  "loggers": [
+    "bshb",
+    "bshb_hub",
+    "bosch_smart_home_bridge"
+  ],
+  "requirements": [
+    "bshb==0.0.0"
+  ],
+  "version": "0.0.0"
+}

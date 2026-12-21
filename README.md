@@ -1,11 +1,17 @@
 # bshb-rs
 
-Rust client for the Bosch Smart Home Controller and a Home Assistant MQTT bridge.
+Rust client for the Bosch Smart Home Controller, a Home Assistant MQTT bridge and a native
+Home Assistant integration.
 
-| Crate | Purpose |
+| Crate / folder | Purpose |
 |---|---|
 | `bosch-smart-home-bridge` | API library (pairing, client cert, long polling, typed models) |
+| `bshb-model` | Typed models of the API, generated from the schema |
+| `bshb-ha` | Home Assistant entities, values and commands of an installation |
+| `bshb-hub` | Live view of a controller for Home Assistant (state, event feed, reconnects) |
+| `bshb-py` | Python package `bshb` (PyO3) on top of `bshb-hub` |
 | `bshb-mqtt` | Bridge with Home Assistant MQTT discovery |
+| `custom_components/bshb` | Home Assistant integration (domain `bshb`), local push |
 
 Status: early, not usable yet.
 
@@ -44,3 +50,21 @@ Topics (base `bshb`):
 | `bshb/<device>/<entity>` | state: `ON`/`OFF`, number, text, JSON for climate, cover and light; `None` = unknown |
 | `bshb/<device>/<entity>[/<attribute>]/set` | commands |
 | `homeassistant/<component>/bshb/<entity>/config` | discovery |
+
+## Home Assistant integration
+
+Copy `custom_components/bshb` into the Home Assistant configuration (or add the repository to
+HACS) and add *Bosch Smart Home (local)*. It runs alongside Home Assistant's own Bosch SHC
+integration. Setup asks for the controller's address, then either pairs a new client
+certificate (system password + button on the controller) or takes an existing certificate and
+key in PEM format.
+
+Development:
+
+```sh
+uv venv .venv-ha --python 3.14
+uv pip install -r requirements_test.txt maturin
+(cd crates/bshb-py && maturin develop)
+pytest
+cargo xtask translations   # after changing strings.json or crates/bshb-ha/translations
+```

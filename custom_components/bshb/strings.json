@@ -1,0 +1,122 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect to the Bosch Smart Home Controller",
+        "description": "Works alongside the Bosch SHC integration of Home Assistant; both can be set up for the same controller.",
+        "data": {
+          "host": "Host",
+          "verify_certificate": "Verify the controller's certificate"
+        },
+        "data_description": {
+          "host": "Hostname or IP address of the controller in your network.",
+          "verify_certificate": "Check that the controller presents a certificate signed by Bosch. Turn off only if the connection fails with a certificate error."
+        }
+      },
+      "credentials": {
+        "title": "Client certificate",
+        "description": "Home Assistant identifies itself to the controller with a client certificate.",
+        "menu_options": {
+          "pair": "Pair a new client certificate",
+          "certificate": "Use an existing client certificate"
+        }
+      },
+      "pair": {
+        "title": "Pair with the controller",
+        "description": "Enter the system password of the controller at {host}. After you submit, press the button on the front of the controller until its lights flash.",
+        "data": {
+          "system_password": "System password",
+          "client_name": "Client name"
+        },
+        "data_description": {
+          "system_password": "The password set when the controller was installed. It is used once and not stored.",
+          "client_name": "How Home Assistant is listed among the controller's clients."
+        }
+      },
+      "certificate": {
+        "title": "Use an existing client certificate",
+        "description": "Paste a client certificate and its private key that the controller at {host} already accepts, both in PEM format.",
+        "data": {
+          "certificate": "Client certificate (PEM)",
+          "private_key": "Private key (PEM)"
+        },
+        "data_description": {
+          "certificate": "Begins with -----BEGIN CERTIFICATE-----.",
+          "private_key": "Begins with -----BEGIN PRIVATE KEY----- or -----BEGIN RSA PRIVATE KEY-----."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Client certificate not accepted",
+        "description": "The controller at {host} no longer accepts the client certificate. Pair again or use another certificate.",
+        "menu_options": {
+          "pair": "Pair a new client certificate",
+          "certificate": "Use an existing client certificate"
+        }
+      },
+      "reconfigure": {
+        "title": "Change the controller's address",
+        "data": {
+          "host": "Host"
+        },
+        "data_description": {
+          "host": "Hostname or IP address of the controller in your network."
+        }
+      }
+    },
+    "progress": {
+      "press_button": "Press the button on the front of the controller at {host} until its lights flash. Waiting up to two minutes."
+    },
+    "error": {
+      "cannot_connect": "Failed to connect to the controller. Check the host.",
+      "tls_error": "The secure connection to the controller failed. If its certificate is not trusted, turn off certificate verification.",
+      "not_a_controller": "The device at this address does not answer like a Bosch Smart Home Controller.",
+      "pairing_failed": "Pairing failed. Check the system password and press the button on the controller after submitting.",
+      "certificate_not_accepted": "The controller does not accept this client certificate.",
+      "invalid_certificate": "The certificate or the private key cannot be read. Paste both in PEM format.",
+      "unknown": "Unexpected error"
+    },
+    "abort": {
+      "already_configured": "This controller is already configured.",
+      "reauth_successful": "The controller accepts the new client certificate.",
+      "reconfigure_successful": "The new address works.",
+      "wrong_controller": "A different controller answers at this address.",
+      "unknown": "Unexpected error"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Options",
+        "data": {
+          "verify_certificate": "Verify the controller's certificate"
+        },
+        "data_description": {
+          "verify_certificate": "Check that the controller presents a certificate signed by Bosch."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "cannot_connect": {
+      "message": "Failed to connect to the controller: {error}"
+    },
+    "not_paired": {
+      "message": "The controller does not accept the client certificate."
+    },
+    "invalid_certificate": {
+      "message": "The stored client certificate cannot be read."
+    },
+    "command_invalid": {
+      "message": "The command is not supported: {error}"
+    },
+    "command_failed": {
+      "message": "The controller did not execute the command: {error}"
+    }
+  },
+  "issues": {
+    "controller_offline": {
+      "title": "{title} is unreachable",
+      "description": "Home Assistant has not reached the controller {title} for a while: {error}\n\nCheck that it is powered and connected to the network. The integration reconnects on its own."
+    }
+  }
+}
