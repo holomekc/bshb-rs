@@ -1,0 +1,6459 @@
+{
+ "devices": {
+  "BBL": {
+   "services": [
+    "ShutterControl"
+   ]
+  },
+  "BOILER": {
+   "services": [
+    "BoilerHeating"
+   ]
+  },
+  "BSM": {
+   "services": [
+    "ChildProtection",
+    "PowerMeter",
+    "PowerSwitch",
+    "PowerSwitchProgram"
+   ]
+  },
+  "BWTH": {
+   "services": [
+    "BatteryLevel",
+    "HumidityLevel",
+    "TemperatureLevel",
+    "TemperatureOffset",
+    "Thermostat"
+   ]
+  },
+  "BWTH24": {
+   "services": [
+    "BatteryLevel",
+    "HumidityLevel",
+    "TemperatureLevel",
+    "TemperatureOffset",
+    "Thermostat"
+   ]
+  },
+  "CAMERA_360": {
+   "services": [
+    "CameraNotification",
+    "PrivacyMode"
+   ]
+  },
+  "CAMERA_EYES": {
+   "services": [
+    "CameraLight",
+    "CameraNotification",
+    "PrivacyMode"
+   ]
+  },
+  "CAMERA_INDOOR_GEN2": {
+   "services": []
+  },
+  "CAMERA_OUTDOOR_GEN2": {
+   "services": [
+    "CameraAmbientLight",
+    "CameraFrontLight",
+    "CameraNotification",
+    "PrivacyMode"
+   ]
+  },
+  "DHW": {
+   "services": []
+  },
+  "HEATING_CIRCUIT": {
+   "services": [
+    "HeatingCircuit"
+   ]
+  },
+  "HEATING_CIRCUIT_K40": {
+   "services": []
+  },
+  "HOMECONNECT_COFFEE_MAKER": {
+   "services": []
+  },
+  "HOMECONNECT_DISHWASHER": {
+   "services": []
+  },
+  "HOMECONNECT_DRYER": {
+   "services": []
+  },
+  "HOMECONNECT_FRIDGE_FREEZER": {
+   "services": []
+  },
+  "HOMECONNECT_OVEN": {
+   "services": []
+  },
+  "HOMECONNECT_WASHER": {
+   "services": []
+  },
+  "HUE_BRIDGE": {
+   "services": []
+  },
+  "HUE_BRIDGE_MANAGER": {
+   "services": []
+  },
+  "HUE_LIGHT": {
+   "services": [
+    "BinarySwitch",
+    "HSBColorActuator",
+    "HueColorTemperature",
+    "MultiLevelSwitch"
+   ]
+  },
+  "HUE_LIGHT_ROOM_CONTROL": {
+   "services": []
+  },
+  "INTRUSION_DETECTION_SYSTEM": {
+   "services": []
+  },
+  "K40": {
+   "services": []
+  },
+  "LEDVANCE_LIGHT": {
+   "services": [
+    "BinarySwitch",
+    "HSBColorActuator",
+    "HueColorTemperature",
+    "MultiLevelSwitch"
+   ]
+  },
+  "LINUS_LOCK": {
+   "services": []
+  },
+  "LINUS_LOCK2": {
+   "services": []
+  },
+  "LOGAMATIC_WEB_KM200": {
+   "services": []
+  },
+  "MD": {
+   "services": [
+    "BatteryLevel",
+    "DetectionTest",
+    "LatestMotion",
+    "LatestTamper",
+    "MultiLevelSensor",
+    "OccupancyDetection",
+    "PirSensorConfiguration",
+    "PollControl"
+   ]
+  },
+  "MD2": {
+   "services": [
+    "BatteryLevel",
+    "BinarySwitch",
+    "CommunicationQuality",
+    "DetectionTest",
+    "LatestMotion",
+    "LatestTamper",
+    "MultiLevelSensor",
+    "MultiLevelSwitch",
+    "OccupancyDetection",
+    "PetImmunity",
+    "PirSensorConfiguration",
+    "PollControl",
+    "SmartSensitivityControl",
+    "TemperatureLevel",
+    "WalkTest"
+   ]
+  },
+  "MICROMODULE_AWNING": {
+   "services": [
+    "BlindsControl",
+    "ChildProtection",
+    "CommunicationQuality",
+    "Keypad",
+    "PowerMeter",
+    "ShutterControl"
+   ]
+  },
+  "MICROMODULE_BLINDS": {
+   "services": [
+    "BlindsControl",
+    "BlindsSceneControl",
+    "ChildProtection",
+    "CommunicationQuality",
+    "Keypad",
+    "PowerMeter",
+    "ShutterControl"
+   ]
+  },
+  "MICROMODULE_DIMMER": {
+   "services": [
+    "BinarySwitch",
+    "ChildProtection",
+    "CommunicationQuality",
+    "DimmerConfiguration",
+    "HSBColorActuator",
+    "HueColorTemperature",
+    "MultiLevelSwitch",
+    "PowerSwitch"
+   ]
+  },
+  "MICROMODULE_LIGHT_ATTACHED": {
+   "services": [
+    "ChildProtection",
+    "PowerSwitch",
+    "PowerSwitchProgram"
+   ]
+  },
+  "MICROMODULE_LIGHT_CONTROL": {
+   "services": [
+    "CommunicationQuality",
+    "Keypad",
+    "PowerMeter",
+    "PowerSwitch",
+    "SwitchConfiguration"
+   ]
+  },
+  "MICROMODULE_RELAY": {
+   "services": [
+    "ChildProtection",
+    "CommunicationQuality",
+    "ImpulseSwitch",
+    "PowerSwitch",
+    "PowerSwitchProgram",
+    "SwitchConfiguration"
+   ]
+  },
+  "MICROMODULE_SHADING_LIGHT": {
+   "services": []
+  },
+  "MICROMODULE_SHUTTER": {
+   "services": [
+    "BlindsControl",
+    "ChildProtection",
+    "CommunicationQuality",
+    "Keypad",
+    "PowerMeter",
+    "ShutterControl"
+   ]
+  },
+  "MULTISWITCH": {
+   "services": []
+  },
+  "OUTDOOR_SIREN": {
+   "services": [
+    "BatteryLevel",
+    "LegacyAlarmConfiguration",
+    "OutdoorSiren",
+    "OutdoorSirenPowerSupply"
+   ]
+  },
+  "PLUG_COMPACT": {
+   "services": [
+    "CommunicationQuality",
+    "EnergySavingMode",
+    "LedBrightnessConfiguration",
+    "PowerMeter",
+    "PowerSwitch",
+    "PowerSwitchConfiguration",
+    "PowerSwitchProgram"
+   ]
+  },
+  "PLUG_COMPACT_DUAL": {
+   "services": [
+    "CommunicationQuality",
+    "EnergySavingMode",
+    "LedBrightnessConfiguration",
+    "PowerMeter",
+    "PowerSwitch",
+    "PowerSwitchConfiguration",
+    "PowerSwitchProgram"
+   ]
+  },
+  "PRESENCE_SIMULATION_SERVICE": {
+   "services": [
+    "PresenceSimulationConfiguration"
+   ]
+  },
+  "PSM": {
+   "services": [
+    "EnergySavingMode",
+    "LedBrightnessConfiguration",
+    "PowerMeter",
+    "PowerSwitch",
+    "PowerSwitchConfiguration",
+    "PowerSwitchProgram",
+    "Routing"
+   ]
+  },
+  "ROOM_CLIMATE_CONTROL": {
+   "services": [
+    "RoomClimateControl",
+    "TemperatureLevel",
+    "ThermostatSupportedControlMode"
+   ]
+  },
+  "RTH2_230": {
+   "services": [
+    "BatteryLevel",
+    "CommunicationQuality",
+    "DisplayConfiguration",
+    "DisplayDirection",
+    "DisplayedTemperatureConfiguration",
+    "HumidityLevel",
+    "TemperatureLevel",
+    "TemperatureOffset",
+    "TerminalConfiguration",
+    "Thermostat"
+   ]
+  },
+  "RTH2_BAT": {
+   "services": [
+    "BatteryLevel",
+    "CommunicationQuality",
+    "DisplayConfiguration",
+    "DisplayDirection",
+    "DisplayedTemperatureConfiguration",
+    "HumidityLevel",
+    "TemperatureLevel",
+    "TemperatureOffset",
+    "TerminalConfiguration",
+    "Thermostat"
+   ]
+  },
+  "SD": {
+   "services": [
+    "Alarm",
+    "BatteryLevel",
+    "SmokeDetectorCheck",
+    "SmokeSensitivity"
+   ]
+  },
+  "SMART_HOME_CONTROLLER": {
+   "services": []
+  },
+  "SMART_HOME_CONTROLLER_2": {
+   "services": []
+  },
+  "SMOKE_DETECTION_SYSTEM": {
+   "services": [
+    "SurveillanceAlarm"
+   ]
+  },
+  "SMOKE_DETECTOR2": {
+   "services": [
+    "Alarm",
+    "BatteryLevel",
+    "SmokeDetectorCheck",
+    "SmokeSensitivity"
+   ]
+  },
+  "SWD": {
+   "services": [
+    "BatteryLevel",
+    "ShutterContact"
+   ]
+  },
+  "SWD2": {
+   "services": [
+    "BatteryLevel",
+    "Bypass",
+    "CommunicationQuality",
+    "ShutterContact"
+   ]
+  },
+  "SWD2_DUAL": {
+   "services": [
+    "BatteryLevel",
+    "Bypass",
+    "CommunicationQuality",
+    "ShutterContact"
+   ]
+  },
+  "SWD2_PLUS": {
+   "services": [
+    "BatteryLevel",
+    "Bypass",
+    "CommunicationQuality",
+    "ShutterContact",
+    "VibrationSensor"
+   ]
+  },
+  "SWITCH2": {
+   "services": [
+    "BatteryLevel",
+    "Keypad",
+    "KeypadTrigger"
+   ]
+  },
+  "THB": {
+   "services": [
+    "BatteryLevel",
+    "HumidityLevel",
+    "TemperatureLevel",
+    "TemperatureOffset",
+    "Thermostat"
+   ]
+  },
+  "TRV": {
+   "services": [
+    "BatteryLevel",
+    "CommunicationQuality",
+    "SilentMode",
+    "TemperatureLevel",
+    "TemperatureOffset",
+    "Thermostat",
+    "ValveTappet"
+   ]
+  },
+  "TRV_GEN2": {
+   "services": [
+    "BatteryLevel",
+    "CommunicationQuality",
+    "DisplayConfiguration",
+    "DisplayDirection",
+    "DisplayedTemperatureConfiguration",
+    "SilentMode",
+    "TemperatureLevel",
+    "TemperatureOffset",
+    "Thermostat",
+    "ValveTappet",
+    "WallThermostatConfiguration"
+   ]
+  },
+  "TRV_GEN2_DUAL": {
+   "services": [
+    "BatteryLevel",
+    "CommunicationQuality",
+    "DisplayConfiguration",
+    "DisplayDirection",
+    "DisplayedTemperatureConfiguration",
+    "SilentMode",
+    "TemperatureLevel",
+    "TemperatureOffset",
+    "Thermostat",
+    "ValveTappet",
+    "WallThermostatConfiguration"
+   ]
+  },
+  "TWINGUARD": {
+   "services": [
+    "AirQualityLevel",
+    "BatteryLevel",
+    "HumidityLevel",
+    "SmokeDetectorCheck",
+    "SmokeSensitivity",
+    "TemperatureLevel",
+    "TwinguardNightlyPromise"
+   ]
+  },
+  "VENTILATION_SERVICE": {
+   "services": []
+  },
+  "WLS": {
+   "services": [
+    "BatteryLevel",
+    "WaterLeakageSensor",
+    "WaterLeakageSensorCheck",
+    "WaterLeakageSensorTilt"
+   ]
+  },
+  "WRC2": {
+   "services": [
+    "BatteryLevel",
+    "Keypad",
+    "KeypadTrigger"
+   ]
+  },
+  "ZIGBEE_CONTROLLER": {
+   "services": []
+  },
+  "ZIGBEE_CONTROLLER2": {
+   "services": []
+  }
+ },
+ "services": {
+  "AirQualityLevel": {
+   "stateType": "airQualityLevelState",
+   "writable": true,
+   "fields": {
+    "combinedRating": {
+     "type": "enum",
+     "access": "r",
+     "enum": [
+      "BAD",
+      "GOOD",
+      "MEDIUM"
+     ]
+    },
+    "comfortZone": {
+     "type": "object",
+     "access": "rw",
+     "enum": null
+    },
+    "description": {
+     "type": "enum",
+     "access": "r",
+     "enum": [
+      "COLD",
+      "COLD_DRY",
+      "COLD_DRY_STUFFY",
+      "COLD_HUMID",
+      "COLD_HUMID_STUFFY",
+      "COLD_STUFFY",
+      "DRY",
+      "DRY_STUFFY",
+      "HUMID",
+      "HUMID_STUFFY",
+      "LITTLE_COLD",
+      "LITTLE_DRY",
+      "LITTLE_HUMID",
+      "LITTLE_STUFFY",
+      "LITTLE_WARM",
+      "OK",
+      "STUFFY",
+      "WARM",
+      "WARM_DRY",
+      "WARM_DRY_STUFFY",
+      "WARM_HUMID",
+      "WARM_HUMID_STUFFY",
+      "WARM_STUFFY"
+     ]
+    },
+    "humidity": {
+     "type": "number",
+     "access": "r",
+     "enum": null
+    },
+    "humidityRating": {
+     "type": "enum",
+     "access": "r",
+     "enum": [
+      "BAD",
+      "GOOD",
+      "MEDIUM"
+     ]
+    },
+    "purity": {
+     "type": "integer",
+     "access": "r",
+     "enum": null
+    },
+    "purityRating": {
+     "type": "enum",
+     "access": "r",
+     "enum": [
+      "BAD",
+      "GOOD",
+      "MEDIUM"
+     ]
+    },
+    "temperature": {
+     "type": "number",
+     "access": "r",
+     "enum": null
+    },
+    "temperatureRating": {
+     "type": "enum",
+     "access": "r",
+     "enum": [
+      "BAD",
+      "GOOD",
+      "MEDIUM"
+     ]
+    }
+   },
+   "operations": []
+  },
+  "Alarm": {
+   "stateType": "alarmState",
+   "writable": true,
+   "fields": {
+    "value": {
+     "type": "enum",
+     "access": "rw",
+     "enum": [
+      "IDLE_OFF",
+      "INTRUSION_ALARM",
+      "INTRUSION_ALARM_OFF_REQUESTED",
+      "INTRUSION_ALARM_ON_REQUESTED",
+      "MUTE_SECONDARY_ALARM_REQUESTED",
+      "PRIMARY_ALARM",
+      "SECONDARY_ALARM"
+     ]
+    }
+   },
+   "operations": []
+  },
+  "ArmDisarmPushNotification": {
+   "stateType": "armDisarmPushNotificationState",
+   "writable": false,
+   "fields": {
+    "state": {
+     "type": "enum",
+     "access": null,
+     "enum": [
+      "DISABLED",
+      "ENABLED"
+     ]
+    }
+   },
+   "operations": []
+  },
+  "BatteryLevel": {
+   "stateType": "batteryState",
+   "writable": false,
+   "fields": {
+    "faults": {
+     "type": "enum",
+     "access": null,
+     "enum": [
+      "CRITICALLY_LOW_BATTERY",
+      "LOW_BATTERY"
+     ]
+    }
+   },
+   "operations": []
+  },
+  "BinarySwitch": {
+   "stateType": "binarySwitchState",
+   "writable": true,
+   "fields": {
+    "on": {
+     "type": "boolean",
+     "access": null,
+     "enum": null
+    }
+   },
+   "operations": []
+  },
+  "BlindsControl": {
+   "stateType": "blindsControlState",
+   "writable": true,
+   "fields": {
+    "bladeAdjustmentTimeInMillis": {
+     "type": "integer",
+     "access": "rw",
+     "enum": null
+    },
+    "blindsType": {
+     "type": "enum",
+     "access": "rw",
+     "enum": [
+      "DEGREE_180",
+      "DEGREE_360",
+      "DEGREE_90"
+     ]
+    },
+    "currentAngle": {
+     "type": "number",
+     "access": "r",
+     "enum": null
+    },
+    "targetAngle": {
+     "type": "number",
+     "access": "rw",
+     "enum": null
+    }
+   },
+   "operations": []
+  },
+  "BlindsSceneControl": {
+   "stateType": "blindsSceneControlState",
+   "writable": true,
+   "fields": {
+    "angle": {
+     "type": "number",
+     "access": null,
+     "enum": null
+    },
+    "level": {
+     "type": "number",
+     "access": null,
+     "enum": null
+    }
+   },
+   "operations": []
+  },
+  "BoilerHeating": {
+   "stateType": null,
+   "writable": true,
+   "fields": {
+    "enabled": {
+     "type": "boolean",
+     "access": "rw",
+     "enum": null
+    },
+    "heatDemand": {
+     "type": "enum",
+     "access": null,
+     "enum": [
+      "HEAT_DEMAND",
+      "NO_HEAT_DEMAND"
+     ]
+    },
+    "roomsHeatState": {
+     "type": "object",
+     "access": null,
+     "enum": null
+    }
+   },
+   "operations": []
+  },
+  "Bypass": {
+   "stateType": "bypassState",
+   "writable": true,
+   "fields": {
+    "configuration": {
+     "type": "object",
+     "access": null,
+     "enum": null
+    },
+    "enabled": {
+     "type": "boolean",
+     "access": null,
+     "enum": null
+    },
+    "infinite": {
+     "type": "boolean",
+     "access": null,
+     "enum": null
+    },
+    "state": {
+     "type": "enum",
+     "access": null,
+     "enum": [
+      "BYPASS_ACTIVE",
+      "BYPASS_INACTIVE"
+     ]
+    },
+    "timeout": {
+     "type": "integer",
+     "access": null,
+     "enum": null
+    }
+   },
+   "operations": []
+  },
+  "CameraAmbientLight": {
+   "stateType": "cameraAmbientLightState",
+   "writable": true,
+   "fields": {
+    "value": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    }
+   },
+   "operations": []
+  },
+  "CameraFrontLight": {
+   "stateType": "cameraFrontLightState",
+   "writable": true,
+   "fields": {
+    "value": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    }
+   },
+   "operations": []
+  },
+  "CameraLight": {
+   "stateType": "cameraLightState",
+   "writable": true,
+   "fields": {
+    "value": {
+     "type": "enum",
+     "access": null,
+     "enum": [
+      "OFF",
+      "ON"
+     ]
+    }
+   },
+   "operations": []
+  },
+  "CameraNotification": {
+   "stateType": "cameraNotificationState",
+   "writable": true,
+   "fields": {
+    "value": {
+     "type": "enum",
+     "access": null,
+     "enum": [
+      "DISABLED",
+      "ENABLED"
+     ]
+    }
+   },
+   "operations": []
+  },
+  "ChildProtection": {
+   "stateType": null,
+   "writable": true,
+   "fields": {
+    "childLockActive": {
+     "type": "boolean",
+     "access": "r",
+     "enum": null
+    }
+   },
+   "operations": []
+  },
+  "CommunicationQuality": {
+   "stateType": "communicationQualityState",
+   "writable": true,
+   "fields": {
+    "quality": {
+     "type": "enum",
+     "access": "r",
+     "enum": [
+      "BAD",
+      "FETCHING",
+      "GOOD",
+      "NORMAL",
+      "NOT_SUPPORTED"
+     ]
+    },
+    "requestState": {
+     "type": "enum",
+     "access": null,
+     "enum": [
+      "REQUEST"
+     ]
+    }
+   },
+   "operations": []
+  },
+  "DetectionTest": {
+   "stateType": "detectionTestState",
+   "writable": true,
+   "fields": {
+    "detectionState": {
+     "type": "enum",
+     "access": "rw",
+     "enum": [
+      "DETECTION_STATE_START",
+      "DETECTION_STATE_STOP",
+      "DETECTION_TEST_STARTED",
+      "DETECTION_TEST_STOPPED",
+      "DETECTION_TEST_UNKNOWN"
+     ]
+    },
+    "detectionStateRequest": {
+     "type": "enum",
+     "access": null,
+     "enum": [
+      "DETECTION_STATE_START",
+      "DETECTION_STATE_STOP"
+     ]
+    },
+    "motionSensitivity": {
+     "type": "enum",
+     "access": null,
+     "enum": [
+      "HIGH",
+      "LOW",
+      "MIDDLE"
+     ]
+    },
+    "motionSensorSensitivity": {
+     "type": "enum",
+     "access": null,
+     "enum": [
+      "HIGH",
+      "LOW",
+      "MIDDLE"
+     ]
+    }
+   },
+   "operations": []
+  },
+  "DeviceDefect": {
+   "stateType": "deviceDefectState",
+   "writable": false,
+   "fields": {
+    "faults": {
+     "type": "enum",
+     "access": null,
+     "enum": [
+      "BATTERY_DEFECT",
+      "TAMPERED",
+      "TROUBLE"
+     ]
+    }
+   },
+   "operations": []
+  },
+  "DimmerConfiguration": {
+   "stateType": null,
+   "writable": true,
+   "fields": {
+    "brightnessRange": {
+     "type": "object",
+     "access": "rw",
+     "enum": null
+    },
+    "dimmingSpeed": {
+     "type": "integer",
+     "access": null,
+     "enum": null
+    },
+    "edgePhaseControlMode": {
+     "type": "enum",
+     "access": "rw",
+     "enum": [
+      "LEADING",
+      "TRAILING"
+     ]
+    }
+   },
+   "operations": [
+    "previewMaxBrightness",
+    "previewMinBrightness"
+   ]
+  },
+  "DisplayConfiguration": {
+   "stateType": "displayConfigurationState",
+   "writable": true,
+   "fields": {
+    "displayBrightness": {
+     "type": "integer",
+     "access": "rw",
+     "enum": null
+    },
+    "displayBrightnessMax": {
+     "type": "integer",
+     "access": "r",
+     "enum": null
+    },
+    "displayBrightnessMin": {
+     "type": "integer",
+     "access": "r",
+     "enum": null
+    },
+    "displayBrightnessStepSize": {
+     "type": "integer",
+     "access": "r",
+     "enum": null
+    },
+    "displayOnTime": {
+     "type": "integer",
+     "access": "rw",
+     "enum": null
+    },
+    "displayOnTimeMax": {
+     "type": "integer",
+     "access": "r",
+     "enum": null
+    },
+    "displayOnTimeMin": {
+     "type": "integer",
+     "access": "r",
+     "enum": null
+    },
+    "displayOnTimeStepSize": {
+     "type": "integer",
+     "access": "r",
+     "enum": null
+    },
+    "humidityWarningEnabled": {
+     "type": "boolean",
+     "access": "rw",
+     "enum": null
+    }
+   },
+   "operations": []
+  },
+  "DisplayDirection": {
+   "stateType": "displayDirectionState",
+   "writable": true,
+   "fields": {
+    "direction": {
+     "type": "enum",
+     "access": "rw",
+     "enum": [
+      "NORMAL",
+      "REVERSED"
+     ]
+    }
+   },
+   "operations": []
+  },
+  "DisplayedTemperatureConfiguration": {
+   "stateType": "displayedTemperatureConfigurationState",
+   "writable": true,
+   "fields": {
+    "displayedTemperature": {
+     "type": "enum",
+     "access": "rw",
+     "enum": [
+      "MEASURED",
+      "SETPOINT"
+     ]
+    }
+   },
+   "operations": []
+  },
+  "DomesticHotWater": {
+   "stateType": "domesticHotWaterState",
+   "writable": false,
+   "fields": {
+    "chargeDuration": {
+     "type": "object",
+     "access": null,
+     "enum": null
+    },
+    "chargeRemainingTime": {
+     "type": "integer",
+     "access": null,
+     "enum": null
+    },
+    "currentTemperatureLevel": {
+     "type": "enum",
+     "access": null,
+     "enum": [
+      "ECO",
+      "HIGH",
+      "LOW",
+      "OFF"
+     ]
+    },
+    "operationMode": {
+     "type": "enum",
+     "access": null,
+     "enum": [
+      "AUTOMATIC",
+      "ECO",
+      "HIGH",
+      "LOW",
+      "OFF"
+     ]
+    },
+    "stopTemperatureLevelDefinition": {
+     "type": "object",
+     "access": null,
+     "enum": null
+    },
+    "tankTemperature": {
+     "type": "number",
+     "access": null,
+     "enum": null
+    },
+    "temperatureLevelDefinition": {
+     "type": "object",
+     "access": null,
+     "enum": null
+    }
+   },
+   "operations": []
+  },
+  "DoorSensor": {
+   "stateType": "doorOpeningState",
+   "writable": false,
+   "fields": {
+    "doorState": {
+     "type": "enum",
+     "access": "r",
+     "enum": [
+      "DOOR_CLOSED",
+      "DOOR_OPEN",
+      "DOOR_UNKNOWN"
+     ]
+    }
+   },
+   "operations": []
+  },
+  "ElectricalFaults": {
+   "stateType": null,
+   "writable": false,
+   "fields": {
+    "faults": {
+     "type": "enum",
+     "access": null,
+     "enum": [
+      "OVERHEAT_FAULT_ENTRY",
+      "OVERLOAD_FAULT_ENTRY"
+     ]
+    }
+   },
+   "operations": []
+  },
+  "EnergySavingMode": {
+   "stateType": "energySavingModeState",
+   "writable": true,
+   "fields": {
+    "energySavingModeEnabled": {
+     "type": "boolean",
+     "access": null,
+     "enum": null
+    },
+    "enterDurationSeconds": {
+     "type": "integer",
+     "access": null,
+     "enum": null
+    },
+    "powerThreshold": {
+     "type": "number",
+     "access": null,
+     "enum": null
+    }
+   },
+   "operations": []
+  },
+  "HCCoffeeMaker": {
+   "stateType": "whitegoodsCoffeeMakerState",
+   "writable": false,
+   "fields": {
+    "operationState": {
+     "type": "enum",
+     "access": null,
+     "enum": [
+      "ABORTING",
+      "ACTION_REQUIRED",
+      "END",
+      "ERROR",
+      "PAUSED",
+      "READY",
+      "RUNNING",
+      "SCHEDULED",
+      "STANDBY",
+      "UNKNOWN"
+     ]
+    },
+    "programProgress": {
+     "type": "integer",
+     "access": null,
+     "enum": null
+    },
+    "remoteControlStartAllowed": {
+     "type": "boolean",
+     "access": null,
+     "enum": null
+    }
+   },
+   "operations": []
+  },
+  "HCDishwasher": {
+   "stateType": "whitegoodsDishwasherState",
+   "writable": false,
+   "fields": {
+    "operationState": {
+     "type": "enum",
+     "access": null,
+     "enum": [
+      "ABORTING",
+      "ACTION_REQUIRED",
+      "END",
+      "ERROR",
+      "PAUSED",
+      "READY",
+      "RUNNING",
+      "SCHEDULED",
+      "STANDBY",
+      "UNKNOWN"
+     ]
+    },
+    "remoteControlStartAllowed": {
+     "type": "boolean",
+     "access": null,
+     "enum": null
+    }
+   },
+   "operations": []
+  },
+  "HCDryer": {
+   "stateType": "whitegoodsDryerState",
+   "writable": false,
+   "fields": {
+    "operationState": {
+     "type": "enum",
+     "access": null,
+     "enum": [
+      "ABORTING",
+      "ACTION_REQUIRED",
+      "END",
+      "ERROR",
+      "PAUSED",
+      "READY",
+      "RUNNING",
+      "SCHEDULED",
+      "STANDBY",
+      "UNKNOWN"
+     ]
+    },
+    "remoteControlStartAllowed": {
+     "type": "boolean",
+     "access": null,
+     "enum": null
+    }
+   },
+   "operations": []
+  },
+  "HCFridgeFreezer": {
+   "stateType": "whitegoodsFridgeFreezerState",
+   "writable": false,
+   "fields": {
+    "doorState": {
+     "type": "enum",
+     "access": null,
+     "enum": [
+      "DOOR_CLOSE",
+      "DOOR_LOCKED",
+      "DOOR_OPEN",
+      "UNKNOWN"
+     ]
+    }
+   },
+   "operations": []
+  },
+  "HCOven": {
+   "stateType": "whitegoodsOvenState",
+   "writable": false,
+   "fields": {
+    "operationState": {
+     "type": "enum",
+     "access": null,
+     "enum": [
+      "ABORTING",
+      "ACTION_REQUIRED",
+      "END",
+      "ERROR",
+      "PAUSED",
+      "READY",
+      "RUNNING",
+      "SCHEDULED",
+      "STANDBY",
+      "UNKNOWN"
+     ]
+    },
+    "remoteControlStartAllowed": {
+     "type": "boolean",
+     "access": null,
+     "enum": null
+    }
+   },
+   "operations": []
+  },
+  "HCWasher": {
+   "stateType": "whitegoodsWasherState",
+   "writable": false,
+   "fields": {
+    "operationState": {
+     "type": "enum",
+     "access": null,
+     "enum": [
+      "ABORTING",
+      "ACTION_REQUIRED",
+      "END",
+      "ERROR",
+      "PAUSED",
+      "READY",
+      "RUNNING",
+      "SCHEDULED",
+      "STANDBY",
+      "UNKNOWN"
+     ]
+    },
+    "remoteControlStartAllowed": {
+     "type": "boolean",
+     "access": null,
+     "enum": null
+    }
+   },
+   "operations": []
+  },
+  "HSBColorActuator": {
+   "stateType": "colorState",
+   "writable": true,
+   "fields": {
+    "colorTemperatureRange": {
+     "type": "object",
+     "access": null,
+     "enum": null
+    },
+    "gamut": {
+     "type": "enum",
+     "access": null,
+     "enum": [
+      "HUE_GAMUT_A",
+      "HUE_GAMUT_B",
+      "HUE_GAMUT_C",
+      "LEDVANCE_GAMUT_A"
+     ]
+    },
+    "rgb": {
+     "type": "integer",
+     "access": null,
+     "enum": null
+    }
+   },
+   "operations": []
+  },
+  "HeatSourceCompressor": {
+   "stateType": "heatSourceCompressorState",
+   "writable": false,
+   "fields": {
+    "state": {
+     "type": "enum",
+     "access": null,
+     "enum": [
+      "ALARM",
+      "COOLING",
+      "DEFROST",
+      "DHW",
+      "HEATING",
+      "OFF",
+      "POOL",
+      "POOL_HEATING"
+     ]
+    }
+   },
+   "operations": []
+  },
+  "HeatingCircuit": {
+   "stateType": "heatingCircuitState",
+   "writable": true,
+   "fields": {
+    "comfortTemperatureRange": {
+     "type": "object",
+     "access": null,
+     "enum": null
+    },
+    "ecoTemperatureRange": {
+     "type": "object",
+     "access": null,
+     "enum": null
+    },
+    "energySavingFeatureEnabled": {
+     "type": "boolean",
+     "access": null,
+     "enum": null
+    },
+    "faults": {
+     "type": "enum",
+     "access": null,
+     "enum": [
+      "UNSUPPORTED_OPERATION_MODE"
+     ]
+    },
+    "heatingType": {
+     "type": "enum",
+     "access": null,
+     "enum": [
+      "AIRHEATING",
+      "CONVECTOR",
+      "FANCOIL",
+      "FLOOR",
+      "RADIATOR"
+     ]
+    },
+    "on": {
+     "type": "boolean",
+     "access": null,
+     "enum": null
+    },
+    "operationMode": {
+     "type": "enum",
+     "access": "rw",
+     "enum": [
+      "AUTOMATIC",
+      "MANUAL",
+      "OFF"
+     ]
+    },
+    "schedule": {
+     "type": "object",
+     "access": null,
+     "enum": null
+    },
+    "setPointTemperatureRange": {
+     "type": "object",
+     "access": null,
+     "enum": null
+    },
+    "setpointTemperature": {
+     "type": "number",
+     "access": "rw",
+     "enum": null
+    },
+    "setpointTemperatureForLevelComfort": {
+     "type": "number",
+     "access": null,
+     "enum": null
+    },
+    "setpointTemperatureForLevelEco": {
+     "type": "number",
+     "access": null,
+     "enum": null
+    },
+    "temperatureOverrideFeatureEnabled": {
+     "type": "boolean",
+     "access": "rw",
+     "enum": null
+    },
+    "temperatureOverrideModeActive": {
+     "type": "boolean",
+     "access": null,
+     "enum": null
+    }
+   },
+   "operations": []
+  },
+  "HeatingSystemInformation": {
+   "stateType": "heatingSystemInformationState",
+   "writable": false,
+   "fields": {
+    "gatewayFirmwareVersion": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "gatewayHardwareVersion": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "ipAddress": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "loginName": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    }
+   },
+   "operations": []
+  },
+  "HueBlinkingActuator": {
+   "stateType": "hueBlinkingState",
+   "writable": true,
+   "fields": {
+    "blinkingState": {
+     "type": "enum",
+     "access": null,
+     "enum": [
+      "OFF",
+      "ON"
+     ]
+    }
+   },
+   "operations": []
+  },
+  "HueBridge": {
+   "stateType": "hueBridgeNetworkState",
+   "writable": true,
+   "fields": {
+    "faults": {
+     "type": "enum",
+     "access": null,
+     "enum": [
+      "BRIDGE_AUTHENTICATION_FAILED",
+      "BRIDGE_SECURE_COMMUNICATION_FAILED"
+     ]
+    },
+    "ip": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "mac": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    }
+   },
+   "operations": []
+  },
+  "HueBridgeConnector": {
+   "stateType": "hueBridgeConnectorState",
+   "writable": true,
+   "fields": {
+    "bridgeToConnect": {
+     "type": "object",
+     "access": null,
+     "enum": null
+    },
+    "connectingState": {
+     "type": "object",
+     "access": null,
+     "enum": null
+    }
+   },
+   "operations": []
+  },
+  "HueBridgeSearcher": {
+   "stateType": "hueBridgeSearcherState",
+   "writable": true,
+   "fields": {
+    "searchResult": {
+     "type": "array",
+     "access": null,
+     "enum": null
+    },
+    "searcherState": {
+     "type": "enum",
+     "access": null,
+     "enum": [
+      "BRIDGES_FOUND",
+      "BRIDGE_SEARCH_REQUESTED",
+      "BRIDGE_SEARCH_STARTED",
+      "ERROR",
+      "NO_BRIDGE_FOUND"
+     ]
+    }
+   },
+   "operations": []
+  },
+  "HueColorTemperature": {
+   "stateType": "colorTemperatureState",
+   "writable": true,
+   "fields": {
+    "colorTemperature": {
+     "type": "integer",
+     "access": null,
+     "enum": null
+    },
+    "colorTemperatureRange": {
+     "type": "object",
+     "access": null,
+     "enum": null
+    }
+   },
+   "operations": []
+  },
+  "HueLight": {
+   "stateType": "hueModelNumberState",
+   "writable": false,
+   "fields": {
+    "modelNumber": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    }
+   },
+   "operations": []
+  },
+  "HueSlowDynamics": {
+   "stateType": "hueSlowDynamicsState",
+   "writable": true,
+   "fields": {
+    "brightness": {
+     "type": "integer",
+     "access": null,
+     "enum": null
+    },
+    "preset": {
+     "type": "enum",
+     "access": null,
+     "enum": [
+      "CAMPFIRE",
+      "DEMO",
+      "NOT_SET",
+      "PARTY",
+      "WELLNESS"
+     ]
+    },
+    "state": {
+     "type": "enum",
+     "access": null,
+     "enum": [
+      "IDLE",
+      "PAUSED",
+      "RUNNING"
+     ]
+    }
+   },
+   "operations": []
+  },
+  "HumidityLevel": {
+   "stateType": "humidityLevelState",
+   "writable": false,
+   "fields": {
+    "humidity": {
+     "type": "number",
+     "access": "r",
+     "enum": null
+    }
+   },
+   "operations": []
+  },
+  "ImpulseSwitch": {
+   "stateType": null,
+   "writable": true,
+   "fields": {
+    " instantOfLastImpulse": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "impulseLength": {
+     "type": "integer",
+     "access": "rw",
+     "enum": null
+    },
+    "impulseState": {
+     "type": "boolean",
+     "access": "rw",
+     "enum": null
+    },
+    "instantOfLastImpulse": {
+     "type": "string",
+     "access": "r",
+     "enum": null
+    }
+   },
+   "operations": [
+    "sendImpulse"
+   ]
+  },
+  "IntrusionDetectionControl": {
+   "stateType": "intrusionDetectionControlState",
+   "writable": true,
+   "fields": {
+    "activeProfile": {
+     "type": "string",
+     "access": "rw",
+     "enum": null
+    },
+    "actuators": {
+     "type": "array",
+     "access": null,
+     "enum": null
+    },
+    "alarmActivationDelay": {
+     "type": "integer",
+     "access": null,
+     "enum": null
+    },
+    "alarmActivationDelayTime": {
+     "type": "integer",
+     "access": null,
+     "enum": null
+    },
+    "armActivationDelay": {
+     "type": "integer",
+     "access": null,
+     "enum": null
+    },
+    "armActivationDelayTime": {
+     "type": "integer",
+     "access": null,
+     "enum": null
+    },
+    "remainingTimeUntilArmed": {
+     "type": "integer",
+     "access": "r",
+     "enum": null
+    },
+    "triggers": {
+     "type": "array",
+     "access": null,
+     "enum": null
+    },
+    "value": {
+     "type": "enum",
+     "access": "rw",
+     "enum": [
+      "MUTE_ALARM",
+      "SYSTEM_ARMED",
+      "SYSTEM_ARMING",
+      "SYSTEM_DISARMED"
+     ]
+    }
+   },
+   "operations": []
+  },
+  "Keypad": {
+   "stateType": "keypadState",
+   "writable": false,
+   "fields": {
+    "eventTimestamp": {
+     "type": "integer",
+     "access": "r",
+     "enum": null
+    },
+    "eventType": {
+     "type": "string",
+     "access": "r",
+     "enum": [
+      "PRESS_LONG",
+      "PRESS_SHORT"
+     ]
+    },
+    "keyCode": {
+     "type": "integer",
+     "access": "r",
+     "enum": null
+    },
+    "keyName": {
+     "type": "string",
+     "access": "r",
+     "enum": [
+      "LOWER_BUTTON",
+      "LOWER_LEFT_BUTTON",
+      "LOWER_RIGHT_BUTTON",
+      "UPPER_BUTTON",
+      "UPPER_LEFT_BUTTON",
+      "UPPER_RIGHT_BUTTON"
+     ]
+    }
+   },
+   "operations": []
+  },
+  "KeypadTrigger": {
+   "stateType": "keypadTriggerState",
+   "writable": false,
+   "fields": {
+    "idsToTrigger": {
+     "type": "array",
+     "access": null,
+     "enum": null
+    },
+    "scenarioIdAssociations": {
+     "type": "object",
+     "access": null,
+     "enum": null
+    },
+    "switchType": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    }
+   },
+   "operations": []
+  },
+  "LatestMotion": {
+   "stateType": "latestMotionState",
+   "writable": false,
+   "fields": {
+    "latestMotionDetected": {
+     "type": "string",
+     "access": "r",
+     "enum": null
+    }
+   },
+   "operations": []
+  },
+  "LatestTamper": {
+   "stateType": "tamperState",
+   "writable": true,
+   "fields": {
+    "lastTamperTime": {
+     "type": "string",
+     "access": "r",
+     "enum": null
+    },
+    "tamperProtectionEnabled": {
+     "type": "boolean",
+     "access": "rw",
+     "enum": null
+    },
+    "wasTampered": {
+     "type": "boolean",
+     "access": "r",
+     "enum": null
+    }
+   },
+   "operations": [
+    "resetTamperedState"
+   ]
+  },
+  "LedBrightnessConfiguration": {
+   "stateType": "ledBrightnessConfigurationState",
+   "writable": true,
+   "fields": {
+    "brightness": {
+     "type": "integer",
+     "access": null,
+     "enum": null
+    },
+    "maxBrightness": {
+     "type": "integer",
+     "access": null,
+     "enum": null
+    },
+    "minBrightness": {
+     "type": "integer",
+     "access": null,
+     "enum": null
+    },
+    "stepSize": {
+     "type": "integer",
+     "access": null,
+     "enum": null
+    }
+   },
+   "operations": []
+  },
+  "LegacyAlarmConfiguration": {
+   "stateType": "legacyAlarmConfiguration",
+   "writable": true,
+   "fields": {
+    "overrideDisarmedSmartAlarmSystemEnabled": {
+     "type": "boolean",
+     "access": null,
+     "enum": null
+    },
+    "profileToActivate": {
+     "type": "string",
+     "access": "rw",
+     "enum": null
+    },
+    "triggerSmartAlarmSystemEnabled": {
+     "type": "boolean",
+     "access": "rw",
+     "enum": null
+    }
+   },
+   "operations": []
+  },
+  "Linking": {
+   "stateType": "linkingState",
+   "writable": false,
+   "fields": {
+    "links": {
+     "type": "array",
+     "access": null,
+     "enum": null
+    }
+   },
+   "operations": []
+  },
+  "LockActuator": {
+   "stateType": "doorLockState",
+   "writable": true,
+   "fields": {
+    "canUnlatch": {
+     "type": "boolean",
+     "access": "r",
+     "enum": null
+    },
+    "lockState": {
+     "type": "enum",
+     "access": null,
+     "enum": [
+      "LOCKED",
+      "LOCKING",
+      "UNLOCKED",
+      "UNLOCKING"
+     ]
+    }
+   },
+   "operations": []
+  },
+  "MultiLevelSensor": {
+   "stateType": "illuminanceLevelState",
+   "writable": false,
+   "fields": {
+    "illuminance": {
+     "type": "integer",
+     "access": "r",
+     "enum": null
+    }
+   },
+   "operations": []
+  },
+  "MultiLevelSwitch": {
+   "stateType": "multiLevelSwitchState",
+   "writable": true,
+   "fields": {
+    "level": {
+     "type": "integer",
+     "access": null,
+     "enum": null
+    }
+   },
+   "operations": []
+  },
+  "MultiswitchConfiguration": {
+   "stateType": "multiswitchConfigurationState",
+   "writable": true,
+   "fields": {
+    "disarmingPinConfigResponse": {
+     "type": "object",
+     "access": null,
+     "enum": null
+    },
+    "faults": {
+     "type": "enum",
+     "access": null,
+     "enum": [
+      "PAGE_SYNCHRONIZATION_FAILED",
+      "PAGE_SYNCHRONIZATION_FAILED_NO_RETRY"
+     ]
+    },
+    "locale": {
+     "type": "object",
+     "access": "rw",
+     "enum": null
+    },
+    "operationState": {
+     "type": "enum",
+     "access": "rw",
+     "enum": [
+      "APPLY_DEFAULT_CONFIG",
+      "CANCEL_DISARMING_PIN_CONFIGURATION",
+      "DEFAULT_CONFIG_APPLIED",
+      "REQUEST_DISARMING_PIN_CONFIGURATION"
+     ]
+    },
+    "pages": {
+     "type": "object",
+     "access": "rw",
+     "enum": null
+    },
+    "supportedPages": {
+     "type": "object",
+     "access": null,
+     "enum": null
+    },
+    "updateState": {
+     "type": "enum",
+     "access": null,
+     "enum": [
+      "UPDATING",
+      "UP_TO_DATE"
+     ]
+    }
+   },
+   "operations": []
+  },
+  "MultiswitchDebug": {
+   "stateType": "multiswitchDebugState",
+   "writable": false,
+   "fields": {
+    "faults": {
+     "type": "enum",
+     "access": null,
+     "enum": [
+      "BITMAP_VERSION_MISMATCH",
+      "CPU_ERROR",
+      "FONT_VERSION_MISMATCH",
+      "SPI_FLASH_ACCESS_ERROR",
+      "TEMPERATURE_SENSOR_ERROR"
+     ]
+    }
+   },
+   "operations": []
+  },
+  "OccupancyDetection": {
+   "stateType": "occupancyDetectionState",
+   "writable": false,
+   "fields": {
+    "isOccupied": {
+     "type": "boolean",
+     "access": "r",
+     "enum": null
+    },
+    "lastOccupancyChangeTime": {
+     "type": "string",
+     "access": "r",
+     "enum": null
+    },
+    "occupied": {
+     "type": "boolean",
+     "access": null,
+     "enum": null
+    }
+   },
+   "operations": []
+  },
+  "OutdoorSiren": {
+   "stateType": "outdoorSirenState",
+   "writable": true,
+   "fields": {
+    "acousticAlarmOn": {
+     "type": "boolean",
+     "access": "r",
+     "enum": null
+    },
+    "legacyAlarm": {
+     "type": "boolean",
+     "access": "r",
+     "enum": null
+    },
+    "outdoorSirenConfiguration": {
+     "type": "object",
+     "access": "rw",
+     "enum": null
+    },
+    "smartAlarm": {
+     "type": "boolean",
+     "access": "r",
+     "enum": null
+    },
+    "tamperActivated": {
+     "type": "boolean",
+     "access": "r",
+     "enum": null
+    },
+    "visualAlarmOn": {
+     "type": "boolean",
+     "access": "r",
+     "enum": null
+    }
+   },
+   "operations": [
+    "muteWarning",
+    "triggerTestAlarm"
+   ]
+  },
+  "OutdoorSirenPowerSupply": {
+   "stateType": "powerSupplyState",
+   "writable": true,
+   "fields": {
+    "acDcError": {
+     "type": "boolean",
+     "access": "r",
+     "enum": null
+    },
+    "batteryDefect": {
+     "type": "boolean",
+     "access": "r",
+     "enum": null
+    },
+    "batteryPercentageRemaining": {
+     "type": "integer",
+     "access": "r",
+     "enum": null
+    },
+    "batteryTemperatureAbnormal": {
+     "type": "boolean",
+     "access": "r",
+     "enum": null
+    },
+    "configuredPowerSupply": {
+     "type": "enum",
+     "access": "rw",
+     "enum": [
+      "AC",
+      "DC",
+      "NONE"
+     ]
+    },
+    "mainPowerSupply": {
+     "type": "enum",
+     "access": "r",
+     "enum": [
+      "BATTERY",
+      "SOLAR",
+      "V12",
+      "V230"
+     ]
+    },
+    "primaryPowerSupplyOutage": {
+     "type": "boolean",
+     "access": "r",
+     "enum": null
+    },
+    "solarChargingCurrent": {
+     "type": "integer",
+     "access": "r",
+     "enum": null
+    },
+    "solarChargingScore": {
+     "type": "enum",
+     "access": "r",
+     "enum": [
+      "BAD",
+      "GOOD",
+      "MEDIUM"
+     ]
+    }
+   },
+   "operations": []
+  },
+  "PetImmunity": {
+   "stateType": "petImmunityState",
+   "writable": true,
+   "fields": {
+    "enabled": {
+     "type": "boolean",
+     "access": null,
+     "enum": null
+    }
+   },
+   "operations": []
+  },
+  "PirSensorConfiguration": {
+   "stateType": "pirSensorConfigurationState",
+   "writable": true,
+   "fields": {
+    "motionSensitivity": {
+     "type": "enum",
+     "access": "rw",
+     "enum": [
+      "HIGH",
+      "LOW",
+      "MIDDLE",
+      "UNKNOWN"
+     ]
+    }
+   },
+   "operations": []
+  },
+  "PollControl": {
+   "stateType": "pollControlState",
+   "writable": true,
+   "fields": {
+    "longPollInterval": {
+     "type": "enum",
+     "access": "rw",
+     "enum": [
+      "LONG",
+      "SHORT",
+      "UNKNOWN"
+     ]
+    }
+   },
+   "operations": []
+  },
+  "PowerMeter": {
+   "stateType": "powerMeterState",
+   "writable": false,
+   "fields": {
+    "energyConsumption": {
+     "type": "number",
+     "access": "r",
+     "enum": null
+    },
+    "energyConsumptionStartDate": {
+     "type": "string",
+     "access": "r",
+     "enum": null
+    },
+    "energyYield": {
+     "type": "number",
+     "access": "r",
+     "enum": null
+    },
+    "powerConsumption": {
+     "type": "number",
+     "access": "r",
+     "enum": null
+    }
+   },
+   "operations": []
+  },
+  "PowerSwitch": {
+   "stateType": "powerSwitchState",
+   "writable": true,
+   "fields": {
+    "automaticPowerOffTime": {
+     "type": "integer",
+     "access": "rw",
+     "enum": null
+    },
+    "switchState": {
+     "type": "enum",
+     "access": "rw",
+     "enum": [
+      "OFF",
+      "ON"
+     ]
+    }
+   },
+   "operations": []
+  },
+  "PowerSwitchConfiguration": {
+   "stateType": "powerSwitchConfigurationState",
+   "writable": true,
+   "fields": {
+    "stateAfterPowerOutage": {
+     "type": "enum",
+     "access": "rw",
+     "enum": [
+      "LAST_STATE",
+      "OFF",
+      "ON"
+     ]
+    },
+    "supportedPowerOutageStates": {
+     "type": "array",
+     "access": null,
+     "enum": null
+    },
+    "supportedStatesAfterPowerOutage": {
+     "type": "array",
+     "access": null,
+     "enum": null
+    }
+   },
+   "operations": []
+  },
+  "PowerSwitchProgram": {
+   "stateType": "powerSwitchProgramState",
+   "writable": true,
+   "fields": {
+    "nextState": {
+     "type": "enum",
+     "access": null,
+     "enum": [
+      "OFF",
+      "ON"
+     ]
+    },
+    "nextStateChange": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "operationMode": {
+     "type": "enum",
+     "access": "rw",
+     "enum": [
+      "MANUAL",
+      "SCHEDULE"
+     ]
+    },
+    "schedule": {
+     "type": "object",
+     "access": null,
+     "enum": null
+    },
+    "temporaryTurnOnActive": {
+     "type": "boolean",
+     "access": null,
+     "enum": null
+    }
+   },
+   "operations": [
+    "cancelTurnOnTemporarily",
+    "turnOnTemporarily"
+   ]
+  },
+  "PresenceSimulationConfiguration": {
+   "stateType": "presenceSimulationConfigurationState",
+   "writable": false,
+   "fields": {
+    "devices": {
+     "type": "object",
+     "access": null,
+     "enum": null
+    },
+    "enabled": {
+     "type": "boolean",
+     "access": "r",
+     "enum": null
+    },
+    "runningEnd": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "runningEndTime": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "runningStart": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "runningStartTime": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    }
+   },
+   "operations": []
+  },
+  "PresenceSimulationScheduling": {
+   "stateType": "presenceSimulationSchedulingState",
+   "writable": false,
+   "fields": {
+    "schedule": {
+     "type": "object",
+     "access": null,
+     "enum": null
+    }
+   },
+   "operations": []
+  },
+  "PrivacyMode": {
+   "stateType": "privacyModeState",
+   "writable": true,
+   "fields": {
+    "value": {
+     "type": "enum",
+     "access": "r",
+     "enum": [
+      "DISABLED",
+      "ENABLED"
+     ]
+    }
+   },
+   "operations": []
+  },
+  "RemoteAccess": {
+   "stateType": "remoteAccessState",
+   "writable": true,
+   "fields": {
+    "state": {
+     "type": "enum",
+     "access": null,
+     "enum": [
+      "DISABLED",
+      "ENABLED"
+     ]
+    }
+   },
+   "operations": []
+  },
+  "RemotePushNotification": {
+   "stateType": "remotePushNotificationState",
+   "writable": true,
+   "fields": {
+    "state": {
+     "type": "enum",
+     "access": null,
+     "enum": [
+      "DISABLED",
+      "ENABLED"
+     ]
+    }
+   },
+   "operations": []
+  },
+  "RoomClimateControl": {
+   "stateType": "climateControlState",
+   "writable": true,
+   "fields": {
+    "activeScheduleId": {
+     "type": "string",
+     "access": "rw",
+     "enum": null
+    },
+    "away": {
+     "type": "boolean",
+     "access": null,
+     "enum": null
+    },
+    "boostMode": {
+     "type": "boolean",
+     "access": "rw",
+     "enum": null
+    },
+    "customDuration": {
+     "type": "object",
+     "access": null,
+     "enum": null
+    },
+    "customDurationActive": {
+     "type": "boolean",
+     "access": null,
+     "enum": null
+    },
+    "customDurationActiveSince": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "hasDemand": {
+     "type": "boolean",
+     "access": null,
+     "enum": null
+    },
+    "isSetPointTemperatureOffsetActive": {
+     "type": "boolean",
+     "access": null,
+     "enum": null
+    },
+    "low": {
+     "type": "boolean",
+     "access": null,
+     "enum": null
+    },
+    "nextChange": {
+     "type": "object",
+     "access": null,
+     "enum": null
+    },
+    "nextOperationMode": {
+     "type": "enum",
+     "access": null,
+     "enum": [
+      "AUTOMATIC",
+      "MANUAL",
+      "OFF"
+     ]
+    },
+    "nextSetPointTemperatureChange": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "nextSetpointTemperature": {
+     "type": "number",
+     "access": null,
+     "enum": null
+    },
+    "operationMode": {
+     "type": "enum",
+     "access": "rw",
+     "enum": [
+      "AUTOMATIC",
+      "MANUAL",
+      "OFF"
+     ]
+    },
+    "roomControlMode": {
+     "type": "enum",
+     "access": "rw",
+     "enum": [
+      "COOLING",
+      "HEATING",
+      "OFF"
+     ]
+    },
+    "setPointTemperatureOffset": {
+     "type": "number",
+     "access": null,
+     "enum": null
+    },
+    "setPointTemperatureOffsetActiveValue": {
+     "type": "number",
+     "access": null,
+     "enum": null
+    },
+    "setpointTemperature": {
+     "type": "number",
+     "access": "rw",
+     "enum": null
+    },
+    "showSetpointTemperature": {
+     "type": "boolean",
+     "access": null,
+     "enum": null
+    },
+    "summerMode": {
+     "type": "boolean",
+     "access": null,
+     "enum": null
+    },
+    "supportsBoostMode": {
+     "type": "boolean",
+     "access": null,
+     "enum": null
+    },
+    "ventilationMode": {
+     "type": "boolean",
+     "access": null,
+     "enum": null
+    }
+   },
+   "operations": [
+    "decrementSetpointTemperature",
+    "endAwayMode",
+    "endCustomDuration",
+    "endVentilation",
+    "incrementSetpointTemperature",
+    "startAwayMode",
+    "startCustomDuration"
+   ]
+  },
+  "Routing": {
+   "stateType": "routingState",
+   "writable": true,
+   "fields": {
+    "value": {
+     "type": "enum",
+     "access": null,
+     "enum": [
+      "DISABLED",
+      "ENABLED"
+     ]
+    }
+   },
+   "operations": []
+  },
+  "ScheduleInformation": {
+   "stateType": "scheduleData",
+   "writable": false,
+   "fields": {
+    "attributeExtension": {
+     "type": "object",
+     "access": null,
+     "enum": null
+    },
+    "attributeExtensionMap": {
+     "type": "object",
+     "access": null,
+     "enum": null
+    },
+    "iconId": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "id": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "name": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "profiles": {
+     "type": "array",
+     "access": null,
+     "enum": null
+    }
+   },
+   "operations": []
+  },
+  "ShutterContact": {
+   "stateType": "shutterContactState",
+   "writable": false,
+   "fields": {
+    "value": {
+     "type": "enum",
+     "access": "r",
+     "enum": [
+      "CLOSED",
+      "OPEN"
+     ]
+    }
+   },
+   "operations": []
+  },
+  "ShutterControl": {
+   "stateType": "shutterControlState",
+   "writable": true,
+   "fields": {
+    "automaticDelayCompensation": {
+     "type": "boolean",
+     "access": "rw",
+     "enum": null
+    },
+    "calibrated": {
+     "type": "boolean",
+     "access": "r",
+     "enum": null
+    },
+    "delayCompensationSupported": {
+     "type": "boolean",
+     "access": "r",
+     "enum": null
+    },
+    "delayCompensationTime": {
+     "type": "number",
+     "access": "rw",
+     "enum": null
+    },
+    "endPositionAutoDetect": {
+     "type": "boolean",
+     "access": "rw",
+     "enum": null
+    },
+    "endPositionSupported": {
+     "type": "boolean",
+     "access": "r",
+     "enum": null
+    },
+    "faults": {
+     "type": "enum",
+     "access": null,
+     "enum": [
+      "NOT_CALIBRATED",
+      "OVERHEATING",
+      "OVERLOAD"
+     ]
+    },
+    "level": {
+     "type": "number",
+     "access": "rw",
+     "enum": null
+    },
+    "operationState": {
+     "type": "enum",
+     "access": "rw",
+     "enum": [
+      "CALIBRATING",
+      "CLOSING",
+      "MOVING",
+      "OPENING",
+      "STOPPED"
+     ]
+    },
+    "referenceMovingTimes": {
+     "type": "object",
+     "access": "rw",
+     "enum": null
+    }
+   },
+   "operations": [
+    "decrementOpenLevel",
+    "incrementOpenLevel",
+    "resetCalibrationAndOpen"
+   ]
+  },
+  "SilentMode": {
+   "stateType": "silentModeState",
+   "writable": true,
+   "fields": {
+    "mode": {
+     "type": "enum",
+     "access": "rw",
+     "enum": [
+      "MODE_NORMAL",
+      "MODE_SILENT"
+     ]
+    }
+   },
+   "operations": []
+  },
+  "SmartSensitivityControl": {
+   "stateType": "smartSensitivityControlState",
+   "writable": false,
+   "fields": {
+    "automaticLevel": {
+     "type": "enum",
+     "access": null,
+     "enum": [
+      "HIGH",
+      "LOW",
+      "MIDDLE"
+     ]
+    },
+    "context": {
+     "type": "enum",
+     "access": null,
+     "enum": [
+      "COMFORT",
+      "SECURITY"
+     ]
+    },
+    "enabled": {
+     "type": "boolean",
+     "access": null,
+     "enum": null
+    },
+    "manualLevel": {
+     "type": "enum",
+     "access": null,
+     "enum": [
+      "HIGH",
+      "LOW",
+      "MIDDLE"
+     ]
+    },
+    "sensitivities": {
+     "type": "array",
+     "access": null,
+     "enum": null
+    }
+   },
+   "operations": []
+  },
+  "SmokeDetectionControl": {
+   "stateType": "smokeDetectionControlState",
+   "writable": true,
+   "fields": {
+    "actuators": {
+     "type": "object",
+     "access": null,
+     "enum": null
+    },
+    "triggers": {
+     "type": "object",
+     "access": null,
+     "enum": null
+    },
+    "value": {
+     "type": "enum",
+     "access": "rw",
+     "enum": [
+      "REQUEST_MUTE_SECONDARY_ALARMS"
+     ]
+    }
+   },
+   "operations": []
+  },
+  "SmokeDetectorCheck": {
+   "stateType": "smokeDetectorCheckState",
+   "writable": true,
+   "fields": {
+    "value": {
+     "type": "enum",
+     "access": "r",
+     "enum": [
+      "COMMUNICATION_TEST_OK",
+      "COMMUNICATION_TEST_REQUESTED",
+      "COMMUNICATION_TEST_SENT",
+      "NONE",
+      "SMOKE_TEST_FAILED",
+      "SMOKE_TEST_OK",
+      "SMOKE_TEST_REQUESTED"
+     ]
+    }
+   },
+   "operations": []
+  },
+  "SmokeSensitivity": {
+   "stateType": "smokeSensitivityState",
+   "writable": true,
+   "fields": {
+    "preAlarmEnabled": {
+     "type": "boolean",
+     "access": "rw",
+     "enum": null
+    },
+    "smokeSensitivity": {
+     "type": "enum",
+     "access": "rw",
+     "enum": [
+      "HIGH",
+      "LOW",
+      "MIDDLE"
+     ]
+    }
+   },
+   "operations": []
+  },
+  "SoftwareUpdate": {
+   "stateType": "softwareUpdateState",
+   "writable": true,
+   "fields": {
+    "automaticUpdatesEnabled": {
+     "type": "boolean",
+     "access": "rw",
+     "enum": null
+    },
+    "swActivationDate": {
+     "type": "object",
+     "access": "rw",
+     "enum": null
+    },
+    "swInstalledVersion": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "swUpdateAvailableVersion": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "swUpdateLastResult": {
+     "type": "enum",
+     "access": null,
+     "enum": [
+      "DOWNLOAD_FAILED",
+      "UPDATE_FAIL",
+      "UPDATE_SUCCESS"
+     ]
+    },
+    "swUpdateState": {
+     "type": "enum",
+     "access": null,
+     "enum": [
+      "DOWNLOADING",
+      "NO_UPDATE_AVAILABLE",
+      "UPDATE_AVAILABLE",
+      "UPDATE_IN_PROGRESS"
+     ]
+    }
+   },
+   "operations": []
+  },
+  "SurveillanceAlarm": {
+   "stateType": "surveillanceAlarmState",
+   "writable": false,
+   "fields": {
+    "alarmCaseId": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "incidents": {
+     "type": "object",
+     "access": null,
+     "enum": null
+    },
+    "value": {
+     "type": "enum",
+     "access": null,
+     "enum": [
+      "ALARM_MUTED",
+      "ALARM_OFF",
+      "ALARM_ON",
+      "PRE_ALARM"
+     ]
+    }
+   },
+   "operations": []
+  },
+  "SwitchConfiguration": {
+   "stateType": null,
+   "writable": true,
+   "fields": {
+    "actuatorType": {
+     "type": "enum",
+     "access": "rw",
+     "enum": [
+      "NORMALLY_CLOSED",
+      "NORMALLY_OPEN",
+      "UNSUPPORTED"
+     ]
+    },
+    "outputMode": {
+     "type": "enum",
+     "access": "rw",
+     "enum": [
+      "ATTACHED",
+      "DETACHED",
+      "DETACHED_LONG_PRESS",
+      "DETACHED_SHORT_PRESS",
+      "UNSUPPORTED"
+     ]
+    },
+    "supportedOutputModes": {
+     "type": "array",
+     "access": null,
+     "enum": null
+    },
+    "supportsSwapOutputs": {
+     "type": "boolean",
+     "access": null,
+     "enum": null
+    },
+    "swapInputs": {
+     "type": "boolean",
+     "access": "rw",
+     "enum": null
+    },
+    "swapOutputs": {
+     "type": "boolean",
+     "access": "rw",
+     "enum": null
+    },
+    "switchType": {
+     "type": "enum",
+     "access": "rw",
+     "enum": [
+      "NONE",
+      "NO_SWITCH",
+      "PUSHBUTTON",
+      "SWITCH"
+     ]
+    }
+   },
+   "operations": []
+  },
+  "TemperatureLevel": {
+   "stateType": "temperatureLevelState",
+   "writable": false,
+   "fields": {
+    "temperature": {
+     "type": "number",
+     "access": "r",
+     "enum": null
+    }
+   },
+   "operations": []
+  },
+  "TemperatureLevelConfiguration": {
+   "stateType": "temperatureLevelConfigurationState",
+   "writable": false,
+   "fields": {
+    "sensors": {
+     "type": "array",
+     "access": null,
+     "enum": null
+    }
+   },
+   "operations": []
+  },
+  "TemperatureOffset": {
+   "stateType": "temperatureOffsetState",
+   "writable": true,
+   "fields": {
+    "maxOffset": {
+     "type": "number",
+     "access": null,
+     "enum": null
+    },
+    "minOffset": {
+     "type": "number",
+     "access": null,
+     "enum": null
+    },
+    "offset": {
+     "type": "number",
+     "access": null,
+     "enum": null
+    },
+    "stepSize": {
+     "type": "number",
+     "access": null,
+     "enum": null
+    }
+   },
+   "operations": []
+  },
+  "TerminalConfiguration": {
+   "stateType": "terminalConfigurationState",
+   "writable": true,
+   "fields": {
+    "supportedTypes": {
+     "type": "array",
+     "access": null,
+     "enum": null
+    },
+    "temperature": {
+     "type": "number",
+     "access": null,
+     "enum": null
+    },
+    "type": {
+     "type": "enum",
+     "access": null,
+     "enum": [
+      "FLOOR_SENSOR_CONNECTED",
+      "FLOOR_SENSOR_DISPLAYED",
+      "FLOOR_SENSOR_DISPLAYED_AND_USED_FOR_REGULATION",
+      "FLOOR_SENSOR_USED_FOR_REGULATION",
+      "NOT_CONNECTED",
+      "OUTDOOR_SENSOR_CONNECTED",
+      "VOLT_FREE_SENSOR_CONNECTED",
+      "VOLT_FREE_SENSOR_CONNECTED_AND_USED_FOR_OPERATION"
+     ]
+    }
+   },
+   "operations": []
+  },
+  "Thermostat": {
+   "stateType": "childLockState",
+   "writable": true,
+   "fields": {
+    "childLock": {
+     "type": "enum",
+     "access": null,
+     "enum": [
+      "OFF",
+      "ON"
+     ]
+    }
+   },
+   "operations": []
+  },
+  "ThermostatSupportedControlMode": {
+   "stateType": "thermostatSupportedControlModeState",
+   "writable": false,
+   "fields": {
+    "supportedControlModes": {
+     "type": "array",
+     "access": null,
+     "enum": null
+    }
+   },
+   "operations": []
+  },
+  "TwinguardNightlyPromise": {
+   "stateType": "twinguardNightlyPromiseState",
+   "writable": true,
+   "fields": {
+    "nightlyPromiseEnabled": {
+     "type": "boolean",
+     "access": null,
+     "enum": null
+    }
+   },
+   "operations": []
+  },
+  "UniversalSwitchCodeMode": {
+   "stateType": "universalSwitchCodeModeState",
+   "writable": false,
+   "fields": {
+    "code": {
+     "type": "array",
+     "access": null,
+     "enum": null
+    },
+    "state": {
+     "type": "enum",
+     "access": null,
+     "enum": [
+      "CODE_ENTERED",
+      "IDLE",
+      "TIMEOUT",
+      "WAITING_FOR_INPUT"
+     ]
+    },
+    "timeout": {
+     "type": "integer",
+     "access": null,
+     "enum": null
+    }
+   },
+   "operations": [
+    "startCodeMode"
+   ]
+  },
+  "ValveTappet": {
+   "stateType": "valveTappetState",
+   "writable": true,
+   "fields": {
+    "automaticHydraulicBalanceActive": {
+     "type": "boolean",
+     "access": null,
+     "enum": null
+    },
+    "faults": {
+     "type": "enum",
+     "access": "r",
+     "enum": [
+      "VALVE_ERROR_STATE",
+      "VALVE_NO_BODY_ERROR",
+      "VALVE_NO_MOTOR_ERROR",
+      "VALVE_RANGE_TOO_BIG",
+      "VALVE_RANGE_TOO_SMALL",
+      "VALVE_TAPPET_IN_START_POSITION",
+      "VALVE_TOO_TIGHT"
+     ]
+    },
+    "position": {
+     "type": "integer",
+     "access": "r",
+     "enum": null
+    },
+    "thresholdForIgnoringValve": {
+     "type": "integer",
+     "access": null,
+     "enum": null
+    },
+    "value": {
+     "type": "enum",
+     "access": "r",
+     "enum": [
+      "ERROR",
+      "FIX_MOTOR_LOGIC_IN_PROGRESS",
+      "FIX_MOTOR_LOGIC_REQUESTED",
+      "FIX_MOTOR_LOGIC_SUCCESSFUL",
+      "IN_START_POSITION",
+      "NOT_AVAILABLE",
+      "NO_MOTOR_ERROR",
+      "NO_VALVE_BODY_ERROR",
+      "RANGE_TOO_BIG",
+      "RANGE_TOO_SMALL",
+      "RUN_TO_START_POSITION",
+      "START_POSITION_REQUESTED",
+      "VALVE_ADAPTION_IN_PROGRESS",
+      "VALVE_ADAPTION_REQUESTED",
+      "VALVE_ADAPTION_SUCCESSFUL",
+      "VALVE_TOO_TIGHT"
+     ]
+    }
+   },
+   "operations": []
+  },
+  "VentilationDelay": {
+   "stateType": "ventilationDelayState",
+   "writable": true,
+   "fields": {
+    "delay": {
+     "type": "integer",
+     "access": null,
+     "enum": null
+    },
+    "devices": {
+     "type": "object",
+     "access": null,
+     "enum": null
+    }
+   },
+   "operations": []
+  },
+  "VibrationSensor": {
+   "stateType": "vibrationSensorState",
+   "writable": true,
+   "fields": {
+    "enabled": {
+     "type": "boolean",
+     "access": null,
+     "enum": null
+    },
+    "sensitivity": {
+     "type": "enum",
+     "access": null,
+     "enum": [
+      "HIGH",
+      "LOW",
+      "MEDIUM",
+      "VERY_HIGH",
+      "VERY_LOW"
+     ]
+    },
+    "value": {
+     "type": "enum",
+     "access": null,
+     "enum": [
+      "NO_VIBRATION",
+      "VIBRATION_DETECTED"
+     ]
+    }
+   },
+   "operations": []
+  },
+  "WalkTest": {
+   "stateType": "walkTestState",
+   "writable": true,
+   "fields": {
+    "petImmunityState": {
+     "type": "enum",
+     "access": null,
+     "enum": [
+      "PET_IMMUNITY_DISABLED",
+      "PET_IMMUNITY_ENABLED"
+     ]
+    },
+    "walkState": {
+     "type": "enum",
+     "access": null,
+     "enum": [
+      "WALK_TEST_STARTED",
+      "WALK_TEST_STOPPED"
+     ]
+    },
+    "walkStateRequest": {
+     "type": "enum",
+     "access": null,
+     "enum": [
+      "WALK_STATE_START",
+      "WALK_STATE_STOP"
+     ]
+    }
+   },
+   "operations": []
+  },
+  "WallThermostatConfiguration": {
+   "stateType": "wallThermostatConfigurationState",
+   "writable": true,
+   "fields": {
+    "decalcificationProtectionEnabled": {
+     "type": "boolean",
+     "access": "rw",
+     "enum": null
+    },
+    "heaterType": {
+     "type": "enum",
+     "access": "rw",
+     "enum": [
+      "CONVECTOR_ACTIVE",
+      "CONVECTOR_PASSIVE",
+      "FLOOR_HEATING",
+      "FLOOR_HEATING_LOW_ENERGY",
+      "RADIATOR",
+      "VOLT_FREE_HEATING"
+     ]
+    },
+    "supportedHeaterTypes": {
+     "type": "array",
+     "access": null,
+     "enum": null
+    },
+    "valveType": {
+     "type": "enum",
+     "access": "rw",
+     "enum": [
+      "NORMALLY_CLOSE",
+      "NORMALLY_OPEN"
+     ]
+    }
+   },
+   "operations": []
+  },
+  "WaterLeakageSensor": {
+   "stateType": "waterLeakageSensorState",
+   "writable": false,
+   "fields": {
+    "state": {
+     "type": "enum",
+     "access": null,
+     "enum": [
+      "LEAKAGE_DETECTED",
+      "NO_LEAKAGE"
+     ]
+    }
+   },
+   "operations": [
+    "mute"
+   ]
+  },
+  "WaterLeakageSensorCheck": {
+   "stateType": "waterLeakageSensorCheckState",
+   "writable": false,
+   "fields": {
+    "result": {
+     "type": "enum",
+     "access": null,
+     "enum": [
+      "FAILED",
+      "NONE",
+      "SUCCESS"
+     ]
+    }
+   },
+   "operations": [
+    "triggerCheck"
+   ]
+  },
+  "WaterLeakageSensorTilt": {
+   "stateType": "waterLeakageSensorTiltState",
+   "writable": true,
+   "fields": {
+    "acousticSignalState": {
+     "type": "enum",
+     "access": null,
+     "enum": [
+      "DISABLED",
+      "ENABLED"
+     ]
+    },
+    "pushNotificationState": {
+     "type": "enum",
+     "access": null,
+     "enum": [
+      "DISABLED",
+      "ENABLED"
+     ]
+    }
+   },
+   "operations": []
+  }
+ },
+ "types": {
+  "accessController": {
+   "fields": {
+    "cameraId": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "deleted": {
+     "type": "boolean",
+     "access": null,
+     "enum": null
+    },
+    "enabled": {
+     "type": "boolean",
+     "access": null,
+     "enum": null
+    },
+    "id": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "name": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "operatingHours": {
+     "type": "object",
+     "access": null,
+     "enum": null
+    }
+   }
+  },
+  "activeConfigurationProfile": {
+   "fields": {
+    "profileId": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    }
+   }
+  },
+  "actuatorGroupStateRequest": {
+   "fields": {
+    "groupId": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "profileId": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    }
+   }
+  },
+  "actuators": {
+   "fields": {
+    "green": {
+     "type": "object",
+     "access": null,
+     "enum": null
+    },
+    "pushNotificationEnabled": {
+     "type": "boolean",
+     "access": null,
+     "enum": null
+    },
+    "red": {
+     "type": "object",
+     "access": null,
+     "enum": null
+    },
+    "yellow": {
+     "type": "object",
+     "access": null,
+     "enum": null
+    }
+   }
+  },
+  "airPurityGuardian": {
+   "fields": {
+    "configuration": {
+     "type": "object",
+     "access": null,
+     "enum": null
+    },
+    "deleted": {
+     "type": "boolean",
+     "access": null,
+     "enum": null
+    },
+    "enabled": {
+     "type": "boolean",
+     "access": null,
+     "enum": null
+    },
+    "id": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "lightActuators": {
+     "type": "object",
+     "access": null,
+     "enum": null
+    },
+    "name": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "staticSensitivityLevels": {
+     "type": "object",
+     "access": null,
+     "enum": null
+    }
+   }
+  },
+  "alarmActuator": {
+   "fields": {
+    "deleted": {
+     "type": "boolean",
+     "access": null,
+     "enum": null
+    },
+    "groupId": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "id": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    }
+   }
+  },
+  "alarmReminderState": {
+   "fields": {
+    "calculatedTime": {
+     "type": "integer",
+     "access": null,
+     "enum": null
+    },
+    "delay": {
+     "type": "integer",
+     "access": null,
+     "enum": null
+    },
+    "error": {
+     "type": "enum",
+     "access": null,
+     "enum": [
+      "ALARM_ACTIVATION_DELAY_TOO_SHORT",
+      "NO_ALARM_REMINDER_ACTUATORS_PAIRED",
+      "NO_ERROR"
+     ]
+    },
+    "profileId": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "profilePath": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    }
+   }
+  },
+  "alarmReminderStateErrorType": {
+   "fields": {}
+  },
+  "alarmState": {
+   "fields": {
+    "alarmCaseId": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "incidents": {
+     "type": "object",
+     "access": null,
+     "enum": null
+    },
+    "value": {
+     "type": "enum",
+     "access": null,
+     "enum": [
+      "ALARM_MUTED",
+      "ALARM_OFF",
+      "ALARM_ON",
+      "PRE_ALARM"
+     ]
+    }
+   }
+  },
+  "alarmTrigger": {
+   "fields": {
+    "deleted": {
+     "type": "boolean",
+     "access": null,
+     "enum": null
+    },
+    "groupId": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "id": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    }
+   }
+  },
+  "armRequest": {
+   "fields": {
+    "profileId": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    }
+   }
+  },
+  "armingControlIncidentMetaData": {
+   "fields": {
+    "profileId": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    }
+   }
+  },
+  "armingState": {
+   "fields": {
+    "remainingTimeUntilArmed": {
+     "type": "integer",
+     "access": null,
+     "enum": null
+    },
+    "state": {
+     "type": "enum",
+     "access": null,
+     "enum": [
+      "SYSTEM_ARMED",
+      "SYSTEM_ARMING",
+      "SYSTEM_DISARMED"
+     ]
+    },
+    "value": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    }
+   }
+  },
+  "astro": {
+   "fields": {
+    "sunrise": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "sunset": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    }
+   }
+  },
+  "authCodeData": {
+   "fields": {
+    "alexaAuthCode": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "userAuthCode": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    }
+   }
+  },
+  "authorizationCodeData": {
+   "fields": {
+    "authorizationCode": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    }
+   }
+  },
+  "automationCondition": {
+   "fields": {
+    "configuration": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "type": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    }
+   }
+  },
+  "automationFilter": {
+   "fields": {
+    "deviceIds": {
+     "type": "array",
+     "access": null,
+     "enum": null
+    },
+    "deviceTypes": {
+     "type": "array",
+     "access": null,
+     "enum": null
+    },
+    "pluginTypes": {
+     "type": "array",
+     "access": null,
+     "enum": null
+    },
+    "roomIds": {
+     "type": "array",
+     "access": null,
+     "enum": null
+    },
+    "stateIds": {
+     "type": "array",
+     "access": null,
+     "enum": null
+    }
+   }
+  },
+  "automationRule": {
+   "fields": {
+    "automationActions": {
+     "type": "array",
+     "access": null,
+     "enum": null
+    },
+    "automationConditions": {
+     "type": "array",
+     "access": null,
+     "enum": null
+    },
+    "automationTriggers": {
+     "type": "array",
+     "access": null,
+     "enum": null
+    },
+    "conditionLogicalOp": {
+     "type": "enum",
+     "access": null,
+     "enum": [
+      "AND",
+      "OR"
+     ]
+    },
+    "deleted": {
+     "type": "boolean",
+     "access": null,
+     "enum": null
+    },
+    "enabled": {
+     "type": "boolean",
+     "access": null,
+     "enum": null
+    },
+    "id": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "name": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    }
+   }
+  },
+  "automationTrigger": {
+   "fields": {
+    "configuration": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "type": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    }
+   }
+  },
+  "awaitingRetentionTimeCaseData": {
+   "fields": {
+    "remainingRetentionTime": {
+     "type": "integer",
+     "access": null,
+     "enum": null
+    }
+   }
+  },
+  "boilerProfileConfiguration": {
+   "fields": {
+    "sensorDeviceIds": {
+     "type": "array",
+     "access": null,
+     "enum": null
+    }
+   }
+  },
+  "brightnessRange": {
+   "fields": {
+    "maxBrightness": {
+     "type": "integer",
+     "access": null,
+     "enum": null
+    },
+    "minBrightness": {
+     "type": "integer",
+     "access": null,
+     "enum": null
+    }
+   }
+  },
+  "channel": {
+   "fields": {
+    "activeChannel": {
+     "type": "object",
+     "access": null,
+     "enum": null
+    },
+    "channelId": {
+     "type": "integer",
+     "access": null,
+     "enum": null
+    },
+    "frequency": {
+     "type": "integer",
+     "access": null,
+     "enum": null
+    },
+    "supportedChannels": {
+     "type": "array",
+     "access": null,
+     "enum": null
+    }
+   }
+  },
+  "claim": {
+   "fields": {
+    "claimingKey": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "client": {
+     "type": "object",
+     "access": null,
+     "enum": null
+    },
+    "localeData": {
+     "type": "object",
+     "access": null,
+     "enum": null
+    },
+    "systemPasswordData": {
+     "type": "object",
+     "access": null,
+     "enum": null
+    },
+    "systempassword": {
+     "type": "object",
+     "access": null,
+     "enum": null
+    }
+   }
+  },
+  "claimstate": {
+   "fields": {
+    "claimingState": {
+     "type": "boolean",
+     "access": null,
+     "enum": null
+    }
+   }
+  },
+  "client": {
+   "fields": {
+    "appVersion": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "certificate": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "clientType": {
+     "type": "enum",
+     "access": null,
+     "enum": [
+      "MOBILE",
+      "SERVICE",
+      "THIRDPARTY"
+     ]
+    },
+    "createdAt": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "createdDate": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "deleted": {
+     "type": "boolean",
+     "access": null,
+     "enum": null
+    },
+    "dynamicRoles": {
+     "type": "array",
+     "access": null,
+     "enum": null
+    },
+    "id": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "name": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "os": {
+     "type": "enum",
+     "access": null,
+     "enum": [
+      "ANDROID",
+      "IOS"
+     ]
+    },
+    "osVersion": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "primaryRole": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "pushNotificationToken": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "roles": {
+     "type": "array",
+     "access": null,
+     "enum": null
+    },
+    "suppressedNotifications": {
+     "type": "array",
+     "access": null,
+     "enum": null
+    }
+   }
+  },
+  "closedCaseData": {
+   "fields": {
+    "reason": {
+     "type": "enum",
+     "access": null,
+     "enum": [
+      "ARC_FORWARDING_DISABLED",
+      "CANCELATION_FAILED",
+      "CANCELED_BY_ALARM_STATE",
+      "CANCELED_BY_CONTACT",
+      "CANCELED_BY_REQUEST",
+      "HANDLED_CALLED_FIRE_DEPARTMENT",
+      "HANDLED_CALLED_POLICE",
+      "HANDLED_NOT_REACHED",
+      "HANDLED_NO_TAKE_OVER",
+      "HANDLED_OTHER",
+      "OPENING_EC_FAILED",
+      "TEST_FAILURE",
+      "TEST_SUCCESS",
+      "UNKNOWN"
+     ]
+    }
+   }
+  },
+  "cloudCameraAccessData": {
+   "fields": {
+    "imageUrl": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "videoUrl": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    }
+   }
+  },
+  "cloudCameraData": {
+   "fields": {
+    "cloudDeviceId": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "cloudDeviceName": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "deviceId": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "macAddress": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "type": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    }
+   }
+  },
+  "cloudCameraEventData": {
+   "fields": {
+    "cameraEventType": {
+     "type": "enum",
+     "access": null,
+     "enum": [
+      "FIRE",
+      "MOVEMENT",
+      "TROUBLE_CONNECT"
+     ]
+    },
+    "cloudCameraId": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "eventId": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "imageUrl": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "timestamp": {
+     "type": "integer",
+     "access": null,
+     "enum": null
+    },
+    "videoUrl": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    }
+   }
+  },
+  "cloudCamerasAccessData": {
+   "fields": {
+    "accessToken": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "expirationTime": {
+     "type": "integer",
+     "access": null,
+     "enum": null
+    }
+   }
+  },
+  "comfortZone": {
+   "fields": {
+    "custom": {
+     "type": "boolean",
+     "access": null,
+     "enum": null
+    },
+    "maxHumidity": {
+     "type": "number",
+     "access": null,
+     "enum": null
+    },
+    "maxPurity": {
+     "type": "integer",
+     "access": null,
+     "enum": null
+    },
+    "maxTemperature": {
+     "type": "number",
+     "access": null,
+     "enum": null
+    },
+    "minHumidity": {
+     "type": "number",
+     "access": null,
+     "enum": null
+    },
+    "minTemperature": {
+     "type": "number",
+     "access": null,
+     "enum": null
+    },
+    "name": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    }
+   }
+  },
+  "conditionLogicalOp": {
+   "fields": {
+    "automationActions": {
+     "type": "array",
+     "access": null,
+     "enum": null
+    },
+    "automationConditions": {
+     "type": "array",
+     "access": null,
+     "enum": null
+    },
+    "automationTriggers": {
+     "type": "array",
+     "access": null,
+     "enum": null
+    },
+    "conditionLogicalOp": {
+     "type": "enum",
+     "access": null,
+     "enum": [
+      "AND",
+      "OR"
+     ]
+    },
+    "deleted": {
+     "type": "boolean",
+     "access": null,
+     "enum": null
+    },
+    "enabled": {
+     "type": "boolean",
+     "access": null,
+     "enum": null
+    },
+    "id": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "name": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    }
+   }
+  },
+  "configuration": {
+   "fields": {
+    "actuators": {
+     "type": "object",
+     "access": null,
+     "enum": null
+    },
+    "operatingHours": {
+     "type": "object",
+     "access": null,
+     "enum": null
+    },
+    "sensitivity": {
+     "type": "enum",
+     "access": null,
+     "enum": [
+      "HIGH",
+      "LOW",
+      "MEDIUM"
+     ]
+    }
+   }
+  },
+  "configurationProfile": {
+   "fields": {
+    "alarmActivationDelay": {
+     "type": "integer",
+     "access": null,
+     "enum": null
+    },
+    "alarmActuators": {
+     "type": "object",
+     "access": null,
+     "enum": null
+    },
+    "alarmTriggers": {
+     "type": "object",
+     "access": null,
+     "enum": null
+    },
+    "armActivationDelay": {
+     "type": "integer",
+     "access": null,
+     "enum": null
+    },
+    "configured": {
+     "type": "boolean",
+     "access": null,
+     "enum": null
+    },
+    "id": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "reminderSettings": {
+     "type": "object",
+     "access": null,
+     "enum": null
+    }
+   }
+  },
+  "configurationProfileState": {
+   "fields": {
+    "id": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "reminder": {
+     "type": "object",
+     "access": null,
+     "enum": null
+    }
+   }
+  },
+  "configurations": {
+   "fields": {
+    "deviceTypes": {
+     "type": "array",
+     "access": null,
+     "enum": null
+    }
+   }
+  },
+  "connectivityVersion": {
+   "fields": {
+    "maxVersion": {
+     "type": "integer",
+     "access": null,
+     "enum": null
+    },
+    "minVersion": {
+     "type": "integer",
+     "access": null,
+     "enum": null
+    },
+    "name": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    }
+   }
+  },
+  "contactingCaseData": {
+   "fields": {
+    "firstName": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "lastName": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "phoneNumber": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    }
+   }
+  },
+  "createSchedule": {
+   "fields": {
+    "activate": {
+     "type": "boolean",
+     "access": null,
+     "enum": null
+    },
+    "scheduleData": {
+     "type": "object",
+     "access": null,
+     "enum": null
+    }
+   }
+  },
+  "device-discovery": {
+   "fields": {
+    "id": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "manufacturer": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "name": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "protocol": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "type": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    }
+   }
+  },
+  "deviceWizard": {
+   "fields": {
+    "deviceId": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "deviceManufacturer": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "deviceType": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "wizardEvent": {
+     "type": "enum",
+     "access": null,
+     "enum": [
+      "PAIRING_STARTED",
+      "WIZARD_FINISHED",
+      "WIZARD_STARTED"
+     ]
+    },
+    "wizardSessionId": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    }
+   }
+  },
+  "dhwTemperatureLevelSwitchPointValue": {
+   "fields": {
+    "temperatureLevel": {
+     "type": "enum",
+     "access": null,
+     "enum": [
+      "ECO",
+      "HIGH",
+      "LOW",
+      "OFF"
+     ]
+    }
+   }
+  },
+  "disarmingPinConfigResponse": {
+   "fields": {
+    "enteredPin": {
+     "type": "object",
+     "access": null,
+     "enum": null
+    },
+    "state": {
+     "type": "enum",
+     "access": null,
+     "enum": [
+      "CANCELED",
+      "FAILURE",
+      "KEY_TOO_SHORT",
+      "SUCCESS",
+      "TIMEOUT",
+      "USER_ABORTED",
+      "WAITING_FOR_USER"
+     ]
+    }
+   }
+  },
+  "emergencyCaseData": {
+   "fields": {
+    "alarmCaseId": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "data": {
+     "type": "object",
+     "access": null,
+     "enum": null
+    },
+    "message": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "status": {
+     "type": "enum",
+     "access": null,
+     "enum": [
+      "AWAITING_RETENTION_TIME",
+      "CLOSED",
+      "CONTACTING_EC",
+      "CONTACTING_OWNER",
+      "CONTACTING_PSAP",
+      "DEESCALATION_DETECTED",
+      "DEESCALATION_REQUESTED",
+      "EC_CREATED",
+      "EMERGENCY_DETECTED",
+      "EMERGENCY_ON_HOLD",
+      "IN_PROCESS",
+      "OPENING_EC"
+     ]
+    },
+    "timestamp": {
+     "type": "integer",
+     "access": null,
+     "enum": null
+    },
+    "type": {
+     "type": "enum",
+     "access": null,
+     "enum": [
+      "INTRUSION",
+      "SMOKE",
+      "TEST",
+      "WATER"
+     ]
+    }
+   }
+  },
+  "emergencyPlusAccessData": {
+   "fields": {
+    "accessEndpoint": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "accessToken": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "expirationTime": {
+     "type": "integer",
+     "access": null,
+     "enum": null
+    }
+   }
+  },
+  "emergencyPlusAlarmCaseStatusData": {
+   "fields": {
+    "connectivityState": {
+     "type": "enum",
+     "access": null,
+     "enum": [
+      "ERROR",
+      "OK"
+     ]
+    },
+    "emergencyCase": {
+     "type": "object",
+     "access": null,
+     "enum": null
+    }
+   }
+  },
+  "emergencyPlusServiceState": {
+   "fields": {
+    "connectionState": {
+     "type": "enum",
+     "access": null,
+     "enum": [
+      "CLOUD_API_NOT_ACTIVE",
+      "OK",
+      "UNKNOWN"
+     ]
+    },
+    "serviceState": {
+     "type": "enum",
+     "access": null,
+     "enum": [
+      "LICENSE_ALREADY_IN_USE",
+      "LICENSE_NOT_ASSIGNED",
+      "RUNNING",
+      "STOPPED",
+      "UNKNOWN"
+     ]
+    }
+   }
+  },
+  "emergencyPlusSubscriptionAssignmentData": {
+   "fields": {
+    "assignedAt": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "deviceId": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    }
+   }
+  },
+  "emergencyPlusSubscriptionConfigurationData": {
+   "fields": {
+    "assignments": {
+     "type": "array",
+     "access": null,
+     "enum": null
+    },
+    "maxAssignments": {
+     "type": "integer",
+     "access": null,
+     "enum": null
+    },
+    "version": {
+     "type": "integer",
+     "access": null,
+     "enum": null
+    }
+   }
+  },
+  "emergencyPlusSubscriptionStateAssignmentData": {
+   "fields": {
+    "assignedAtTimestamp": {
+     "type": "integer",
+     "access": null,
+     "enum": null
+    },
+    "shcMacAddress": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    }
+   }
+  },
+  "emergencyPlusSubscriptionStateData": {
+   "fields": {
+    "currentLicenseAssignment": {
+     "type": "object",
+     "access": null,
+     "enum": null
+    },
+    "licenseIsAssignedToLocalShc": {
+     "type": "boolean",
+     "access": null,
+     "enum": null
+    },
+    "localShcMacAddress": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "maxAssignmentsReached": {
+     "type": "boolean",
+     "access": null,
+     "enum": null
+    },
+    "offeringId": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    }
+   }
+  },
+  "energySnapshot": {
+   "fields": {
+    "endTime": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "energyConsumption": {
+     "type": "number",
+     "access": null,
+     "enum": null
+    },
+    "energyYield": {
+     "type": "number",
+     "access": null,
+     "enum": null
+    },
+    "id": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "name": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "startTime": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    }
+   }
+  },
+  "fabricinformation": {
+   "fields": {
+    "id": {
+     "type": "integer",
+     "access": null,
+     "enum": null
+    },
+    "label": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "vendorID": {
+     "type": "integer",
+     "access": null,
+     "enum": null
+    },
+    "vendorId": {
+     "type": "integer",
+     "access": null,
+     "enum": null
+    }
+   }
+  },
+  "featuresToggles": {
+   "fields": {
+    "features": {
+     "type": "object",
+     "access": null,
+     "enum": null
+    }
+   }
+  },
+  "geofencingClient": {
+   "fields": {
+    "enabled": {
+     "type": "boolean",
+     "access": null,
+     "enum": null
+    },
+    "id": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "lastUpdate": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "radius": {
+     "type": "integer",
+     "access": null,
+     "enum": null
+    },
+    "status": {
+     "type": "enum",
+     "access": null,
+     "enum": [
+      "AWAY",
+      "INSIDE"
+     ]
+    }
+   }
+  },
+  "geofencingZone": {
+   "fields": {
+    "clients": {
+     "type": "array",
+     "access": null,
+     "enum": null
+    },
+    "enabled": {
+     "type": "boolean",
+     "access": null,
+     "enum": null
+    },
+    "id": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "location": {
+     "type": "object",
+     "access": null,
+     "enum": null
+    },
+    "zoneConfigurations": {
+     "type": "array",
+     "access": null,
+     "enum": null
+    },
+    "zoneStatus": {
+     "type": "enum",
+     "access": null,
+     "enum": [
+      "ALL_AWAY",
+      "ALL_INSIDE",
+      "SOME_AWAY_SOME_INSIDE"
+     ]
+    },
+    "zoneType": {
+     "type": "enum",
+     "access": null,
+     "enum": [
+      "SYSTEM",
+      "USER"
+     ]
+    }
+   }
+  },
+  "green": {
+   "fields": {
+    "lights": {
+     "type": "object",
+     "access": null,
+     "enum": null
+    }
+   }
+  },
+  "group": {
+   "fields": {
+    "kpis": {
+     "type": "object",
+     "access": null,
+     "enum": null
+    },
+    "name": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    }
+   }
+  },
+  "heatSurplusRoomConfigurations": {
+   "fields": {
+    "heatSurplusRoomConfigurationList": {
+     "type": "array",
+     "access": null,
+     "enum": null
+    }
+   }
+  },
+  "heatSurplusRoomOffsetConfiguration": {
+   "fields": {
+    "roomId": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "temperatureOffSet": {
+     "type": "number",
+     "access": null,
+     "enum": null
+    }
+   }
+  },
+  "heatSurplusServiceStatus": {
+   "fields": {
+    "active": {
+     "type": "boolean",
+     "access": null,
+     "enum": null
+    }
+   }
+  },
+  "heatingZoneConfiguration": {
+   "fields": {
+    "rccIds": {
+     "type": "array",
+     "access": null,
+     "enum": null
+    },
+    "setpointTemperature": {
+     "type": "number",
+     "access": null,
+     "enum": null
+    }
+   }
+  },
+  "highPriorityAlarmIncidentMetaData": {
+   "fields": {
+    "deviceId": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    }
+   }
+  },
+  "hueBridgeSearchResult": {
+   "fields": {
+    "connectionState": {
+     "type": "enum",
+     "access": null,
+     "enum": [
+      "ALREADY_CONNECTED_OFFLINE",
+      "ALREADY_CONNECTED_ONLINE",
+      "NOT_CONNECTED"
+     ]
+    },
+    "ip": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "mac": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    }
+   }
+  },
+  "incident": {
+   "fields": {
+    "id": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "location": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "locationId": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "metaData": {
+     "type": "object",
+     "access": null,
+     "enum": null
+    },
+    "time": {
+     "type": "integer",
+     "access": null,
+     "enum": null
+    },
+    "triggerName": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "type": {
+     "type": "enum",
+     "access": null,
+     "enum": [
+      "ALARM_MUTED",
+      "HIGH_PRIORITY_ALARM",
+      "INTRUSION_DETECTED",
+      "SABOTAGE_DETECTED",
+      "SYSTEM_ARMED",
+      "SYSTEM_DISARMED"
+     ]
+    }
+   }
+  },
+  "incidentType": {
+   "fields": {}
+  },
+  "information": {
+   "fields": {
+    "analyticsId": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "apiVersions": {
+     "type": "array",
+     "access": null,
+     "enum": null
+    },
+    "availableSoftwareVersion": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "claimed": {
+     "type": "boolean",
+     "access": null,
+     "enum": null
+    },
+    "clientIds": {
+     "type": "array",
+     "access": null,
+     "enum": null
+    },
+    "connectivityVersion": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "connectivityVersions": {
+     "type": "array",
+     "access": null,
+     "enum": null
+    },
+    "country": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "featureToggles": {
+     "type": "object",
+     "access": null,
+     "enum": null
+    },
+    "macAddress": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "shcEnvironment": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "shcGeneration": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "shcIpAddress": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "softwareUpdateState": {
+     "type": "object",
+     "access": null,
+     "enum": null
+    },
+    "tacVersion": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "updateState": {
+     "type": "enum",
+     "access": null,
+     "enum": [
+      "DOWNLOADING",
+      "NO_UPDATE_AVAILABLE",
+      "UPDATE_AVAILABLE",
+      "UPDATE_IN_PROGRESS"
+     ]
+    },
+    "updateUrl": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "version": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    }
+   }
+  },
+  "initialization": {
+   "fields": {
+    "alarmActuatorDataList": {
+     "type": "object",
+     "access": null,
+     "enum": null
+    },
+    "alarmTriggerDataList": {
+     "type": "object",
+     "access": null,
+     "enum": null
+    },
+    "configurationProfileDataList": {
+     "type": "object",
+     "access": null,
+     "enum": null
+    },
+    "configurationProfileStateDataList": {
+     "type": "object",
+     "access": null,
+     "enum": null
+    },
+    "reminderActuatorDataList": {
+     "type": "object",
+     "access": null,
+     "enum": null
+    },
+    "systemStateData": {
+     "type": "object",
+     "access": null,
+     "enum": null
+    }
+   }
+  },
+  "initializationStatus": {
+   "fields": {
+    "initialized": {
+     "type": "boolean",
+     "access": null,
+     "enum": null
+    },
+    "retryIntervalInSeconds": {
+     "type": "integer",
+     "access": null,
+     "enum": null
+    }
+   }
+  },
+  "intrusionIncidentMetaData": {
+   "fields": {
+    "alarmTrigger": {
+     "type": "object",
+     "access": null,
+     "enum": null
+    }
+   }
+  },
+  "keyStroke": {
+   "fields": {
+    "id": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "keyStrokes": {
+     "type": "array",
+     "access": null,
+     "enum": null
+    }
+   }
+  },
+  "kpis": {
+   "fields": {
+    "kpis": {
+     "type": "object",
+     "access": null,
+     "enum": null
+    }
+   }
+  },
+  "linkDeviceData": {
+   "fields": {
+    "deviceIcons": {
+     "type": "object",
+     "access": null,
+     "enum": null
+    },
+    "deviceIds": {
+     "type": "array",
+     "access": null,
+     "enum": null
+    },
+    "localizedDeviceNames": {
+     "type": "object",
+     "access": null,
+     "enum": null
+    },
+    "pairingAppIds": {
+     "type": "object",
+     "access": null,
+     "enum": null
+    }
+   }
+  },
+  "linkManifest": {
+   "fields": {
+    "defaultIcon": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "deviceData": {
+     "type": "object",
+     "access": null,
+     "enum": null
+    },
+    "iconFolder": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "iconMapping": {
+     "type": "object",
+     "access": null,
+     "enum": null
+    },
+    "id": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "installationIds": {
+     "type": "object",
+     "access": null,
+     "enum": null
+    },
+    "linkedAppIds": {
+     "type": "object",
+     "access": null,
+     "enum": null
+    },
+    "localizedNames": {
+     "type": "object",
+     "access": null,
+     "enum": null
+    },
+    "name": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "vendor": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    }
+   }
+  },
+  "location": {
+   "fields": {
+    "latitude": {
+     "type": "number",
+     "access": null,
+     "enum": null
+    },
+    "longitude": {
+     "type": "number",
+     "access": null,
+     "enum": null
+    }
+   }
+  },
+  "measurementsPage": {
+   "fields": {
+    "history": {
+     "type": "object",
+     "access": null,
+     "enum": null
+    },
+    "interval": {
+     "type": "integer",
+     "access": null,
+     "enum": null
+    },
+    "intervalRounding": {
+     "type": "integer",
+     "access": null,
+     "enum": null
+    },
+    "referenceTime": {
+     "type": "integer",
+     "access": null,
+     "enum": null
+    },
+    "sensorId": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "times": {
+     "type": "object",
+     "access": null,
+     "enum": null
+    }
+   }
+  },
+  "messageSourceType": {
+   "fields": {}
+  },
+  "migrationData": {
+   "fields": {
+    "sourceDeviceNotUpToDate": {
+     "type": "boolean",
+     "access": null,
+     "enum": null
+    },
+    "targetDeviceAlreadyClaimed": {
+     "type": "boolean",
+     "access": null,
+     "enum": null
+    },
+    "targetDeviceNotFound": {
+     "type": "boolean",
+     "access": null,
+     "enum": null
+    },
+    "targetDeviceNotSecondGeneration": {
+     "type": "boolean",
+     "access": null,
+     "enum": null
+    },
+    "targetDeviceSecurePortClosed": {
+     "type": "boolean",
+     "access": null,
+     "enum": null
+    },
+    "unsupportedPartnerActivated": {
+     "type": "boolean",
+     "access": null,
+     "enum": null
+    },
+    "updateAvailableOnTargetDevice": {
+     "type": "boolean",
+     "access": null,
+     "enum": null
+    },
+    "updateInProgressOnTargetDevice": {
+     "type": "boolean",
+     "access": null,
+     "enum": null
+    },
+    "versionMismatch": {
+     "type": "boolean",
+     "access": null,
+     "enum": null
+    },
+    "zeroDayUpdate": {
+     "type": "boolean",
+     "access": null,
+     "enum": null
+    }
+   }
+  },
+  "motionlight": {
+   "fields": {
+    "brightness": {
+     "type": "integer",
+     "access": null,
+     "enum": null
+    },
+    "darknessThresholdLux": {
+     "type": "number",
+     "access": null,
+     "enum": null
+    },
+    "deleted": {
+     "type": "boolean",
+     "access": null,
+     "enum": null
+    },
+    "enabled": {
+     "type": "boolean",
+     "access": null,
+     "enum": null
+    },
+    "id": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "illuminanceLux": {
+     "type": "number",
+     "access": null,
+     "enum": null
+    },
+    "lightIds": {
+     "type": "object",
+     "access": null,
+     "enum": null
+    },
+    "lightsOffDelay": {
+     "type": "integer",
+     "access": null,
+     "enum": null
+    }
+   }
+  },
+  "multiswitchPinServiceData": {
+   "fields": {
+    "id": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "keyStrokes": {
+     "type": "array",
+     "access": null,
+     "enum": null
+    }
+   }
+  },
+  "oauthConfigData": {
+   "fields": {
+    "accessTokenVerb": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "authorizationEndpointURL": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "clientId": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "configId": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "consentManagementEndpointURL": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "dependentServices": {
+     "type": "array",
+     "access": null,
+     "enum": null
+    },
+    "discoveryEndpointURL": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "expirationGracePeriod": {
+     "type": "integer",
+     "access": null,
+     "enum": null
+    },
+    "redirectURL": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "responseType": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "revocationSupported": {
+     "type": "boolean",
+     "access": null,
+     "enum": null
+    },
+    "scope": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "secretNeeded": {
+     "type": "boolean",
+     "access": null,
+     "enum": null
+    },
+    "tokenEndpointURL": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "tokenRevocationEndpointURL": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    }
+   }
+  },
+  "onvifPairingInformationData": {
+   "fields": {
+    "deleted": {
+     "type": "boolean",
+     "access": null,
+     "enum": null
+    },
+    "id": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "pairingStatus": {
+     "type": "enum",
+     "access": null,
+     "enum": [
+      "ALREADY_PAIRED",
+      "ERROR",
+      "ERROR_DIFFERENT_SHC",
+      "ERROR_ON_DISCOVERY",
+      "ERROR_ON_INITIATE",
+      "PUSHLINK_FINISHED",
+      "PUSHLINK_STARTED",
+      "PUSHLINK_TIMEOUT"
+     ]
+    }
+   }
+  },
+  "operatingHours": {
+   "fields": {
+    "alwaysOn": {
+     "type": "boolean",
+     "access": null,
+     "enum": null
+    },
+    "endTime": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "startTime": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    }
+   }
+  },
+  "outdoorSirenConfiguration": {
+   "fields": {
+    "alarmDelay": {
+     "type": "integer",
+     "access": null,
+     "enum": null
+    },
+    "alarmDuration": {
+     "type": "integer",
+     "access": null,
+     "enum": null
+    },
+    "flashDelay": {
+     "type": "integer",
+     "access": null,
+     "enum": null
+    },
+    "flashDuration": {
+     "type": "integer",
+     "access": null,
+     "enum": null
+    },
+    "soundLevel": {
+     "type": "enum",
+     "access": null,
+     "enum": [
+      "HIGH",
+      "LOW",
+      "MEDIUM",
+      "OFF"
+     ]
+    }
+   }
+  },
+  "pairing": {
+   "fields": {
+    "id": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "nonce": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    }
+   }
+  },
+  "pairinginformation": {
+   "fields": {
+    "manualPairingCode": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "pairingQrCode": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    }
+   }
+  },
+  "pairinginitializationdata": {
+   "fields": {
+    "role": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    }
+   }
+  },
+  "payload": {
+   "fields": {
+    "payloadData": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "setupCode": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    }
+   }
+  },
+  "presenceSimulationSchedulingSlot": {
+   "fields": {
+    "deviceId": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "endTime": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "startTime": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    }
+   }
+  },
+  "psapCaseData": {
+   "fields": {
+    "psapType": {
+     "type": "enum",
+     "access": null,
+     "enum": [
+      "FIRE_DEPARTMENT",
+      "OTHER",
+      "POLICE_DEPARTMENT"
+     ]
+    }
+   }
+  },
+  "red": {
+   "fields": {
+    "lights": {
+     "type": "object",
+     "access": null,
+     "enum": null
+    },
+    "mode": {
+     "type": "enum",
+     "access": null,
+     "enum": [
+      "ALWAYS_ON",
+      "BLINKING"
+     ]
+    }
+   }
+  },
+  "reminderActuator": {
+   "fields": {
+    "deleted": {
+     "type": "boolean",
+     "access": null,
+     "enum": null
+    },
+    "groupId": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "id": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    }
+   }
+  },
+  "reminderSettings": {
+   "fields": {
+    "enabled": {
+     "type": "boolean",
+     "access": null,
+     "enum": null
+    },
+    "reminderActuators": {
+     "type": "object",
+     "access": null,
+     "enum": null
+    },
+    "statePath": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    }
+   }
+  },
+  "remoteAccess": {
+   "fields": {
+    "mprmServerUrl": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "token": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "url": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    }
+   }
+  },
+  "room": {
+   "fields": {
+    "deleted": {
+     "type": "boolean",
+     "access": null,
+     "enum": null
+    },
+    "extProperties": {
+     "type": "object",
+     "access": null,
+     "enum": null
+    },
+    "iconId": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "id": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "name": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "rootDeviceId": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    }
+   }
+  },
+  "roomControlModeState": {
+   "fields": {
+    "roomControlMode": {
+     "type": "enum",
+     "access": null,
+     "enum": [
+      "COOLING",
+      "HEATING",
+      "OFF"
+     ]
+    },
+    "supportedModes": {
+     "type": "array",
+     "access": null,
+     "enum": null
+    }
+   }
+  },
+  "roomTemperatureDropService": {
+   "fields": {
+    "configuration": {
+     "type": "object",
+     "access": null,
+     "enum": null
+    },
+    "dropIntervalMinutes": {
+     "type": "integer",
+     "access": null,
+     "enum": null
+    },
+    "dropTemperature": {
+     "type": "number",
+     "access": null,
+     "enum": null
+    },
+    "enabled": {
+     "type": "boolean",
+     "access": null,
+     "enum": null
+    },
+    "heatingPause": {
+     "type": "boolean",
+     "access": null,
+     "enum": null
+    },
+    "heatingPauseMinutes": {
+     "type": "integer",
+     "access": null,
+     "enum": null
+    },
+    "notificationsEnabled": {
+     "type": "boolean",
+     "access": null,
+     "enum": null
+    },
+    "requiresLongDropInterval": {
+     "type": "boolean",
+     "access": null,
+     "enum": null
+    },
+    "roomId": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "supportsClimateControl": {
+     "type": "boolean",
+     "access": null,
+     "enum": null
+    },
+    "supportsNativeWindowOpen": {
+     "type": "boolean",
+     "access": null,
+     "enum": null
+    }
+   }
+  },
+  "sabotageIncidentMetaData": {
+   "fields": {
+    "tamperedDeviceId": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    }
+   }
+  },
+  "scenarioTriggered": {
+   "fields": {
+    "id": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "lastTimeTriggered": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "name": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    }
+   }
+  },
+  "scheduleBaseData": {
+   "fields": {
+    "attributeExtension": {
+     "type": "object",
+     "access": null,
+     "enum": null
+    },
+    "attributeExtensionMap": {
+     "type": "object",
+     "access": null,
+     "enum": null
+    },
+    "iconId": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "id": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "name": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    }
+   }
+  },
+  "scheduleDataList": {
+   "fields": {
+    "activeScheduleId": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "hasFreeScheduleSlots": {
+     "type": "boolean",
+     "access": null,
+     "enum": null
+    },
+    "scheduleData": {
+     "type": "array",
+     "access": null,
+     "enum": null
+    }
+   }
+  },
+  "scheduleTemplate": {
+   "fields": {
+    "id": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "name": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "scheduleData": {
+     "type": "object",
+     "access": null,
+     "enum": null
+    },
+    "type": {
+     "type": "enum",
+     "access": null,
+     "enum": [
+      "DEFAULT",
+      "EMPTY"
+     ]
+    }
+   }
+  },
+  "securityGap": {
+   "fields": {
+    "deviceId": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "securityGapType": {
+     "type": "enum",
+     "access": null,
+     "enum": [
+      "DEVICE_NOT_REACHABLE",
+      "DEVICE_STATE_UNKNOWN",
+      "DEVICE_TAMPERED",
+      "OPEN_SHUTTERCONTACT",
+      "PRIVACY_MODE_ENABLED",
+      "TRIGGER_BYPASSED"
+     ]
+    }
+   }
+  },
+  "securityGapState": {
+   "fields": {
+    "securityGaps": {
+     "type": "array",
+     "access": null,
+     "enum": null
+    }
+   }
+  },
+  "securityGapType": {
+   "fields": {}
+  },
+  "sensitivity": {
+   "fields": {}
+  },
+  "smartLockPairingData": {
+   "fields": {
+    "deviceId": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "deviceName": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "hdmDeviceId": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "serial": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    }
+   }
+  },
+  "smoke:ActuatorGroup": {
+   "fields": {
+    "deleted": {
+     "type": "boolean",
+     "access": null,
+     "enum": null
+    },
+    "id": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    }
+   }
+  },
+  "smoke:Configuration": {
+   "fields": {
+    "alarmActuatorGroups": {
+     "type": "array",
+     "access": null,
+     "enum": null
+    }
+   }
+  },
+  "smoke:SystemAvailabilityState": {
+   "fields": {
+    "available": {
+     "type": "boolean",
+     "access": null,
+     "enum": null
+    }
+   }
+  },
+  "smoke:SystemState": {
+   "fields": {
+    "systemAvailability": {
+     "type": "object",
+     "access": null,
+     "enum": null
+    }
+   }
+  },
+  "softwareActivationDate": {
+   "fields": {
+    "activationDate": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "latestActivationDate": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "timeout": {
+     "type": "integer",
+     "access": null,
+     "enum": null
+    },
+    "updateReceived": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    }
+   }
+  },
+  "startup": {
+   "fields": {
+    "devices": {
+     "type": "array",
+     "access": null,
+     "enum": null
+    },
+    "rooms": {
+     "type": "array",
+     "access": null,
+     "enum": null
+    },
+    "scenarios": {
+     "type": "array",
+     "access": null,
+     "enum": null
+    },
+    "services": {
+     "type": "array",
+     "access": null,
+     "enum": null
+    }
+   }
+  },
+  "staticSensitivityLevels": {
+   "fields": {
+    "high": {
+     "type": "object",
+     "access": null,
+     "enum": null
+    },
+    "low": {
+     "type": "object",
+     "access": null,
+     "enum": null
+    },
+    "medium": {
+     "type": "object",
+     "access": null,
+     "enum": null
+    }
+   }
+  },
+  "suppressedMessagesData": {
+   "fields": {
+    "messageCodes": {
+     "type": "array",
+     "access": null,
+     "enum": null
+    }
+   }
+  },
+  "surveillanceEvent": {
+   "fields": {
+    "device": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "deviceName": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "location": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "timestamp": {
+     "type": "integer",
+     "access": null,
+     "enum": null
+    },
+    "triggerId": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "type": {
+     "type": "enum",
+     "access": null,
+     "enum": [
+      "ALARM_MUTED",
+      "ALARM_OFF",
+      "HIGH_PRIORITY_ALARM",
+      "INTRUSION_CAMERA_GLASS_BREAK_DETECTION",
+      "INTRUSION_CAMERA_MOTION_DETECTION",
+      "INTRUSION_MOTION_DETECTION",
+      "INTRUSION_SHUTTER_CONTACT",
+      "INTRUSION_VIBRATION_DETECTION",
+      "SABOTAGE",
+      "SHADING_LEVEL_CHANGED",
+      "SMOKE_CO_ALARM",
+      "SMOKE_LIGHT",
+      "SMOKE_PRIMARY",
+      "SMOKE_SECONDARY",
+      "WATER_ALARM",
+      "WATER_LEAKAGE_STOPPED"
+     ]
+    }
+   }
+  },
+  "surveillanceIncident": {
+   "fields": {
+    "id": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "location": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "locationId": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "time": {
+     "type": "integer",
+     "access": null,
+     "enum": null
+    },
+    "triggerName": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "type": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    }
+   }
+  },
+  "switchStateSwitchPointValue": {
+   "fields": {
+    "switchState": {
+     "type": "enum",
+     "access": null,
+     "enum": [
+      "OFF",
+      "ON"
+     ]
+    }
+   }
+  },
+  "systemAvailabilityState": {
+   "fields": {
+    "available": {
+     "type": "boolean",
+     "access": null,
+     "enum": null
+    }
+   }
+  },
+  "systemState": {
+   "fields": {
+    "activeConfigurationProfile": {
+     "type": "object",
+     "access": null,
+     "enum": null
+    },
+    "alarmState": {
+     "type": "object",
+     "access": null,
+     "enum": null
+    },
+    "armingState": {
+     "type": "object",
+     "access": null,
+     "enum": null
+    },
+    "securityGapState": {
+     "type": "object",
+     "access": null,
+     "enum": null
+    },
+    "systemAvailability": {
+     "type": "object",
+     "access": null,
+     "enum": null
+    }
+   }
+  },
+  "systempassword": {
+   "fields": {
+    "password": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    }
+   }
+  },
+  "temperatureLevelSwitchPointValue": {
+   "fields": {
+    "temperatureLevel": {
+     "type": "enum",
+     "access": null,
+     "enum": [
+      "COMFORT",
+      "ECO"
+     ]
+    }
+   }
+  },
+  "temperatureSwitchPointValue": {
+   "fields": {
+    "temperature": {
+     "type": "number",
+     "access": null,
+     "enum": null
+    }
+   }
+  },
+  "unifiedId": {
+   "fields": {
+    "iconId": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "id": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "name": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "type": {
+     "type": "enum",
+     "access": null,
+     "enum": [
+      "DEVICE",
+      "SCENARIO"
+     ]
+    },
+    "typeV2": {
+     "type": "enum",
+     "access": null,
+     "enum": [
+      "AUTOMATION",
+      "DEVICE",
+      "SCENARIO"
+     ]
+    }
+   }
+  },
+  "userDefinedState": {
+   "fields": {
+    "deleted": {
+     "type": "boolean",
+     "access": null,
+     "enum": null
+    },
+    "id": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "name": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "state": {
+     "type": "boolean",
+     "access": null,
+     "enum": null
+    }
+   }
+  },
+  "ventilationDevice": {
+   "fields": {
+    "active": {
+     "type": "boolean",
+     "access": null,
+     "enum": null
+    },
+    "deviceId": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    }
+   }
+  },
+  "waterAlarmIncident": {
+   "fields": {
+    "deviceId": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "roomName": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "timestamp": {
+     "type": "integer",
+     "access": null,
+     "enum": null
+    }
+   }
+  },
+  "waterAlarmSystemConfiguration": {
+   "fields": {
+    "videoActuatorsActive": {
+     "type": "boolean",
+     "access": null,
+     "enum": null
+    },
+    "visualActuatorsActive": {
+     "type": "boolean",
+     "access": null,
+     "enum": null
+    }
+   }
+  },
+  "waterAlarmSystemState": {
+   "fields": {
+    "alarmCaseId": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "available": {
+     "type": "boolean",
+     "access": "r",
+     "enum": null
+    },
+    "firstIncident": {
+     "type": "object",
+     "access": null,
+     "enum": null
+    },
+    "state": {
+     "type": "enum",
+     "access": "r",
+     "enum": [
+      "ALARM_MUTED",
+      "ALARM_OFF",
+      "WATER_ALARM"
+     ]
+    },
+    "videoActuatorsAvailable": {
+     "type": "boolean",
+     "access": null,
+     "enum": null
+    },
+    "visualActuatorsAvailable": {
+     "type": "boolean",
+     "access": null,
+     "enum": null
+    }
+   }
+  },
+  "wizardEvent": {
+   "fields": {}
+  },
+  "yellow": {
+   "fields": {
+    "lights": {
+     "type": "object",
+     "access": null,
+     "enum": null
+    }
+   }
+  },
+  "zigbeeChannelInformation": {
+   "fields": {
+    "activeChannel": {
+     "type": "object",
+     "access": null,
+     "enum": null
+    },
+    "supportedChannels": {
+     "type": "array",
+     "access": null,
+     "enum": null
+    }
+   }
+  },
+  "zigbeeRoutingInformation": {
+   "fields": {
+    "aggregatedQuality": {
+     "type": "enum",
+     "access": null,
+     "enum": [
+      "BAD",
+      "DEVICE_NOT_INITIALIZED",
+      "GOOD",
+      "MEDIUM",
+      "NOT_SUPPORTED",
+      "NO_CONNECTION"
+     ]
+    },
+    "device": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "deviceId": {
+     "type": "string",
+     "access": null,
+     "enum": null
+    },
+    "quality": {
+     "type": "enum",
+     "access": null,
+     "enum": [
+      "BAD",
+      "DEVICE_NOT_INITIALIZED",
+      "GOOD",
+      "MEDIUM",
+      "NOT_SUPPORTED",
+      "NO_CONNECTION"
+     ]
+    },
+    "route": {
+     "type": "array",
+     "access": null,
+     "enum": null
+    }
+   }
+  }
+ },
+ "endpoints": [
+  "DELETE /amazon_a2a_linking/services/deactivate",
+  "DELETE /automation/rules/{id}",
+  "DELETE /clients/{id}",
+  "DELETE /climate/schedule/{id}/{id}",
+  "DELETE /devices/{id}",
+  "DELETE /energysnapshots/{id}/{id}",
+  "DELETE /heatsurplus/configurations/{id}",
+  "DELETE /keypads/code",
+  "DELETE /messages/{id}",
+  "DELETE /multiswitch/pinservices/{id}",
+  "DELETE /rooms/{id}",
+  "DELETE /rootdevices",
+  "DELETE /rootdevices/halt",
+  "DELETE /scenarios/{id}",
+  "DELETE /schedule/{id}/{id}",
+  "DELETE /userdefinedstates/{id}",
+  "GET /accesscontrol/accesscontroller",
+  "GET /airquality/airpurityguardian",
+  "GET /airquality/comfortzone/templates/{id}",
+  "GET /amazon_a2a_linking/services/status",
+  "GET /amazon_a2a_linking/services/urls",
+  "GET /applinks",
+  "GET /automation/availableActionTypes",
+  "GET /automation/availableConditionTypes",
+  "GET /automation/availableTriggerTypes",
+  "GET /automation/rules",
+  "GET /automation/rules/search",
+  "GET /automation/rules/{id}",
+  "GET /claim",
+  "GET /clients",
+  "GET /clients/{id}",
+  "GET /climate/heatingcircuit/configuration/{id}",
+  "GET /climate/heatingsystem/overview/{id}",
+  "GET /climate/hydraulicbalancing",
+  "GET /climate/hydraulicbalancing/{id}",
+  "GET /climate/schedule/{id}/{id}",
+  "GET /climate/temperaturedropservice",
+  "GET /climate/temperaturedropservice/{id}",
+  "GET /climate/templates/{id}",
+  "GET /cloud/cameras",
+  "GET /cloud/cameras/access",
+  "GET /cloud/cameras/{id}/local",
+  "GET /cloud/cameras/{id}/remote",
+  "GET /cloud/emergencyplus/access",
+  "GET /cloud/events",
+  "GET /configuration/availableTimeZones",
+  "GET /configuration/locale",
+  "GET /configuration/location",
+  "GET /configuration/timezone",
+  "GET /device-discovery/{id}",
+  "GET /devicemanagement/firmware/{id}",
+  "GET /devicemanagement/pairing/onvif",
+  "GET /devices",
+  "GET /devices/{id}",
+  "GET /devices/{id}/services",
+  "GET /devices/{id}/services/{id}",
+  "GET /devices/{id}/services/{id}/state",
+  "GET /doors-windows/openwindows",
+  "GET /emergencyplus/cases/{id}",
+  "GET /emergencyplus/license/{id}",
+  "GET /emergencyplus/state",
+  "GET /energysnapshots/{id}",
+  "GET /geofencing",
+  "GET /heatsurplus/configurations",
+  "GET /heatsurplus/status",
+  "GET /historicdata/page/{id}",
+  "GET /homekit/services/initialized",
+  "GET /homekit/services/payload",
+  "GET /homekit/services/status",
+  "GET /information",
+  "GET /intrusion/endpoints/alarm/actuators",
+  "GET /intrusion/endpoints/alarm/triggers",
+  "GET /intrusion/endpoints/reminder/actuators",
+  "GET /intrusion/profiles",
+  "GET /intrusion/profiles/{id}",
+  "GET /intrusion/states/profiles",
+  "GET /intrusion/states/system",
+  "GET /keypads/availableKeypadActionPlugins",
+  "GET /keypads/code",
+  "GET /keypads/{id}/automations",
+  "GET /keypads/{id}/configuration",
+  "GET /lighting/lights",
+  "GET /lighting/lights/{id}",
+  "GET /matter/bridge/services/commissioningmode",
+  "GET /matter/bridge/services/fabrics",
+  "GET /matter/bridge/services/pairinginformation",
+  "GET /matter/bridge/services/restartcommissioning",
+  "GET /matter/bridge/services/status",
+  "GET /messages",
+  "GET /messages/suppressed/{id}",
+  "GET /messages/{id}",
+  "GET /motionlights",
+  "GET /multiswitch/pinservices/{id}",
+  "GET /protectplus/device-info",
+  "GET /protectplus/eligible-devices-info",
+  "GET /public/information",
+  "GET /public/information/supportedFeatures",
+  "GET /relay/boiler",
+  "GET /relay/boiler/rooms",
+  "GET /relay/boiler/trvs",
+  "GET /relay/boiler/{id}/rooms",
+  "GET /remoteAccessCode",
+  "GET /roomclimatecontrol/roomControlMode",
+  "GET /rooms",
+  "GET /rooms/{id}",
+  "GET /scenarios",
+  "GET /scenarios/{id}",
+  "GET /schedule/meta",
+  "GET /schedule/templates/{id}",
+  "GET /schedule/{id}",
+  "GET /schedule/{id}/all",
+  "GET /services",
+  "GET /smoke/configuration",
+  "GET /smoke/endpoints/alarm/actuators/groups",
+  "GET /smoke/states/system",
+  "GET /states/profiles/{id}/reminder",
+  "GET /subscription/android+webshop",
+  "GET /system/password/resetMode",
+  "GET /thermostat/regulation/{id}/config",
+  "GET /time/astro",
+  "GET /userdefinedstates",
+  "GET /userdefinedstates/{id}",
+  "GET /userdefinedstates/{id}/state",
+  "GET /wateralarm",
+  "GET /wateralarm/configuration",
+  "GET /yale/smartlocks",
+  "GET /zigbee/channelConfiguration",
+  "GET /zigbee/routinginfo/{id}",
+  "POST /amazon_a2a_linking/services/activate",
+  "POST /automation/rules",
+  "POST /automation/rules/search",
+  "POST /claim",
+  "POST /clients",
+  "POST /climate/schedule/{id}",
+  "POST /devices",
+  "POST /devices/{id}/services/{id}/operation/{id}",
+  "POST /emergencyplus/cases/connection-test",
+  "POST /emergencyplus/cases/{id}/deescalate",
+  "POST /emergencyplus/license/{id}/update",
+  "POST /intrusion/actions/actuators/activate_group",
+  "POST /intrusion/actions/actuators/deactivate_group",
+  "POST /intrusion/actions/arm",
+  "POST /intrusion/actions/disarm",
+  "POST /intrusion/actions/mute",
+  "POST /intrusion/profiles/{id}/reset",
+  "POST /keypads/{id}/configuration/preview",
+  "POST /messages/batchDelete",
+  "POST /messages/suppressed/{id}",
+  "POST /pairing/k40/search/{id}",
+  "POST /rooms",
+  "POST /rootdevices/reboot",
+  "POST /rootdevices/startSoftwareUpdate",
+  "POST /rootdevices/uploadLogs",
+  "POST /scenarios",
+  "POST /scenarios/{id}/triggers",
+  "POST /schedule/{id}",
+  "POST /subscription/verify-receipt",
+  "POST /userdefinedstates",
+  "POST /wateralarm/actions/mute",
+  "PUT /accesscontrol/accesscontroller/{id}",
+  "PUT /airquality/airpurityguardian/{id}",
+  "PUT /airquality/comfortzone/templates/{id}/custom",
+  "PUT /automation/rules/{id}",
+  "PUT /automation/rules/{id}/trigger",
+  "PUT /clients/{id}",
+  "PUT /climate/heatingcircuit/configuration/{id}",
+  "PUT /climate/hydraulicbalancing/{id}",
+  "PUT /climate/roomcontrol/away/end",
+  "PUT /climate/schedule/{id}",
+  "PUT /climate/schedule/{id}/{id}/activate",
+  "PUT /climate/temperaturedropservice/{id}",
+  "PUT /configuration/locale",
+  "PUT /configuration/location",
+  "PUT /configuration/timezone",
+  "PUT /devicemanagement/firmware/{id}/activate",
+  "PUT /devices/{id}",
+  "PUT /devices/{id}/services/{id}/state",
+  "PUT /energysnapshots/{id}",
+  "PUT /geofencing/{id}",
+  "PUT /geofencing/{id}/clients/zone-status",
+  "PUT /geofencing/{id}/clients/{id}",
+  "PUT /geofencing/{id}/zoneConfigurations",
+  "PUT /heatsurplus/configurations",
+  "PUT /heatsurplus/status",
+  "PUT /homekit/services/activate",
+  "PUT /homekit/services/deactivate",
+  "PUT /intrusion/profiles/{id}",
+  "PUT /keypads/code",
+  "PUT /keypads/{id}/configuration",
+  "PUT /matter/bridge/services/activate",
+  "PUT /matter/bridge/services/deactivate",
+  "PUT /motiondetectors/{id}/sensors/illuminance/enable",
+  "PUT /motionlights/{id}",
+  "PUT /multiswitch/pinservices/{id}",
+  "PUT /relay/boiler/trvs",
+  "PUT /relay/boiler/{id}/enabled",
+  "PUT /relay/boiler/{id}/room",
+  "PUT /relay/boiler/{id}/rooms",
+  "PUT /roomclimatecontrol/roomControlMode",
+  "PUT /rooms/{id}",
+  "PUT /scenarios/{id}",
+  "PUT /schedule/copy",
+  "PUT /schedule/{id}",
+  "PUT /schedule/{id}/{id}/activate",
+  "PUT /smoke/configuration",
+  "PUT /smoke/configuration/reset",
+  "PUT /subscription/android",
+  "PUT /system/password",
+  "PUT /system/password/reset",
+  "PUT /system/password/resetMode",
+  "PUT /thermostat/regulation/{id}/config",
+  "PUT /userdefinedstates/{id}",
+  "PUT /userdefinedstates/{id}/state",
+  "PUT /wateralarm/actions/mute",
+  "PUT /wateralarm/configuration",
+  "PUT /wizard/device/pairing",
+  "PUT /zigbee/channelConfiguration"
+ ]
+}

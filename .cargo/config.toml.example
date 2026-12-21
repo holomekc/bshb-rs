@@ -1,0 +1,13 @@
+# Copy to .cargo/config.toml (untracked) to share one build directory between worktrees.
+[build]
+target-dir = "D:/git/bshb-rs-target"
+incremental = false
+
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = false
+
+[alias]
+xtask = "run --package xtask --"

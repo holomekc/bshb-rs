@@ -1,0 +1,13 @@
+[package]
+name = "bosch-smart-home-bridge"
+description = "Client for the local API of the Bosch Smart Home Controller (pairing, REST, long polling)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+
+[lints]
+workspace = true

@@ -1,0 +1,11 @@
+/target
+# Local build settings (shared target dir), see .cargo/config.toml.example
+/.cargo/config.toml
+# Raw recordings from a real controller before sanitizing; never commit
+/recordings/
+*.pem
+!crates/**/tests/data/*.pem
+.env
+
+# Personal notes for Claude Code
+CLAUDE.local.md
