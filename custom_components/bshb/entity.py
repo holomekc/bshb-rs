@@ -73,6 +73,13 @@ class BshbEntity(Entity):
         return self._hub.available(self._device_id)
 
     @property
+    def extra_state_attributes(self) -> dict[str, Any] | None:
+        """Details the library describes (e.g. the list of controller messages)."""
+        if not self._description["has_attributes"]:
+            return None
+        return self._hub.hub.attributes(self._key)
+
+    @property
     def _value(self) -> Value:
         return self._hub.value(self._key)
 

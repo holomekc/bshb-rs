@@ -47,4 +47,10 @@ PLATFORMS: Final = [
     Platform.SELECT,
     Platform.SENSOR,
     Platform.SWITCH,
+    Platform.UPDATE,
 ]
+
+# Entity service of climate entities: hold a temperature for a while, then follow the schedule.
+SERVICE_SET_TEMPORARY_TEMPERATURE: Final = "set_temporary_temperature"
+ATTR_DURATION: Final = "duration"
+ATTR_UNTIL: Final = "until"

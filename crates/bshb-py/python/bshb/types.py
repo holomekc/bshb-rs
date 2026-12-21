@@ -10,6 +10,7 @@ __all__ = [
     "CoverFeatures",
     "CoverValue",
     "Device",
+    "DeviceTrigger",
     "EntityDescription",
     "EventFeatures",
     "EventValue",
@@ -18,7 +19,10 @@ __all__ = [
     "LightValue",
     "NoFeatures",
     "Platform",
+    "RepairIssue",
     "Snapshot",
+    "TemporaryTemperature",
+    "UpdateValue",
     "Value",
 ]
 
@@ -34,6 +38,7 @@ Platform = Literal[
     "select",
     "sensor",
     "switch",
+    "update",
 ]
 
 
@@ -119,6 +124,8 @@ class EntityDescription(TypedDict):
     step: float | None
     sources: list[str]
     features: Features
+    has_attributes: bool
+    """The entity has extra state attributes (`Hub.attributes`)."""
 
 
 class Snapshot(TypedDict):
@@ -153,15 +160,54 @@ class EventValue(TypedDict):
     id: str
 
 
-Value = None | bool | float | str | ClimateValue | CoverValue | LightValue | EventValue
+class UpdateValue(TypedDict):
+    installed_version: str | None
+    latest_version: str | None
+    """Equals `installed_version` when no update is available."""
+    in_progress: bool
+
+
+Value = (
+    None | bool | float | str | ClimateValue | CoverValue | LightValue | EventValue | UpdateValue
+)
 """An entity value: `None` if unknown; `str` for options, timestamps and alarm states."""
+
+
+class TemporaryTemperature(TypedDict):
+    """Value of `set_temporary_temperature`: hold `temperature` until `until` (RFC 3339 with
+    offset, e.g. `2026-12-21T18:00:00+01:00`), then return to the schedule."""
+
+    temperature: float
+    until: str
 
 
 class Command(TypedDict):
     """A command: `turn_on`, `turn_off`, `press`, `set_value`, `select_option`,
     `set_temperature`, `set_hvac_mode`, `set_preset_mode`, `arm_home`, `arm_away`,
     `arm_custom_bypass`, `disarm`, `open_cover`, `close_cover`, `stop_cover`,
-    `set_cover_position` or `light_on` (value: `brightness`, `color_temp_kelvin`, `rgb`)."""
+    `set_cover_position`, `light_on` (value: `brightness`, `color_temp_kelvin`, `rgb`),
+    `install` (update entities) or `set_temporary_temperature` (climate entities, value: a
+    `TemporaryTemperature`)."""
 
     command: str
     value: NotRequired[Any]
+
+
+class RepairIssue(TypedDict):
+    """A controller message as Home Assistant repair issue; `id` is stable."""
+
+    id: str
+    translation_key: str
+    """Key under `issues.` of the translations."""
+    translation_placeholders: dict[str, str]
+    severity: Literal["critical", "error", "warning"]
+
+
+class DeviceTrigger(TypedDict):
+    """A device automation trigger, fired by the event entity `entity` (a unique id) when
+    its event has `event_type`."""
+
+    entity: str
+    type: str
+    subtype: str
+    event_type: str

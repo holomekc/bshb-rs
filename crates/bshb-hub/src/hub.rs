@@ -221,7 +221,12 @@ impl Hub {
             .find(|issue| issue.id == issue_id)
             .ok_or_else(|| HubError::UnknownIssue(issue_id.to_owned()))?
             .fix;
-        self.send(vec![fix]).await
+        self.send(vec![fix]).await?;
+        // The controller does not always report the deletion: forget the message now, so the
+        // issue does not come back with the next update.
+        lock(&self.shared.installation)
+            .apply(&serde_json::json!({"@type": "message", "id": issue_id, "deleted": true}));
+        Ok(())
     }
 
     async fn send(&self, requests: Vec<Command>) -> Result<(), HubError> {

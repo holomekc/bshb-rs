@@ -12,7 +12,7 @@ Goal: expose controller-level features in HA (both MQTT and native): open window
 - [ ] Heating: next setpoint + next change sensors, schedule select per room (`/schedule/meta`), away mode switch, temporary temperature with duration (native: entity service; MQTT: JSON command topic).
 - [ ] Automations (`/automation/rules`): enable switch + trigger button per rule; presence simulation switch; motion lights switch; heat surplus, air purity guardian, boiler relay, temperature drop service where present (tolerant when absent: 404/503 = feature missing).
 - [ ] Device triggers for keypads/universal switches (native `device_trigger`, MQTT `device_automation` discovery).
-- [ ] Native only: zeroconf discovery in the config flow; energy history of power meters imported as long-term statistics.
+- [x] Native only: zeroconf discovery in the config flow.
 - [ ] Full check green; live check at the reference installation for everything it has (no writes that change alarm, firmware, reboot or heating there).
 
 ## Steps
@@ -20,7 +20,7 @@ Goal: expose controller-level features in HA (both MQTT and native): open window
 2. [x] control room: merge native integration branch (plan 001), then contracts for steps 3–4.
 3. [x] hass: extend `bshb-hub` with the system layer (fetch `system_sources()`, apply poll `@type` events, expose system entities/values/commands) so there is one runtime.
 3b. [x] mqtt: move the bridge onto `bshb-hub` (drop its own cache/refresh engine), then new platforms `update`, `device_automation`, temporary-temperature topic.
-4. [ ] hass: wire system layer (fix climate deprecations: native_* temperature attributes; bshb-py API, repairs, entity service, zeroconf, device triggers, statistics import).
+4. [x] hass: wire system layer (fix climate deprecations: native_* temperature attributes; bshb-py API, repairs, entity service, zeroconf, device triggers, statistics import).
 5. [ ] control room: full check, review, live check, flow:cleanup.
 
 ## Decisions
@@ -31,7 +31,7 @@ Goal: expose controller-level features in HA (both MQTT and native): open window
 - Temporary temperature in both: native entity service `bshb.set_temporary_temperature`; MQTT via a JSON command topic `…/temporary/set` `{"temperature":…,"duration":…}` (+ schedule select, away switch).
 - One runtime: `bshb-hub` is the only controller runtime (snapshot, system sources, long poll, commands); bridge and Python binding both sit on it.
 - No geofencing: the reference controller does not offer it; no code for features we cannot run.
-- Energy backfill only native (recorder statistics); MQTT cannot import history.
+- No energy backfill: the controller API has no counter history to import; the helpers were removed.
 - Live checks are read-only for alarm, firmware, reboot, heating schedules; a harmless config switch may be toggled and restored.
 - [x] Live follow-ups: counts render as `0`, message/incident timestamps RFC 3339.
 - [ ] Open: MQTT entity ids of the temperature-drop switches come out as `switch.<room>_<room>_temperaturabsenkung…` although name (`Temperaturabsenkung bei offenem Fenster`) and device (`<room>`) are right — find why HA doubles the room.

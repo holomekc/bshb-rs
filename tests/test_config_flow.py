@@ -2,11 +2,16 @@
 
 from __future__ import annotations
 
+from ipaddress import ip_address
+from typing import Any
+
+import bshb
 from bshb.testing import FakeController
-from homeassistant.config_entries import SOURCE_USER
+from homeassistant.config_entries import SOURCE_USER, SOURCE_ZEROCONF
 from homeassistant.const import CONF_HOST
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResult, FlowResultType
+from homeassistant.helpers.service_info.zeroconf import ZeroconfServiceInfo
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
@@ -227,3 +232,81 @@ async def test_reauth_while_unreachable_still_offers_pairing(
     fake.set_reachable(False)
     result = await loaded.start_reauth_flow(hass)
     assert result["type"] is FlowResultType.MENU
+
+
+DISCOVERED = "192.0.2.10"
+
+
+def _discovery(
+    name: str = "Bosch SHC [00-00-00-00-00-01]._http._tcp.local.",
+) -> ZeroconfServiceInfo:
+    return ZeroconfServiceInfo(
+        ip_address=ip_address(DISCOVERED),
+        ip_addresses=[ip_address(DISCOVERED)],
+        port=80,
+        hostname="shc000000000001.local.",
+        type="_http._tcp.local.",
+        name=name,
+        properties={},
+    )
+
+
+@pytest.fixture
+def discovered_is_fake(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The discovered address reaches the fake controller (fakes only answer at .invalid)."""
+    real = bshb.public_information
+
+    async def public_information(host: str, **kwargs: Any) -> dict[str, Any]:
+        return await real(HOST if host == DISCOVERED else host, **kwargs)
+
+    monkeypatch.setattr(bshb, "public_information", public_information)
+
+
+@pytest.mark.usefixtures("discovered_is_fake")
+async def test_zeroconf_prefills_the_host(hass: HomeAssistant, fake: FakeController) -> None:
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": SOURCE_ZEROCONF}, data=_discovery()
+    )
+    assert result["type"] is FlowResultType.FORM
+    assert result["step_id"] == "user"
+    schema = result["data_schema"]
+    assert schema is not None
+    suggested = {str(key): key.description for key in schema.schema}
+    assert suggested[CONF_HOST] == {"suggested_value": DISCOVERED}
+    # The user confirms (here: the fake's address) and pairs as usual.
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {CONF_HOST: HOST, CONF_VERIFY_CERTIFICATE: True}
+    )
+    assert result["type"] is FlowResultType.MENU
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {"next_step_id": "pair"}
+    )
+    assert result["step_id"] == "pair"
+
+
+@pytest.mark.usefixtures("discovered_is_fake")
+async def test_zeroconf_updates_a_configured_controller(
+    hass: HomeAssistant, fake: FakeController, entry: MockConfigEntry
+) -> None:
+    entry.add_to_hass(hass)
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": SOURCE_ZEROCONF}, data=_discovery()
+    )
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == "already_configured"
+    assert entry.data[CONF_HOST] == DISCOVERED
+
+
+@pytest.mark.usefixtures("discovered_is_fake")
+async def test_zeroconf_ignores_other_devices(hass: HomeAssistant, fake: FakeController) -> None:
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": SOURCE_ZEROCONF}, data=_discovery("Printer._http._tcp.local.")
+    )
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == "not_a_controller"
+    fake.set_reachable(False)
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": SOURCE_ZEROCONF}, data=_discovery()
+    )
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == "cannot_connect"

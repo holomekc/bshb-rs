@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import datetime, timedelta
 from typing import TYPE_CHECKING, Any
 
 from homeassistant.components.climate import (
@@ -12,11 +13,15 @@ from homeassistant.components.climate import (
     HVACMode,
 )
 from homeassistant.const import ATTR_TEMPERATURE, UnitOfTemperature
+from homeassistant.exceptions import ServiceValidationError
+from homeassistant.util import dt as dt_util
+from homeassistant.util.unit_conversion import TemperatureConverter
 
+from .const import DOMAIN
 from .entity import BshbEntity
 
 if TYPE_CHECKING:
-    from bshb.types import EntityDescription
+    from bshb.types import EntityDescription, TemporaryTemperature
     from homeassistant.core import HomeAssistant
     from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
@@ -44,8 +49,14 @@ def _enum[T: (HVACMode, HVACAction)](kind: type[T], value: object) -> T | None:
 
 
 class BshbClimate(BshbEntity, ClimateEntity):
-    """A room climate control."""
+    """A room climate control.
 
+    Home Assistant 2026.12 reads the `native_` temperature names and reports entities that
+    provide only the old ones; older versions read only the old ones, which forward here.
+    Drop the old names once the integration requires 2026.12.
+    """
+
+    _attr_native_temperature_unit = UnitOfTemperature.CELSIUS
     _attr_temperature_unit = UnitOfTemperature.CELSIUS
 
     def __init__(self, entry: BshbConfigEntry, description: EntityDescription) -> None:
@@ -69,17 +80,29 @@ class BshbClimate(BshbEntity, ClimateEntity):
             supported |= ClimateEntityFeature.TURN_OFF | ClimateEntityFeature.TURN_ON
         self._attr_supported_features = supported
 
-    @property
-    def current_temperature(self) -> float | None:
-        """Measured room temperature."""
-        value = self._dict().get("current_temperature")
+    def _temperature(self, key: str) -> float | None:
+        value = self._dict().get(key)
         return float(value) if isinstance(value, int | float) else None
 
     @property
-    def target_temperature(self) -> float | None:
+    def native_current_temperature(self) -> float | None:
+        """Measured room temperature."""
+        return self._temperature("current_temperature")
+
+    @property
+    def native_target_temperature(self) -> float | None:
         """Set point."""
-        value = self._dict().get("target_temperature")
-        return float(value) if isinstance(value, int | float) else None
+        return self._temperature("target_temperature")
+
+    @property
+    def current_temperature(self) -> float | None:
+        """Measured room temperature (Home Assistant before 2026.12)."""
+        return self.native_current_temperature
+
+    @property
+    def target_temperature(self) -> float | None:
+        """Set point (Home Assistant before 2026.12)."""
+        return self.native_target_temperature
 
     @property
     def hvac_mode(self) -> HVACMode | None:
@@ -103,6 +126,38 @@ class BshbClimate(BshbEntity, ClimateEntity):
             await self.async_set_hvac_mode(mode)
         if (temperature := kwargs.get(ATTR_TEMPERATURE)) is not None:
             await self._async_command({"command": "set_temperature", "value": temperature})
+
+    async def async_set_temporary_temperature(
+        self,
+        temperature: float,
+        duration: timedelta | None = None,
+        until: datetime | None = None,
+    ) -> None:
+        """Hold a temperature for a while, then follow the schedule again.
+
+        `temperature` is in the unit of Home Assistant; `until` without zone is in the
+        zone of Home Assistant.
+        """
+        now = dt_util.now()
+        if until is None:
+            end = now + (duration or timedelta(0))
+        else:
+            end = until if until.tzinfo else until.replace(tzinfo=dt_util.get_default_time_zone())
+        if end <= now:
+            raise ServiceValidationError(
+                translation_domain=DOMAIN,
+                translation_key="end_in_the_past",
+                translation_placeholders={"until": dt_util.as_local(end).isoformat()},
+            )
+        value: TemporaryTemperature = {
+            "temperature": TemperatureConverter.convert(
+                temperature,
+                self.hass.config.units.temperature_unit,
+                UnitOfTemperature.CELSIUS,
+            ),
+            "until": dt_util.as_local(end).replace(microsecond=0).isoformat(),
+        }
+        await self._async_command({"command": "set_temporary_temperature", "value": value})
 
     async def async_set_hvac_mode(self, hvac_mode: HVACMode) -> None:
         """Set the mode."""

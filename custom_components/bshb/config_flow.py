@@ -37,9 +37,14 @@ from .const import (
     REQUEST_TIMEOUT,
 )
 
+# Controllers announce themselves as HTTP service with this name.
+_ZEROCONF_NAME_PREFIX = "bosch shc"
+
 if TYPE_CHECKING:
     import asyncio
     from collections.abc import Mapping
+
+    from homeassistant.helpers.service_info.zeroconf import ZeroconfServiceInfo
 
     from .hub import BshbConfigEntry
 
@@ -147,6 +152,22 @@ class BshbConfigFlow(ConfigFlow, domain=DOMAIN):
             step_id="user",
             data_schema=self.add_suggested_values_to_schema(_USER_SCHEMA, user_input or {}),
             errors=errors,
+        )
+
+    async def async_step_zeroconf(self, discovery_info: ZeroconfServiceInfo) -> ConfigFlowResult:
+        """A controller announced itself: identify it, then ask as for a manual setup."""
+        if not discovery_info.name.lower().startswith(_ZEROCONF_NAME_PREFIX):
+            return self.async_abort(reason="not_a_controller")
+        host = discovery_info.host
+        info, error = await _async_information(host, DEFAULT_VERIFY_CERTIFICATE)
+        if info is None:
+            return self.async_abort(reason=error or "unknown")
+        await self.async_set_unique_id(format_mac(info["macAddress"]))
+        self._abort_if_unique_id_configured(updates={CONF_HOST: host})
+        self.context["title_placeholders"] = {"host": host}
+        return self.async_show_form(
+            step_id="user",
+            data_schema=self.add_suggested_values_to_schema(_USER_SCHEMA, {CONF_HOST: host}),
         )
 
     async def async_step_credentials(

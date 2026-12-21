@@ -73,7 +73,7 @@ async def test_snapshot_and_values(fake: FakeController) -> None:
     snapshot = hub.snapshot()
     assert snapshot["controller"]["id"] == ROOT
     assert snapshot["controller"]["sw_version"] == "10.17.2"
-    assert len(snapshot["devices"]) == 22
+    assert len(snapshot["devices"]) == 23
     platforms = {e["platform"] for e in snapshot["entities"]}
     assert {"sensor", "binary_sensor", "switch", "climate", "button"} <= platforms
     for entity in snapshot["entities"]:
@@ -178,3 +178,113 @@ async def test_connect_errors(fake: FakeController) -> None:
         await bshb.Hub.connect(HOST, certificate)
     with pytest.raises(bshb.UsageError):
         await bshb.Hub.connect(HOST, certificate, timeout=-1)
+
+
+MESSAGE = "00000000-0000-0000-0000-000000000001"
+FIRMWARE = f"{ROOT}_controller_firmware"
+MESSAGES = f"{ROOT}_messages_messages"
+
+
+def with_system(fake_installation: dict[str, Any]) -> dict[str, Any]:
+    """The installation plus system documents: a message and an available update."""
+    fake_installation["information"] = {
+        "version": "10.17.2",
+        "updateState": "UPDATE_AVAILABLE",
+        "availableSoftwareVersion": "10.18.0",
+    }
+    fake_installation["system"] = {
+        "/messages": [
+            {
+                "@type": "message",
+                "id": MESSAGE,
+                "messageCode": {"name": "DEVICE_UNAVAILABLE", "category": "WARNING"},
+                "sourceType": "DEVICE",
+                "sourceId": "hdm:ZigBee:00000000000000a1",
+                "timestamp": 1767225600000,
+                "arguments": {"deviceModel": "PLUG_COMPACT"},
+            }
+        ]
+    }
+    return fake_installation
+
+
+async def test_system_features() -> None:
+    from .conftest import installation
+
+    fake = FakeController(HOST, with_system(installation()))
+    try:
+        hub = await connect()
+        entities = {e["unique_id"]: e for e in hub.snapshot()["entities"]}
+        assert entities[FIRMWARE]["platform"] == "update"
+        assert hub.value(FIRMWARE) == {
+            "installed_version": "10.17.2",
+            "latest_version": "10.18.0",
+            "in_progress": False,
+        }
+        assert entities[MESSAGES]["has_attributes"]
+        attributes = hub.attributes(MESSAGES)
+        assert attributes is not None
+        assert attributes["messages"][0]["code"] == "device_unavailable"
+        assert hub.attributes(GUESTS) == {}
+        assert hub.attributes("unknown") is None
+
+        issues = hub.repair_issues()
+        assert issues == [
+            {
+                "id": MESSAGE,
+                "translation_key": "device_unavailable",
+                "translation_placeholders": {
+                    "category": "warning",
+                    "code": "device_unavailable",
+                    "device": "Desk plug",
+                    "deviceModel": "PLUG_COMPACT",
+                    "source_id": "hdm:ZigBee:00000000000000a1",
+                    "source_type": "device",
+                },
+                "severity": "warning",
+            }
+        ]
+        await hub.fix_issue(MESSAGE)
+        assert fake.requests()[-1] == {
+            "method": "DELETE",
+            "path": f"/smarthome/messages/{MESSAGE}",
+            "body": None,
+        }
+        with pytest.raises(bshb.CommandError):
+            await hub.fix_issue("unknown")
+
+        await hub.command(FIRMWARE, {"command": "install"})
+        assert fake.requests()[-1]["path"] == "/smarthome/rootdevices/startSoftwareUpdate"
+        climate = next(e for e in entities.values() if e["platform"] == "climate")
+        await hub.command(
+            climate["unique_id"],
+            {
+                "command": "set_temporary_temperature",
+                "value": {"temperature": 22.5, "until": "2026-12-21T18:00:00+01:00"},
+            },
+        )
+        request = fake.requests()[-1]
+        assert request["path"].endswith("/operation/startCustomDuration")
+        assert request["body"] == [22.5, "2026-12-21T18:00:00+01:00"]
+        await hub.close()
+    finally:
+        fake.remove()
+
+
+async def test_device_triggers(fake: FakeController) -> None:
+    hub = await connect()
+    keypad = next(
+        e
+        for e in hub.snapshot()["entities"]
+        if e["service_id"] == "Keypad" and e["platform"] == "event"
+    )
+    triggers = hub.device_triggers(keypad["device_id"])
+    assert triggers
+    assert {
+        "entity": keypad["unique_id"],
+        "type": "button_short_press",
+        "subtype": "lower_button",
+        "event_type": "lower_button_press_short",
+    } in triggers
+    assert hub.device_triggers(ROOT) == []
+    await hub.close()

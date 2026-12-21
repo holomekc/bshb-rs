@@ -3,7 +3,7 @@
 from collections.abc import AsyncIterator
 from typing import Any
 
-from bshb.types import Command, Snapshot, Value
+from bshb.types import Command, DeviceTrigger, RepairIssue, Snapshot, Value
 
 __version__: str
 
@@ -85,6 +85,13 @@ class Hub:
     def snapshot(self) -> Snapshot: ...
     def value(self, unique_id: str) -> Value: ...
     def available(self, device_id: str) -> bool: ...
+    def attributes(self, unique_id: str) -> dict[str, Any] | None:
+        """Extra state attributes (empty when the entity has none); `None` if unknown."""
+    def repair_issues(self) -> list[RepairIssue]:
+        """Controller messages as Home Assistant repair issues."""
+    async def fix_issue(self, issue_id: str) -> None:
+        """Deletes the issue's message on the controller."""
+    def device_triggers(self, device_id: str) -> list[DeviceTrigger]: ...
     async def command(self, unique_id: str, command: Command) -> None: ...
     def updates(self) -> UpdateStream: ...
     async def close(self) -> None: ...
@@ -93,7 +100,9 @@ class Hub:
 class FakeController:
     """An in-memory controller, see `bshb.testing`."""
 
-    def __init__(self, host: str, installation: dict[str, Any]) -> None: ...
+    def __init__(self, host: str, installation: dict[str, Any]) -> None:
+        """`installation`: `devices`, `services`, `rooms`, optionally `scenarios`,
+        `userdefinedstates`, `information` and `system` (system source path → document)."""
     @property
     def host(self) -> str: ...
     @property

@@ -18,7 +18,7 @@ from homeassistant.util import dt as dt_util
 from .const import DOMAIN, OFFLINE_ISSUE_DELAY, RELOAD_DELAY
 
 if TYPE_CHECKING:
-    from bshb.types import Command, EntityDescription, Snapshot, Value
+    from bshb.types import Command, EntityDescription, RepairIssue, Snapshot, Value
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -41,6 +41,46 @@ type BshbConfigEntry = ConfigEntry[BshbRuntime]
 def offline_issue_id(entry: ConfigEntry) -> str:
     """Repair issue raised while the controller has been unreachable for long."""
     return f"controller_offline_{entry.entry_id}"
+
+
+def message_issue_prefix(entry: ConfigEntry) -> str:
+    """Prefix of the repair issues of the entry's controller messages."""
+    return f"message_{entry.entry_id}_"
+
+
+_SEVERITY = {
+    "critical": ir.IssueSeverity.CRITICAL,
+    "error": ir.IssueSeverity.ERROR,
+    "warning": ir.IssueSeverity.WARNING,
+}
+
+
+@callback
+def async_sync_message_issues(
+    hass: HomeAssistant, entry: ConfigEntry, issues: list[RepairIssue]
+) -> None:
+    """Make the entry's message issues match `issues`: create new ones, delete gone ones."""
+    prefix = message_issue_prefix(entry)
+    wanted = {f"{prefix}{issue['id']}": issue for issue in issues}
+    registered = {
+        issue_id
+        for domain, issue_id in ir.async_get(hass).issues
+        if domain == DOMAIN and issue_id.startswith(prefix)
+    }
+    for issue_id in registered - wanted.keys():
+        ir.async_delete_issue(hass, DOMAIN, issue_id)
+    for issue_id, issue in wanted.items():
+        # Creating an existing issue only updates it (and keeps a dismissal).
+        ir.async_create_issue(
+            hass,
+            DOMAIN,
+            issue_id,
+            is_fixable=True,
+            severity=_SEVERITY.get(issue["severity"], ir.IssueSeverity.WARNING),
+            translation_key=issue["translation_key"],
+            translation_placeholders=issue["translation_placeholders"],
+            data={"entry_id": entry.entry_id, "message_id": issue["id"]},
+        )
 
 
 def _offline_since(hass: HomeAssistant) -> dict[str, datetime]:
@@ -142,6 +182,10 @@ class BshbHub:
         except bshb.BshbError as err:
             _LOGGER.debug("Closing the controller session failed: %s", err)
 
+    async def async_fix_issue(self, message_id: str) -> None:
+        """Delete a message on the controller (fixing its repair issue)."""
+        await self.hub.fix_issue(message_id)
+
     async def async_command(self, unique_id: str, command: Command) -> None:
         """Send a command; the new state arrives as update."""
         try:
@@ -169,6 +213,7 @@ class BshbHub:
         if update.structure_changed:
             _LOGGER.info("Devices of %s changed, reloading", self._entry.title)
             self._schedule_reload()
+        async_sync_message_issues(self._hass, self._entry, self.hub.repair_issues())
         self.refreshed = update.refreshed
         try:
             if update.online != self.online:

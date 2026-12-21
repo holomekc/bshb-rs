@@ -3,8 +3,11 @@
     "abort": {
       "already_configured": "Dieser Controller ist bereits eingerichtet.",
       "already_in_progress": "Dieser Controller wird bereits eingerichtet.",
+      "cannot_connect": "Verbindung zum gefundenen Controller fehlgeschlagen.",
+      "not_a_controller": "Das gefundene Gerät ist kein Bosch Smart Home Controller.",
       "reauth_successful": "Der Controller akzeptiert das neue Client-Zertifikat.",
       "reconfigure_successful": "Die neue Adresse funktioniert.",
+      "tls_error": "Die sichere Verbindung zum gefundenen Controller ist fehlgeschlagen.",
       "unknown": "Unerwarteter Fehler",
       "wrong_controller": "Unter dieser Adresse antwortet ein anderer Controller."
     },
@@ -17,6 +20,7 @@
       "tls_error": "Die sichere Verbindung zum Controller ist fehlgeschlagen. Wenn sein Zertifikat nicht vertrauenswürdig ist, schalte die Zertifikatsprüfung aus.",
       "unknown": "Unerwarteter Fehler"
     },
+    "flow_title": "Bosch Smart Home Controller ({host})",
     "progress": {
       "press_button": "Drücke die Taste vorne am Controller unter {host}, bis seine Lichter blinken. Es wird bis zu zwei Minuten gewartet."
     },
@@ -82,6 +86,20 @@
         "description": "Funktioniert neben der Bosch-SHC-Integration von Home Assistant; beide können für denselben Controller eingerichtet sein.",
         "title": "Mit dem Bosch Smart Home Controller verbinden"
       }
+    }
+  },
+  "device_automation": {
+    "trigger_subtype": {
+      "lower_button": "Untere Taste",
+      "lower_left_button": "Untere linke Taste",
+      "lower_right_button": "Untere rechte Taste",
+      "upper_button": "Obere Taste",
+      "upper_left_button": "Obere linke Taste",
+      "upper_right_button": "Obere rechte Taste"
+    },
+    "trigger_type": {
+      "button_long_press": "„{subtype}“ gehalten",
+      "button_short_press": "„{subtype}“ gedrückt"
     }
   },
   "entity": {
@@ -559,6 +577,9 @@
     "command_invalid": {
       "message": "Der Befehl wird nicht unterstützt: {error}"
     },
+    "end_in_the_past": {
+      "message": "Das Ende {until} liegt in der Vergangenheit."
+    },
     "invalid_certificate": {
       "message": "Das gespeicherte Client-Zertifikat kann nicht gelesen werden."
     },
@@ -567,9 +588,21 @@
     }
   },
   "issues": {
+    "controller_message": {
+      "description": "Der Controller meldet {code} ({category}) für {device}. Das Beheben löscht die Meldung auf dem Controller.",
+      "title": "Controller-Meldung: {code}"
+    },
     "controller_offline": {
       "description": "Home Assistant erreicht den Controller {title} seit einer Weile nicht: {error}\n\nPrüfe, ob er Strom hat und mit dem Netzwerk verbunden ist. Die Integration verbindet sich von selbst wieder.",
       "title": "{title} ist nicht erreichbar"
+    },
+    "device_unavailable": {
+      "description": "{device} ist für den Controller nicht erreichbar. Prüfe Stromversorgung oder Batterien; das Beheben löscht die Meldung auf dem Controller.",
+      "title": "Gerät nicht erreichbar: {device}"
+    },
+    "intrusion_alarm": {
+      "description": "Die Einbruchmeldeanlage hat Alarm ausgelöst. Das Beheben löscht die Meldung auf dem Controller.",
+      "title": "Einbruchalarm"
     }
   },
   "options": {
@@ -583,6 +616,26 @@
         },
         "title": "Optionen"
       }
+    }
+  },
+  "services": {
+    "set_temporary_temperature": {
+      "description": "Hält eine Temperatur für eine Weile; danach folgt der Raum wieder seinem Zeitplan.",
+      "fields": {
+        "duration": {
+          "description": "Wie lange die Temperatur gehalten wird. Entweder Dauer oder Ende angeben.",
+          "name": "Dauer"
+        },
+        "temperature": {
+          "description": "Zu haltende Temperatur.",
+          "name": "Temperatur"
+        },
+        "until": {
+          "description": "Wann der Zeitplan wieder gilt. Entweder Dauer oder Ende angeben.",
+          "name": "Bis"
+        }
+      },
+      "name": "Temporäre Temperatur setzen"
     }
   }
 }

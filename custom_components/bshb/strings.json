@@ -1,5 +1,6 @@
 {
   "config": {
+    "flow_title": "Bosch Smart Home Controller ({host})",
     "step": {
       "user": {
         "title": "Connect to the Bosch Smart Home Controller",
@@ -81,7 +82,10 @@
       "reauth_successful": "The controller accepts the new client certificate.",
       "reconfigure_successful": "The new address works.",
       "wrong_controller": "A different controller answers at this address.",
-      "unknown": "Unexpected error"
+      "unknown": "Unexpected error",
+      "cannot_connect": "Failed to connect to the discovered controller.",
+      "tls_error": "The secure connection to the discovered controller failed.",
+      "not_a_controller": "The discovered device is not a Bosch Smart Home Controller."
     }
   },
   "options": {
@@ -95,6 +99,20 @@
           "verify_certificate": "Check that the controller presents a certificate signed by Bosch."
         }
       }
+    }
+  },
+  "device_automation": {
+    "trigger_type": {
+      "button_short_press": "\"{subtype}\" pressed",
+      "button_long_press": "\"{subtype}\" held"
+    },
+    "trigger_subtype": {
+      "lower_button": "Lower button",
+      "lower_left_button": "Lower left button",
+      "lower_right_button": "Lower right button",
+      "upper_button": "Upper button",
+      "upper_left_button": "Upper left button",
+      "upper_right_button": "Upper right button"
     }
   },
   "exceptions": {
@@ -112,12 +130,35 @@
     },
     "command_failed": {
       "message": "The controller did not execute the command: {error}"
+    },
+    "end_in_the_past": {
+      "message": "The end {until} is in the past."
     }
   },
   "issues": {
     "controller_offline": {
       "title": "{title} is unreachable",
       "description": "Home Assistant has not reached the controller {title} for a while: {error}\n\nCheck that it is powered and connected to the network. The integration reconnects on its own."
+    }
+  },
+  "services": {
+    "set_temporary_temperature": {
+      "name": "Set temporary temperature",
+      "description": "Holds a temperature for a while; afterwards the room follows its schedule again.",
+      "fields": {
+        "temperature": {
+          "name": "Temperature",
+          "description": "Temperature to hold."
+        },
+        "duration": {
+          "name": "Duration",
+          "description": "How long to hold the temperature. Give either a duration or an end."
+        },
+        "until": {
+          "name": "Until",
+          "description": "When to return to the schedule. Give either a duration or an end."
+        }
+      }
     }
   }
 }

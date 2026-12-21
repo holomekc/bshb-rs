@@ -63,6 +63,7 @@ async def test_every_platform_has_entities(
         "select",
         "sensor",
         "switch",
+        "update",
     }
     assert all(e.unique_id.startswith(f"{MAC}_") for e in entries)
     # Configuration entities carry their category, some start disabled.

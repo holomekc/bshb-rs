@@ -27,7 +27,6 @@
 mod alarms;
 mod automation;
 mod doors_windows;
-mod energy;
 mod heating;
 mod intrusion;
 mod messages;
@@ -43,7 +42,6 @@ use crate::entities::base;
 use crate::model::{Command, CommandError, EntityDescription, HaCommand, HaValue, Platform};
 use crate::states::ServiceStates;
 
-pub use energy::{Sample, StatisticPoint, energy_statistics, history_samples};
 pub(crate) use heating::temporary;
 pub use messages::{IssueSeverity, RepairIssue, repair_issues};
 pub use states::{SystemStates, refresh_after};

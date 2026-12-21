@@ -52,7 +52,9 @@ pub struct FakeController {
 #[pymethods]
 impl FakeController {
     /// Serves `installation`: a dict with `devices`, `services`, `rooms` and optionally
-    /// `scenarios`, `userdefinedstates` and `information`. Replaces a fake of the same host.
+    /// `scenarios`, `userdefinedstates`, `information` and `system` (system source paths
+    /// such as `/messages` and their documents; others answer 404). Replaces a fake of the
+    /// same host.
     #[new]
     fn new(host: String, installation: &Bound<'_, PyAny>) -> PyResult<Self> {
         if !host.to_ascii_lowercase().ends_with(FAKE_SUFFIX) {
@@ -137,7 +139,7 @@ impl FakeController {
         Ok(())
     }
 
-    /// `POST`/`PUT` requests received, as dicts with `method`, `path` and `body`.
+    /// `POST`/`PUT`/`DELETE` requests received, as dicts with `method`, `path` and `body`.
     fn requests(&self, py: Python<'_>) -> PyResult<Vec<Py<PyAny>>> {
         self.fake
             .requests()

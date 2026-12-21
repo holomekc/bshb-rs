@@ -5,8 +5,8 @@ controller: the real snapshot, value mapping, event feed and commands. Fake host
 `.invalid`, so a test can never reach a real controller.
 
 The installation is the sanitized one of `crates/bshb-ha/tests/fixtures`, plus devices it
-lacks: a plug that answers, a light, a shutter, a universal switch, a scenario and a
-user-defined state.
+lacks: a plug that answers, a light, a shutter, a universal switch, a scenario, a
+user-defined state, an available controller update and a controller message.
 """
 
 from __future__ import annotations
@@ -40,6 +40,7 @@ PLUG = "hdm:ZigBee:00000000000000a1"
 LIGHT = "hdm:HUE:00000000000000a2"
 SHUTTER = "hdm:ZigBee:00000000000000a3"
 SWITCH = "hdm:ZigBee:00000000000000a4"
+MESSAGE = "00000000-0000-0000-0000-000000000001"
 
 FIXTURE = (
     Path(__file__).parent.parent / "crates" / "bshb-ha" / "tests" / "fixtures" / "installation.json"
@@ -70,7 +71,11 @@ def _service(device_id: str, service: str, state: dict[str, Any]) -> dict[str, A
 def installation() -> dict[str, Any]:
     """The documents the fake serves."""
     data: dict[str, Any] = json.loads(FIXTURE.read_text(encoding="utf-8"))
-    data["information"] = {"version": "10.17.2"}
+    data["information"] = {
+        "version": "10.17.2",
+        "updateState": "UPDATE_AVAILABLE",
+        "availableSoftwareVersion": "10.18.0",
+    }
     data["devices"] += [
         _device(PLUG, "PLUG_COMPACT", "Desk plug", ["PowerSwitch"]),
         _device(
@@ -116,7 +121,21 @@ def installation() -> dict[str, Any]:
     data["userdefinedstates"] = [
         {"@type": "userDefinedState", "id": "u1", "name": "Guests", "state": False}
     ]
+    data["system"] = {"/messages": [message(MESSAGE, "DEVICE_UNAVAILABLE", "WARNING", PLUG)]}
     return data
+
+
+def message(message_id: str, code: str, category: str, source_id: str) -> dict[str, Any]:
+    """A controller message about a device."""
+    return {
+        "@type": "message",
+        "id": message_id,
+        "messageCode": {"name": code, "category": category},
+        "sourceType": "DEVICE",
+        "sourceId": source_id,
+        "timestamp": 1767225600000,
+        "arguments": {"deviceModel": "PLUG_COMPACT"},
+    }
 
 
 @pytest.fixture(autouse=True)

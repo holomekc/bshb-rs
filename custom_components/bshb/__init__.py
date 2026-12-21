@@ -6,12 +6,21 @@ import logging
 from typing import TYPE_CHECKING
 
 import bshb
+from homeassistant.components.climate import DOMAIN as CLIMATE_DOMAIN
 from homeassistant.config_entries import ConfigEntryState
-from homeassistant.const import CONF_HOST, EVENT_HOMEASSISTANT_STOP
+from homeassistant.const import ATTR_TEMPERATURE, CONF_HOST, EVENT_HOMEASSISTANT_STOP
 from homeassistant.exceptions import ConfigEntryAuthFailed, ConfigEntryNotReady
-from homeassistant.helpers import device_registry as dr
+from homeassistant.helpers import (
+    config_validation as cv,
+    device_registry as dr,
+    issue_registry as ir,
+)
+from homeassistant.helpers.service import async_register_platform_entity_service
+import probatio as vol
 
 from .const import (
+    ATTR_DURATION,
+    ATTR_UNTIL,
     CONF_CERTIFICATE,
     CONF_PRIVATE_KEY,
     CONF_VERIFY_CERTIFICATE,
@@ -22,6 +31,7 @@ from .const import (
     PLATFORMS,
     PROBE_INTERVAL,
     REQUEST_TIMEOUT,
+    SERVICE_SET_TEMPORARY_TEMPERATURE,
 )
 from .entity import device_identifier
 from .hub import (
@@ -31,21 +41,53 @@ from .hub import (
     async_mark_offline,
     async_mark_online,
     async_raise_offline_issue,
+    async_sync_message_issues,
+    message_issue_prefix,
 )
 
 if TYPE_CHECKING:
     from bshb.types import Device
     from homeassistant.core import Event, HomeAssistant
+    from homeassistant.helpers.typing import ConfigType
 
 __all__ = [
     "BshbConfigEntry",
     "async_remove_config_entry_device",
     "async_remove_entry",
+    "async_setup",
     "async_setup_entry",
     "async_unload_entry",
 ]
 
 _LOGGER = logging.getLogger(__name__)
+
+CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
+
+TEMPORARY_TEMPERATURE_SCHEMA: dict[vol.Marker, object] = {
+    vol.Required(ATTR_TEMPERATURE): vol.Coerce(float),
+    vol.Exclusive(ATTR_DURATION, "end"): cv.positive_time_period,
+    vol.Exclusive(ATTR_UNTIL, "end"): cv.datetime,
+}
+
+
+def _has_end(data: dict[str, object]) -> dict[str, object]:
+    """A temporary temperature needs a duration or an end."""
+    if ATTR_DURATION not in data and ATTR_UNTIL not in data:
+        raise vol.Invalid(f"{ATTR_DURATION} or {ATTR_UNTIL} is required")
+    return data
+
+
+async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
+    """Register the entity services."""
+    async_register_platform_entity_service(
+        hass,
+        DOMAIN,
+        SERVICE_SET_TEMPORARY_TEMPERATURE,
+        entity_domain=CLIMATE_DOMAIN,
+        schema=vol.All(cv.make_entity_service_schema(TEMPORARY_TEMPERATURE_SCHEMA), _has_end),
+        func="async_set_temporary_temperature",
+    )
+    return True
 
 
 async def async_connect(
@@ -93,6 +135,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: BshbConfigEntry) -> bool
         snapshot = library_hub.snapshot()
         entry.runtime_data = BshbRuntime(hub=hub, snapshot=snapshot)
         _async_register_devices(hass, entry)
+        async_sync_message_issues(hass, entry, library_hub.repair_issues())
         entry.async_create_background_task(hass, hub.async_run(), f"{DOMAIN} updates {entry.title}")
         await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     except BaseException:
@@ -129,8 +172,12 @@ async def async_remove_config_entry_device(
 
 
 async def async_remove_entry(hass: HomeAssistant, entry: BshbConfigEntry) -> None:
-    """The entry is deleted: its outage and repair issue go with it."""
+    """The entry is deleted: its outage issue and message issues go with it."""
     async_mark_online(hass, entry)
+    prefix = message_issue_prefix(entry)
+    for domain, issue_id in list(ir.async_get(hass).issues):
+        if domain == DOMAIN and issue_id.startswith(prefix):
+            ir.async_delete_issue(hass, DOMAIN, issue_id)
 
 
 def _async_register_devices(hass: HomeAssistant, entry: BshbConfigEntry) -> None:

@@ -17,3 +17,10 @@
 - [ha] `suggested_display_precision: Some(0)` is not an integer marker (humidity/energy specs use it with fractional values); counts get `Some(0)` for HA display, and text consumers should print integral f64 via `Display` (`3.0_f64.to_string()` = `3`) instead of `json!(n)` (`3.0`) -> bshb-mqtt
 - [ha] Controller epoch-millisecond fields (message `timestamp`, incident `time`) are exposed in attributes as RFC 3339 UTC via `system::time::rfc3339` (no clock or date crate needed; civil-from-days) -> bshb-ha-mapping
 - [ha] Room system entities already use room-free translation keys; a displayed "Wohnzimmer Wohnzimmer …" comes from the room climate device being named after its room (= area) in HA's area › device › entity display, not from bshb-ha entity names -> bshb-ha-mapping
+- [hass] Test env is HA 2026.10 (no climate `native_*` names), live HA 2026.12 reports entities that provide only the old names: define both (`native_*` + old forwarding) until the minimum is 2026.12 -> bshb-hass
+- [hass] HA 2026.10: devices belong to one config entry; `DeviceEntry.config_entries` and `DeviceRegistry.async_get_device` raise in tests, use `config_entry_id` / `async_get_device_by_identifier(identifier, entry_id)` -> bshb-hass
+- [hass] `async_progress_by_handler` hides flows until their first step returns; a reauth step doing I/O needs `async_block_till_done()` before the check (was the flaky `test_not_paired_starts_reauth`) -> bshb-hass
+- [hass] The hub coalesces events pushed back-to-back: tests of event/trigger logic must await each push (e.g. on the event_type attribute), else filters are never exercised -> bshb-hass
+- [hass] `mypy.exe` in .venv-ha fails (uv trampoline); run `python -m mypy` -> bshb-ops
+- [hass] xtask translations now merges bshb-ha `issues` into the integration's issues (duplicate key = error); en.json = strings + entity + library issues -> bshb-hass
+- [ops] In the HA venv, crates/bshb-py tests need `-p no:homeassistant -p no:socket -p no:pytest_homeassistant_custom_component` (the HA plugin blocks sockets).

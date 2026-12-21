@@ -3,8 +3,11 @@
     "abort": {
       "already_configured": "This controller is already configured.",
       "already_in_progress": "This controller is already being set up.",
+      "cannot_connect": "Failed to connect to the discovered controller.",
+      "not_a_controller": "The discovered device is not a Bosch Smart Home Controller.",
       "reauth_successful": "The controller accepts the new client certificate.",
       "reconfigure_successful": "The new address works.",
+      "tls_error": "The secure connection to the discovered controller failed.",
       "unknown": "Unexpected error",
       "wrong_controller": "A different controller answers at this address."
     },
@@ -17,6 +20,7 @@
       "tls_error": "The secure connection to the controller failed. If its certificate is not trusted, turn off certificate verification.",
       "unknown": "Unexpected error"
     },
+    "flow_title": "Bosch Smart Home Controller ({host})",
     "progress": {
       "press_button": "Press the button on the front of the controller at {host} until its lights flash. Waiting up to two minutes."
     },
@@ -82,6 +86,20 @@
         "description": "Works alongside the Bosch SHC integration of Home Assistant; both can be set up for the same controller.",
         "title": "Connect to the Bosch Smart Home Controller"
       }
+    }
+  },
+  "device_automation": {
+    "trigger_subtype": {
+      "lower_button": "Lower button",
+      "lower_left_button": "Lower left button",
+      "lower_right_button": "Lower right button",
+      "upper_button": "Upper button",
+      "upper_left_button": "Upper left button",
+      "upper_right_button": "Upper right button"
+    },
+    "trigger_type": {
+      "button_long_press": "\"{subtype}\" held",
+      "button_short_press": "\"{subtype}\" pressed"
     }
   },
   "entity": {
@@ -559,6 +577,9 @@
     "command_invalid": {
       "message": "The command is not supported: {error}"
     },
+    "end_in_the_past": {
+      "message": "The end {until} is in the past."
+    },
     "invalid_certificate": {
       "message": "The stored client certificate cannot be read."
     },
@@ -567,9 +588,21 @@
     }
   },
   "issues": {
+    "controller_message": {
+      "description": "The controller reports {code} ({category}) for {device}. Fixing this issue deletes the message on the controller.",
+      "title": "Controller message: {code}"
+    },
     "controller_offline": {
       "description": "Home Assistant has not reached the controller {title} for a while: {error}\n\nCheck that it is powered and connected to the network. The integration reconnects on its own.",
       "title": "{title} is unreachable"
+    },
+    "device_unavailable": {
+      "description": "{device} is not reachable by the controller. Check its power supply or batteries; fixing this issue deletes the message on the controller.",
+      "title": "Device unavailable: {device}"
+    },
+    "intrusion_alarm": {
+      "description": "The intrusion detection system raised an alarm. Fixing this issue deletes the message on the controller.",
+      "title": "Intrusion alarm"
     }
   },
   "options": {
@@ -583,6 +616,26 @@
         },
         "title": "Options"
       }
+    }
+  },
+  "services": {
+    "set_temporary_temperature": {
+      "description": "Holds a temperature for a while; afterwards the room follows its schedule again.",
+      "fields": {
+        "duration": {
+          "description": "How long to hold the temperature. Give either a duration or an end.",
+          "name": "Duration"
+        },
+        "temperature": {
+          "description": "Temperature to hold.",
+          "name": "Temperature"
+        },
+        "until": {
+          "description": "When to return to the schedule. Give either a duration or an end.",
+          "name": "Until"
+        }
+      },
+      "name": "Set temporary temperature"
     }
   }
 }

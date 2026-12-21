@@ -16,7 +16,7 @@ use bshb_hub::{Controller, ControllerError, Hub as Inner, HubConfig, ShcControll
 use pyo3::exceptions::PyStopAsyncIteration;
 use pyo3::prelude::*;
 use pyo3_async_runtimes::tokio::{future_into_py, get_runtime};
-use serde_json::Value;
+use serde_json::{Value, json};
 use tokio::sync::{Mutex as AsyncMutex, mpsc};
 
 use crate::certificate::Certificate;
@@ -151,7 +151,8 @@ impl Drop for Hub {
 
 #[pymethods]
 impl Hub {
-    /// Connects and loads devices, services, rooms, scenarios and user-defined states.
+    /// Connects and loads devices, services, rooms, scenarios, user-defined states and the
+    /// controller's system features.
     #[staticmethod]
     #[pyo3(signature = (host, certificate, *, verify_certificate = true, timeout = 10.0, probe_interval = 30.0))]
     fn connect<'py>(
@@ -232,6 +233,62 @@ impl Hub {
     /// Whether the controller answers and the device is reachable.
     fn available(&self, py: Python<'_>, device_id: &str) -> bool {
         py.detach(|| self.inner.is_available(device_id))
+    }
+
+    /// Extra state attributes of an entity (empty when it has none); `None` for unknown
+    /// unique ids.
+    fn attributes(&self, py: Python<'_>, unique_id: &str) -> PyResult<Py<PyAny>> {
+        match py.detach(|| self.inner.attributes(unique_id)) {
+            Some(attributes) => to_py(py, &Value::Object(attributes)),
+            None => Ok(py.None()),
+        }
+    }
+
+    /// Controller messages as Home Assistant repair issues: dicts with `id`,
+    /// `translation_key`, `translation_placeholders` and `severity`.
+    fn repair_issues(&self, py: Python<'_>) -> PyResult<Py<PyAny>> {
+        let issues: Vec<Value> = py
+            .detach(|| self.inner.repair_issues())
+            .into_iter()
+            .map(|issue| {
+                json!({
+                    "id": issue.id,
+                    "translation_key": issue.translation_key,
+                    "translation_placeholders": issue.translation_placeholders,
+                    "severity": issue.severity,
+                })
+            })
+            .collect();
+        to_py(py, &Value::Array(issues))
+    }
+
+    /// Fixes (dismisses) a repair issue: deletes its message on the controller.
+    fn fix_issue<'py>(&self, py: Python<'py>, issue_id: String) -> PyResult<Bound<'py, PyAny>> {
+        let inner = self.inner.clone();
+        future_into_py(py, async move {
+            inner
+                .fix_issue(&issue_id)
+                .await
+                .map_err(|e| Error::from(e).into())
+        })
+    }
+
+    /// Device triggers of a device: dicts with `entity` (unique id of the event entity that
+    /// fires it), `type`, `subtype` and `event_type`.
+    fn device_triggers(&self, py: Python<'_>, device_id: &str) -> PyResult<Py<PyAny>> {
+        let triggers: Vec<Value> = py
+            .detach(|| self.inner.device_triggers(device_id))
+            .into_iter()
+            .map(|(entity, trigger)| {
+                json!({
+                    "entity": entity,
+                    "type": trigger.trigger_type,
+                    "subtype": trigger.subtype,
+                    "event_type": trigger.event_type,
+                })
+            })
+            .collect();
+        to_py(py, &Value::Array(triggers))
     }
 
     /// Executes a command, e.g. `{"command": "turn_on"}` or

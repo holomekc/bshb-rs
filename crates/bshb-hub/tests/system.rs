@@ -171,6 +171,9 @@ async fn values_attributes_issues_and_triggers() {
             body: None,
         }]
     );
+    // fixed: gone at once, even if the controller sends no deleted event
+    assert!(hub.repair_issues().is_empty());
+    assert_eq!(hub.value(MESSAGES), Some(HaValue::Number(0.0)));
     let err = hub.fix_issue("nope").await.unwrap_err();
     assert_eq!(err, HubError::UnknownIssue("nope".to_owned()));
 

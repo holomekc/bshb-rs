@@ -26,18 +26,21 @@ def keys(value: Any, prefix: str = "") -> set[str]:
     return found
 
 
-def test_english_is_strings_plus_entities() -> None:
+def test_english_is_strings_plus_library_texts() -> None:
     english = load(COMPONENT / "translations" / "en.json")
-    entities = load(ROOT / "crates" / "bshb-ha" / "translations" / "en.json")["entity"]
-    assert english == {**load(COMPONENT / "strings.json"), "entity": entities}
+    library = load(ROOT / "crates" / "bshb-ha" / "translations" / "en.json")
+    strings = load(COMPONENT / "strings.json")
+    issues = {**strings["issues"], **library["issues"]}
+    assert english == {**strings, "entity": library["entity"], "issues": issues}
 
 
 def test_german_has_every_key() -> None:
     english = load(COMPONENT / "translations" / "en.json")
     german = load(COMPONENT / "translations" / "de.json")
     assert keys(german) == keys(english)
-    entities = load(ROOT / "crates" / "bshb-ha" / "translations" / "de.json")["entity"]
-    assert german["entity"] == entities
+    library = load(ROOT / "crates" / "bshb-ha" / "translations" / "de.json")
+    assert german["entity"] == library["entity"]
+    assert library["issues"].items() <= german["issues"].items()
 
 
 def test_placeholders_match() -> None:
