@@ -12,13 +12,17 @@ description: Crates, data flow and invariants of bshb-rs; tolerant decoding and 
 | `xtask` | `cargo xtask codegen [--check]` writes/compares `crates/bshb-model/src/generated/`. | - |
 | `bosch-smart-home-bridge` | Async client: certificates, pairing, mTLS REST, long polling. Responses decode into any serde type (usually `serde_json::Value`). Skill `bshb-client`. | no workspace crate |
 | `bshb-ha` | Pure mapping JSON documents → HA device/entity descriptions, values, commands, translations. Embeds the schema itself. Skill `bshb-ha-mapping`. | no workspace crate |
-| `bshb-mqtt` (planned) | Bridge: client + `bshb-ha` → HA MQTT discovery/state/command topics. | client, `bshb-ha` |
-| `bshb-py` + `custom_components/bshb` (planned) | PyO3 wheel + native HA integration (domain `bshb`), same mapping. | client, `bshb-ha` |
+| `bshb-mqtt` | Bridge daemon + Docker image: HA MQTT discovery/state/command topics. Skill `bshb-mqtt`. | client, `bshb-ha` |
+| `bshb-hub` | Live controller view for HA: cached documents, snapshot, update stream, commands, `testing` fake. Skill `bshb-hass`. | client, `bshb-ha` |
+| `bshb-py` | PyO3 abi3 wheel, Python package `bshb`, over `bshb-hub`. Skill `bshb-hass`. | `bshb-hub` |
+| `custom_components/bshb` | Native HA integration (domain `bshb`, Python), uses the `bshb` wheel. Skill `bshb-hass`. | `bshb` wheel |
+
+`xtask` also runs `cargo xtask translations [--check]` (integration translation files, skill `bshb-hass`).
 
 ## Data flow
 1. Client reads `/devices`, `/services`, `/rooms`, `/scenarios`, `/userdefinedstates`, `/information` and streams long-poll events (`PollItem::Event(Value)`).
-2. Consumers keep the latest documents, feed them to `bshb-ha` (`ha_device`, `entities`, `ServiceStates`, `value`).
-3. An HA command → `bshb-ha::command` → `Command` (`PutState` / `Operation` / `Rest`, path relative to `/smarthome`) → client `request`.
+2. Consumers keep the latest documents (`bshb-hub::Installation` for the integration, the engine state in `bshb-mqtt`) and feed them to `bshb-ha` (`ha_device`, `entities`, `ServiceStates`, `value`).
+3. An HA command (MQTT `set` topic or integration entity) → `bshb-ha::command` → `Command` (`PutState` / `Operation` / `Rest`, path relative to `/smarthome`) → client `request`; the new state returns as an event.
 4. `PollItem::Subscribed` after the first subscribe or a resubscribe = events may be lost → consumers re-read all state.
 
 ## Invariants

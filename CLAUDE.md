@@ -40,4 +40,6 @@ bridge and a native Home Assistant integration. Must work for any SHC installati
 | `bshb-architecture` | crates, data flow, tolerant decoding, codegen – before changes across crates |
 | `bshb-client` | TLS/verification, pairing, REST, long polling – work on the client crate |
 | `bshb-ha-mapping` | services → HA entities, values, commands, translations |
-| `bshb-ops` | build, cross-compile, wheels, image, live test procedure |
+| `bshb-mqtt` | MQTT bridge: topics, discovery, availability, config, Docker image |
+| `bshb-hass` | native integration: `bshb-hub`, `bshb-py` wheel, `custom_components/bshb` flows, translations |
+| `bshb-ops` | build, cross-compile, wheel, image, live test procedures (client, bridge, integration) |

@@ -40,7 +40,7 @@ Pure crate: raw controller JSON in (`serde_json::Value`), HA descriptions out. N
 - `Command::path()` is relative to `/smarthome`, id segments percent-encoded keeping `:`.
 
 ## Translations
-`translations/en.json` and `de.json`, for every entity with a `translation_key`: HA layout `entity.<platform>.<translation_key>.name`, `.state.<option>` for enum sensors/selects, `.state_attributes.event_type.state.<type>` for events. `coverage_tests.rs` builds synthetic devices for every schema model (+ virtual devices) and fails on missing **or unused** keys in either language: add/remove keys together with entities.
+`translations/en.json` and `de.json`, for every entity with a `translation_key`: HA layout `entity.<platform>.<translation_key>.name`, `.state.<option>` for enum sensors/selects, `.state_attributes.event_type.state.<type>` for events. `coverage_tests.rs` builds synthetic devices for every schema model (+ virtual devices) and fails on missing **or unused** keys in either language: add/remove keys together with entities. The integration's translation files embed these: run `cargo xtask translations` afterwards (skill `bshb-hass`); `translations::display_name(entity, language)` embeds them for the bridge's entity names.
 
 ## Tests and invariants
 `spec.rs` tests: every field exists in the schema, writers use writable fields only, used enum values exist, REST buttons hit schema `endpoints`, icons never with device class, enum sensors without unit/state class, every entity has a name. `coverage_tests.rs`: all 11 platforms reachable, unique ids unique. `tests/installation.rs` (sanitized full installation fixture), `tests/commands.rs`, `tests/light_values.rs`.

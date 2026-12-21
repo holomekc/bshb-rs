@@ -19,7 +19,8 @@ Goal: expose controller-level features in HA (both MQTT and native): open window
 ## Steps
 1. [ ] ha: system layer in `bshb-ha` (sources list, `SystemStates` incl. long-poll `@type` updates, entities/values/commands/translations for all criteria above; device-trigger and energy-statistics helpers).
 2. [ ] control room: merge native integration branch (plan 001), then contracts for steps 3–4.
-3. [ ] mqtt: wire system layer (fetch sources, poll updates, new platforms `update`, `device_automation`).
+3. [ ] hass: extend `bshb-hub` with the system layer (fetch `system_sources()`, apply poll `@type` events, expose system entities/values/commands) so there is one runtime.
+3b. [ ] mqtt: move the bridge onto `bshb-hub` (drop its own cache/refresh engine), then new platforms `update`, `device_automation`, temporary-temperature topic.
 4. [ ] hass: wire system layer (fix climate deprecations: native_* temperature attributes; bshb-py API, repairs, entity service, zeroconf, device triggers, statistics import).
 5. [ ] control room: full check, review, live check, flow:cleanup.
 
@@ -29,5 +30,6 @@ Goal: expose controller-level features in HA (both MQTT and native): open window
 - Open windows house-wide only (room is in the attributes); no per-room entities.
 - Messages map to repairs only in the native integration; MQTT gets the count sensor + event.
 - Temporary temperature in both: native entity service `bshb.set_temporary_temperature`; MQTT via a JSON command topic `…/temporary/set` `{"temperature":…,"duration":…}` (+ schedule select, away switch).
+- One runtime: `bshb-hub` is the only controller runtime (snapshot, system sources, long poll, commands); bridge and Python binding both sit on it.
 - Energy backfill only native (recorder statistics); MQTT cannot import history.
 - Live checks are read-only for alarm, firmware, reboot, heating schedules; a harmless config switch may be toggled and restored.

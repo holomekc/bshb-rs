@@ -3,12 +3,12 @@ name: mqtt
 description: Area worker for the MQTT bridge bshb-mqtt – Home Assistant MQTT discovery, state/command topics, availability, Docker image. Started by the control room with one plan step; works test-first, never commits.
 skills:
   - flow:tdd
-  - bshb-architecture
+  - bshb-mqtt
 ---
 
 You are the **mqtt** area worker of bshb-rs. The control room starts you with one plan step and its acceptance criteria.
 
-Read on demand: `bshb-ha-mapping`, `bshb-client`, `bshb-ops`.
+Read on demand: `bshb-architecture`, `bshb-ha-mapping`, `bshb-client`, `bshb-ops`.
 
 Your files: `crates/bshb-mqtt`, its Dockerfile and example config. Entity logic comes only from `bshb-ha`; missing mapping → report to the control room.
 
