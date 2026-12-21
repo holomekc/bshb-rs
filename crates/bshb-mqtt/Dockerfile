@@ -1,19 +1,20 @@
-# Build from the repository root:
+# Runtime image only: the static binaries are built in CI (see .github/workflows/release.yml)
+# and copied in per platform, so no emulation is needed. They are named after the Docker
+# platform: dist/bshb-mqtt-linux-amd64 and -arm64. CI artifacts lose the executable bit,
+# hence --chmod. Local build from the repository root:
+#   cargo build --release --locked -p bshb-mqtt --target x86_64-unknown-linux-musl
+#   install -D target/x86_64-unknown-linux-musl/release/bshb-mqtt dist/bshb-mqtt-linux-amd64
 #   docker build -f crates/bshb-mqtt/Dockerfile -t bshb-mqtt .
-# Multi-arch: docker buildx build --platform linux/amd64,linux/arm64 ...
 
-FROM rust:1-alpine AS build
-RUN apk add --no-cache musl-dev
-WORKDIR /src
-COPY . .
-RUN cargo build --release --locked -p bshb-mqtt \
-    && install -D target/release/bshb-mqtt /out/bshb-mqtt \
-    && mkdir -p /out/data
+# The writable data directory (scratch has no mkdir); runs on the build platform.
+FROM --platform=$BUILDPLATFORM alpine:3 AS data
+RUN mkdir -p /out/data
 
 # Static binary only; the Bosch root CA and the public CA roots for MQTT over TLS are built in.
 FROM scratch
-COPY --from=build /out/bshb-mqtt /bshb-mqtt
-COPY --from=build --chown=65534:65534 /out/data /data
+ARG TARGETARCH
+COPY --chmod=0755 dist/bshb-mqtt-linux-${TARGETARCH} /bshb-mqtt
+COPY --from=data --chown=65534:65534 /out/data /data
 USER 65534:65534
 WORKDIR /data
 VOLUME /data
