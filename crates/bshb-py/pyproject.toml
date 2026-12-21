@@ -1,0 +1,64 @@
+[build-system]
+requires = ["maturin>=1.9.4,<2"]
+build-backend = "maturin"
+
+[project]
+name = "bshb"
+description = "Bosch Smart Home Controller (SHC) client for Home Assistant: devices, entities, push updates, commands"
+readme = "README.md"
+requires-python = ">=3.13"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "holomekc and the bshb-rs contributors" }]
+keywords = ["bosch", "smart-home", "shc", "home-assistant"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Framework :: AsyncIO",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: Implementation :: CPython",
+    "Programming Language :: Rust",
+    "Topic :: Home Automation",
+    "Typing :: Typed",
+]
+dynamic = ["version"]
+
+[project.urls]
+Repository = "https://github.com/holomekc/bshb-rs"
+Issues = "https://github.com/holomekc/bshb-rs/issues"
+
+[dependency-groups]
+test = [
+    "pytest>=9,<10",
+    "pytest-asyncio>=1.3,<2",
+    "pytest-timeout>=2.4,<3",
+]
+lint = [
+    "mypy>=2,<3",
+    "ruff>=0.17,<0.18",
+]
+
+[tool.maturin]
+python-source = "python"
+module-name = "bshb._core"
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+addopts = ["--strict-markers", "--strict-config"]
+xfail_strict = true
+filterwarnings = ["error"]
+timeout = 60
+
+[tool.mypy]
+strict = true
+files = ["python", "tests"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint.isort]
+known-first-party = ["bshb"]

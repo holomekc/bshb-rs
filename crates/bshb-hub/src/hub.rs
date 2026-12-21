@@ -126,9 +126,14 @@ impl Hub {
         Ok(rx)
     }
 
+    /// Asks the event feed to stop (unsubscribe) without waiting for it. Idempotent.
+    pub fn stop(&self) {
+        self.shared.closed.send_replace(true);
+    }
+
     /// Stops the event feed (unsubscribes) and waits for it. Idempotent.
     pub async fn close(&self) {
-        self.shared.closed.send_replace(true);
+        self.stop();
         let task = lock(&self.shared.task).take();
         if let Some(task) = task {
             let _ = task.await;

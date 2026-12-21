@@ -80,6 +80,11 @@ impl FakeController {
         }
     }
 
+    /// Whether both handles share one controller.
+    pub fn same(&self, other: &Self) -> bool {
+        Arc::ptr_eq(&self.state, &other.state)
+    }
+
     fn state(&self) -> MutexGuard<'_, State> {
         self.state.lock().unwrap_or_else(PoisonError::into_inner)
     }

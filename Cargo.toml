@@ -15,9 +15,13 @@ bshb-ha = { path = "crates/bshb-ha" }
 bshb-hub = { path = "crates/bshb-hub" }
 bshb-model = { path = "crates/bshb-model" }
 
+pyo3 = "0.30"
+pyo3-async-runtimes = "0.30"
+pyo3-log = "0.13"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 thiserror = "2"
+tokio = { version = "1", default-features = false }
 tracing = "0.1"
 
 [workspace.lints.rust]
