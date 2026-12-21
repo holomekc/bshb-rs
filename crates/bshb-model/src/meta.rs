@@ -106,6 +106,24 @@ pub trait TypeModel: Clone + Default + Serialize + DeserializeOwned + std::fmt::
     const FIELDS: &'static [FieldMeta];
 }
 
+/// Serializes a [`TypeModel`] with its `@type`, e.g. for a request body.
+///
+/// The models themselves only write an `@type` they received, because nested objects usually
+/// come without one; top-level objects need it.
+#[derive(Debug, Clone, Copy)]
+pub struct Tagged<'a, T: TypeModel>(pub &'a T);
+
+impl<T: TypeModel> Serialize for Tagged<'_, T> {
+    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        let mut value = serde_json::to_value(self.0).map_err(serde::ser::Error::custom)?;
+        if let serde_json::Value::Object(map) = &mut value {
+            map.entry(crate::wire::TYPE_KEY)
+                .or_insert_with(|| serde_json::Value::String(T::TYPE_NAME.to_owned()));
+        }
+        value.serialize(serializer)
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

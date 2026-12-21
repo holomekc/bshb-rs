@@ -118,7 +118,7 @@ impl Faults {
 impl Serialize for Faults {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
         let mut writer = Writer::new(&self.extra, None);
-        writer.put_value("entries", &self.entries);
+        writer.put_vec("entries", &self.entries);
         writer.serialize(serializer)
     }
 }
@@ -193,7 +193,7 @@ impl Serialize for ServiceData {
         writer.put("state", self.state.as_ref());
         writer.put("faults", self.faults.as_ref());
         if !self.operations.is_empty() {
-            writer.put_value("operations", &self.operations);
+            writer.put_vec("operations", &self.operations);
         }
         writer.serialize(serializer)
     }
@@ -239,6 +239,14 @@ mod tests {
             faults.entries[0].r#type,
             Some(FaultType::Unknown("SOMETHING_ELSE".to_owned()))
         );
+    }
+
+    #[test]
+    fn one_odd_fault_does_not_hide_the_others() {
+        let raw = json!({"entries": [{"type": "LOW_BATTERY"}, "weird"]});
+        let faults = faults(raw.clone());
+        assert_eq!(faults.low_battery(), Some(BatteryLow::Low));
+        assert_eq!(serde_json::to_value(&faults).unwrap(), raw);
     }
 
     #[test]

@@ -556,7 +556,7 @@ impl TypesModule {
         out.line("use serde::{Deserialize, Deserializer, Serialize, Serializer};");
         out.line("use serde_json::{Map, Value};");
         out.line("");
-        out.line("use crate::meta::{Access, FieldKind, FieldMeta, TypeModel};");
+        out.line("use crate::meta::{Access, FieldKind, FieldMeta, Tagged, TypeModel};");
         out.line("use crate::wire::{self, Reader, Writer};");
         out.line("");
         for (def, (type_name, _, _)) in self.structs.iter().zip(&self.variants) {
@@ -591,7 +591,7 @@ impl TypesModule {
     }
 
     fn emit_typed_object(&self, out: &mut Out) {
-        out.doc("Any object whose `@type` is described in the schema's `types`.");
+        out.doc("Any object whose `@type` is described in the schema's `types`.\n\nSerializes with its `@type` (see [`Tagged`]).");
         out.line("#[derive(Debug, Clone, PartialEq)]");
         out.line("pub enum TypedObject {");
         for (key, variant, name) in &self.variants {
@@ -614,13 +614,13 @@ impl TypesModule {
             "Decodes an object by its `@type`; gives the object back if the `@type` is unknown.",
         );
         out.line(
-            "pub(crate) fn from_map(map: Map<String, Value>) -> Result<Self, Map<String, Value>> {",
+            "pub(crate) fn from_map(mut map: Map<String, Value>) -> Result<Self, Map<String, Value>> {",
         );
         out.line("let type_name = map.get(wire::TYPE_KEY).and_then(Value::as_str).unwrap_or_default().to_owned();");
         out.line("Ok(match type_name.as_str() {");
         for (key, variant, name) in &self.variants {
             out.line(format!(
-                "{} => Self::{variant}({name}::from_map(map)),",
+                "{} => {{ map.remove(wire::TYPE_KEY); Self::{variant}({name}::from_map(map)) }}",
                 lit(key)
             ));
         }
@@ -634,7 +634,7 @@ impl TypesModule {
         out.line("match self {");
         for (_, variant, _) in &self.variants {
             out.line(format!(
-                "Self::{variant}(value) => value.serialize(serializer),"
+                "Self::{variant}(value) => Tagged(value).serialize(serializer),"
             ));
         }
         out.line("}");

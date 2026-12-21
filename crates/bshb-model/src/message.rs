@@ -95,7 +95,7 @@ impl Serialize for Message {
         writer.put("sourceName", self.source_name.as_ref());
         writer.put("location", self.location.as_ref());
         writer.put("timestamp", self.timestamp.as_ref());
-        writer.put_value("flags", &self.flags);
+        writer.put_vec("flags", &self.flags);
         writer.put("arguments", self.arguments.as_ref());
         writer.serialize(serializer)
     }

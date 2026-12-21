@@ -69,10 +69,28 @@ impl Reader {
         })
     }
 
-    /// Takes a list field; a missing, `null` or ill-typed value yields an empty list (an
-    /// ill-typed value is kept in `extra`).
+    /// Takes a list field element by element. A missing or `null` value yields an empty list;
+    /// a non-list yields an empty list and stays in the object; elements that do not fit are
+    /// skipped and the original list stays in the object (and wins on serialization, see
+    /// [`Writer::put_vec`]).
     pub(crate) fn take_vec<T: DeserializeOwned>(&mut self, key: &str) -> Vec<T> {
-        self.take(key).unwrap_or_default()
+        let Some(value) = self.map.remove(key) else {
+            return Vec::new();
+        };
+        let Value::Array(items) = &value else {
+            if !value.is_null() {
+                self.map.insert(key.to_owned(), value);
+            }
+            return Vec::new();
+        };
+        let decoded: Vec<T> = items
+            .iter()
+            .filter_map(|item| T::deserialize(item).ok())
+            .collect();
+        if decoded.len() != items.len() {
+            self.map.insert(key.to_owned(), value);
+        }
+        decoded
     }
 
     /// Takes a field the model cannot do without.
@@ -142,6 +160,14 @@ impl Writer {
             Err(error) => {
                 self.error.get_or_insert(error);
             }
+        }
+    }
+
+    /// Writes a list field, unless `extra` already holds a value for the key: that is the
+    /// original value, kept because it did not fit (see [`Reader::take_vec`]), and it wins.
+    pub(crate) fn put_vec<T: Serialize>(&mut self, key: &str, value: &[T]) {
+        if !self.map.contains_key(key) {
+            self.put_value(key, value);
         }
     }
 
@@ -374,13 +400,32 @@ mod tests {
 
     #[test]
     fn reader_takes_lists_tolerantly() {
-        let mut reader = reader(json!({"a": ["x"], "b": "y"}));
+        let mut reader = reader(json!({"a": ["x"], "b": "y", "d": ["x", 1, "z"]}));
         assert_eq!(reader.take_vec::<String>("a"), vec!["x".to_owned()]);
         assert_eq!(reader.take_vec::<String>("b"), Vec::<String>::new());
         assert_eq!(reader.take_vec::<String>("c"), Vec::<String>::new());
+        // Elements that fit are kept; the original list stays in `extra`.
+        assert_eq!(
+            reader.take_vec::<String>("d"),
+            vec!["x".to_owned(), "z".to_owned()]
+        );
         assert_eq!(
             serde_json::Value::Object(reader.into_extra()),
-            json!({"b": "y"})
+            json!({"b": "y", "d": ["x", 1, "z"]})
+        );
+    }
+
+    #[test]
+    fn writer_keeps_misfit_lists() {
+        let mut extra = serde_json::Map::new();
+        extra.insert("a".to_owned(), json!("odd"));
+        let mut writer = Writer::new(&extra, None);
+        writer.put_vec("a", &Vec::<String>::new());
+        writer.put_vec("b", &["x"]);
+        writer.put_vec("c", &Vec::<String>::new());
+        assert_eq!(
+            serde_json::Value::Object(writer.into_map().unwrap()),
+            json!({"a": "odd", "b": ["x"], "c": []})
         );
     }
 

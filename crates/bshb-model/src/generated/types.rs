@@ -9,7 +9,7 @@
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
 use serde_json::{Map, Value};
 
-use crate::meta::{Access, FieldKind, FieldMeta, TypeModel};
+use crate::meta::{Access, FieldKind, FieldMeta, Tagged, TypeModel};
 use crate::wire::{self, Reader, Writer};
 
 /// Object with `@type` `accessController`.
@@ -13591,6 +13591,8 @@ pub type ConditionLogicalOpConditionLogicalOp = AutomationRuleConditionLogicalOp
 pub type ZigbeeRoutingInformationQuality = ZigbeeRoutingInformationAggregatedQuality;
 
 /// Any object whose `@type` is described in the schema's `types`.
+///
+/// Serializes with its `@type` (see [`Tagged`]).
 #[derive(Debug, Clone, PartialEq)]
 pub enum TypedObject {
     /// `@type` `accessController`.
@@ -14028,254 +14030,571 @@ impl TypedObject {
     }
 
     /// Decodes an object by its `@type`; gives the object back if the `@type` is unknown.
-    pub(crate) fn from_map(map: Map<String, Value>) -> Result<Self, Map<String, Value>> {
+    pub(crate) fn from_map(mut map: Map<String, Value>) -> Result<Self, Map<String, Value>> {
         let type_name = map
             .get(wire::TYPE_KEY)
             .and_then(Value::as_str)
             .unwrap_or_default()
             .to_owned();
         Ok(match type_name.as_str() {
-            "accessController" => Self::AccessController(AccessController::from_map(map)),
+            "accessController" => {
+                map.remove(wire::TYPE_KEY);
+                Self::AccessController(AccessController::from_map(map))
+            }
             "activeConfigurationProfile" => {
+                map.remove(wire::TYPE_KEY);
                 Self::ActiveConfigurationProfile(ActiveConfigurationProfile::from_map(map))
             }
             "actuatorGroupStateRequest" => {
+                map.remove(wire::TYPE_KEY);
                 Self::ActuatorGroupStateRequest(ActuatorGroupStateRequest::from_map(map))
             }
-            "actuators" => Self::Actuators(Actuators::from_map(map)),
-            "airPurityGuardian" => Self::AirPurityGuardian(AirPurityGuardian::from_map(map)),
-            "alarmActuator" => Self::AlarmActuator(AlarmActuator::from_map(map)),
-            "alarmReminderState" => Self::AlarmReminderState(AlarmReminderState::from_map(map)),
+            "actuators" => {
+                map.remove(wire::TYPE_KEY);
+                Self::Actuators(Actuators::from_map(map))
+            }
+            "airPurityGuardian" => {
+                map.remove(wire::TYPE_KEY);
+                Self::AirPurityGuardian(AirPurityGuardian::from_map(map))
+            }
+            "alarmActuator" => {
+                map.remove(wire::TYPE_KEY);
+                Self::AlarmActuator(AlarmActuator::from_map(map))
+            }
+            "alarmReminderState" => {
+                map.remove(wire::TYPE_KEY);
+                Self::AlarmReminderState(AlarmReminderState::from_map(map))
+            }
             "alarmReminderStateErrorType" => {
+                map.remove(wire::TYPE_KEY);
                 Self::AlarmReminderStateErrorType(AlarmReminderStateErrorType::from_map(map))
             }
-            "alarmState" => Self::AlarmState(AlarmState::from_map(map)),
-            "alarmTrigger" => Self::AlarmTrigger(AlarmTrigger::from_map(map)),
-            "armRequest" => Self::ArmRequest(ArmRequest::from_map(map)),
+            "alarmState" => {
+                map.remove(wire::TYPE_KEY);
+                Self::AlarmState(AlarmState::from_map(map))
+            }
+            "alarmTrigger" => {
+                map.remove(wire::TYPE_KEY);
+                Self::AlarmTrigger(AlarmTrigger::from_map(map))
+            }
+            "armRequest" => {
+                map.remove(wire::TYPE_KEY);
+                Self::ArmRequest(ArmRequest::from_map(map))
+            }
             "armingControlIncidentMetaData" => {
+                map.remove(wire::TYPE_KEY);
                 Self::ArmingControlIncidentMetaData(ArmingControlIncidentMetaData::from_map(map))
             }
-            "armingState" => Self::ArmingState(ArmingState::from_map(map)),
-            "astro" => Self::Astro(Astro::from_map(map)),
-            "authCodeData" => Self::AuthCodeData(AuthCodeData::from_map(map)),
+            "armingState" => {
+                map.remove(wire::TYPE_KEY);
+                Self::ArmingState(ArmingState::from_map(map))
+            }
+            "astro" => {
+                map.remove(wire::TYPE_KEY);
+                Self::Astro(Astro::from_map(map))
+            }
+            "authCodeData" => {
+                map.remove(wire::TYPE_KEY);
+                Self::AuthCodeData(AuthCodeData::from_map(map))
+            }
             "authorizationCodeData" => {
+                map.remove(wire::TYPE_KEY);
                 Self::AuthorizationCodeData(AuthorizationCodeData::from_map(map))
             }
-            "automationCondition" => Self::AutomationCondition(AutomationCondition::from_map(map)),
-            "automationFilter" => Self::AutomationFilter(AutomationFilter::from_map(map)),
-            "automationRule" => Self::AutomationRule(AutomationRule::from_map(map)),
-            "automationTrigger" => Self::AutomationTrigger(AutomationTrigger::from_map(map)),
+            "automationCondition" => {
+                map.remove(wire::TYPE_KEY);
+                Self::AutomationCondition(AutomationCondition::from_map(map))
+            }
+            "automationFilter" => {
+                map.remove(wire::TYPE_KEY);
+                Self::AutomationFilter(AutomationFilter::from_map(map))
+            }
+            "automationRule" => {
+                map.remove(wire::TYPE_KEY);
+                Self::AutomationRule(AutomationRule::from_map(map))
+            }
+            "automationTrigger" => {
+                map.remove(wire::TYPE_KEY);
+                Self::AutomationTrigger(AutomationTrigger::from_map(map))
+            }
             "awaitingRetentionTimeCaseData" => {
+                map.remove(wire::TYPE_KEY);
                 Self::AwaitingRetentionTimeCaseData(AwaitingRetentionTimeCaseData::from_map(map))
             }
             "boilerProfileConfiguration" => {
+                map.remove(wire::TYPE_KEY);
                 Self::BoilerProfileConfiguration(BoilerProfileConfiguration::from_map(map))
             }
-            "brightnessRange" => Self::BrightnessRange(BrightnessRange::from_map(map)),
-            "channel" => Self::Channel(Channel::from_map(map)),
-            "claim" => Self::Claim(Claim::from_map(map)),
-            "claimstate" => Self::Claimstate(Claimstate::from_map(map)),
-            "client" => Self::Client(Client::from_map(map)),
-            "closedCaseData" => Self::ClosedCaseData(ClosedCaseData::from_map(map)),
+            "brightnessRange" => {
+                map.remove(wire::TYPE_KEY);
+                Self::BrightnessRange(BrightnessRange::from_map(map))
+            }
+            "channel" => {
+                map.remove(wire::TYPE_KEY);
+                Self::Channel(Channel::from_map(map))
+            }
+            "claim" => {
+                map.remove(wire::TYPE_KEY);
+                Self::Claim(Claim::from_map(map))
+            }
+            "claimstate" => {
+                map.remove(wire::TYPE_KEY);
+                Self::Claimstate(Claimstate::from_map(map))
+            }
+            "client" => {
+                map.remove(wire::TYPE_KEY);
+                Self::Client(Client::from_map(map))
+            }
+            "closedCaseData" => {
+                map.remove(wire::TYPE_KEY);
+                Self::ClosedCaseData(ClosedCaseData::from_map(map))
+            }
             "cloudCameraAccessData" => {
+                map.remove(wire::TYPE_KEY);
                 Self::CloudCameraAccessData(CloudCameraAccessData::from_map(map))
             }
-            "cloudCameraData" => Self::CloudCameraData(CloudCameraData::from_map(map)),
+            "cloudCameraData" => {
+                map.remove(wire::TYPE_KEY);
+                Self::CloudCameraData(CloudCameraData::from_map(map))
+            }
             "cloudCameraEventData" => {
+                map.remove(wire::TYPE_KEY);
                 Self::CloudCameraEventData(CloudCameraEventData::from_map(map))
             }
             "cloudCamerasAccessData" => {
+                map.remove(wire::TYPE_KEY);
                 Self::CloudCamerasAccessData(CloudCamerasAccessData::from_map(map))
             }
-            "comfortZone" => Self::ComfortZone(ComfortZone::from_map(map)),
-            "conditionLogicalOp" => Self::ConditionLogicalOp(ConditionLogicalOp::from_map(map)),
-            "configuration" => Self::Configuration(Configuration::from_map(map)),
+            "comfortZone" => {
+                map.remove(wire::TYPE_KEY);
+                Self::ComfortZone(ComfortZone::from_map(map))
+            }
+            "conditionLogicalOp" => {
+                map.remove(wire::TYPE_KEY);
+                Self::ConditionLogicalOp(ConditionLogicalOp::from_map(map))
+            }
+            "configuration" => {
+                map.remove(wire::TYPE_KEY);
+                Self::Configuration(Configuration::from_map(map))
+            }
             "configurationProfile" => {
+                map.remove(wire::TYPE_KEY);
                 Self::ConfigurationProfile(ConfigurationProfile::from_map(map))
             }
             "configurationProfileState" => {
+                map.remove(wire::TYPE_KEY);
                 Self::ConfigurationProfileState(ConfigurationProfileState::from_map(map))
             }
-            "configurations" => Self::Configurations(Configurations::from_map(map)),
-            "connectivityVersion" => Self::ConnectivityVersion(ConnectivityVersion::from_map(map)),
-            "contactingCaseData" => Self::ContactingCaseData(ContactingCaseData::from_map(map)),
-            "createSchedule" => Self::CreateSchedule(CreateSchedule::from_map(map)),
-            "device-discovery" => Self::DeviceDiscovery(DeviceDiscovery::from_map(map)),
-            "deviceWizard" => Self::DeviceWizard(DeviceWizard::from_map(map)),
-            "dhwTemperatureLevelSwitchPointValue" => Self::DhwTemperatureLevelSwitchPointValue(
-                DhwTemperatureLevelSwitchPointValue::from_map(map),
-            ),
+            "configurations" => {
+                map.remove(wire::TYPE_KEY);
+                Self::Configurations(Configurations::from_map(map))
+            }
+            "connectivityVersion" => {
+                map.remove(wire::TYPE_KEY);
+                Self::ConnectivityVersion(ConnectivityVersion::from_map(map))
+            }
+            "contactingCaseData" => {
+                map.remove(wire::TYPE_KEY);
+                Self::ContactingCaseData(ContactingCaseData::from_map(map))
+            }
+            "createSchedule" => {
+                map.remove(wire::TYPE_KEY);
+                Self::CreateSchedule(CreateSchedule::from_map(map))
+            }
+            "device-discovery" => {
+                map.remove(wire::TYPE_KEY);
+                Self::DeviceDiscovery(DeviceDiscovery::from_map(map))
+            }
+            "deviceWizard" => {
+                map.remove(wire::TYPE_KEY);
+                Self::DeviceWizard(DeviceWizard::from_map(map))
+            }
+            "dhwTemperatureLevelSwitchPointValue" => {
+                map.remove(wire::TYPE_KEY);
+                Self::DhwTemperatureLevelSwitchPointValue(
+                    DhwTemperatureLevelSwitchPointValue::from_map(map),
+                )
+            }
             "disarmingPinConfigResponse" => {
+                map.remove(wire::TYPE_KEY);
                 Self::DisarmingPinConfigResponse(DisarmingPinConfigResponse::from_map(map))
             }
-            "emergencyCaseData" => Self::EmergencyCaseData(EmergencyCaseData::from_map(map)),
+            "emergencyCaseData" => {
+                map.remove(wire::TYPE_KEY);
+                Self::EmergencyCaseData(EmergencyCaseData::from_map(map))
+            }
             "emergencyPlusAccessData" => {
+                map.remove(wire::TYPE_KEY);
                 Self::EmergencyPlusAccessData(EmergencyPlusAccessData::from_map(map))
             }
-            "emergencyPlusAlarmCaseStatusData" => Self::EmergencyPlusAlarmCaseStatusData(
-                EmergencyPlusAlarmCaseStatusData::from_map(map),
-            ),
+            "emergencyPlusAlarmCaseStatusData" => {
+                map.remove(wire::TYPE_KEY);
+                Self::EmergencyPlusAlarmCaseStatusData(EmergencyPlusAlarmCaseStatusData::from_map(
+                    map,
+                ))
+            }
             "emergencyPlusServiceState" => {
+                map.remove(wire::TYPE_KEY);
                 Self::EmergencyPlusServiceState(EmergencyPlusServiceState::from_map(map))
             }
             "emergencyPlusSubscriptionAssignmentData" => {
+                map.remove(wire::TYPE_KEY);
                 Self::EmergencyPlusSubscriptionAssignmentData(
                     EmergencyPlusSubscriptionAssignmentData::from_map(map),
                 )
             }
             "emergencyPlusSubscriptionConfigurationData" => {
+                map.remove(wire::TYPE_KEY);
                 Self::EmergencyPlusSubscriptionConfigurationData(
                     EmergencyPlusSubscriptionConfigurationData::from_map(map),
                 )
             }
             "emergencyPlusSubscriptionStateAssignmentData" => {
+                map.remove(wire::TYPE_KEY);
                 Self::EmergencyPlusSubscriptionStateAssignmentData(
                     EmergencyPlusSubscriptionStateAssignmentData::from_map(map),
                 )
             }
-            "emergencyPlusSubscriptionStateData" => Self::EmergencyPlusSubscriptionStateData(
-                EmergencyPlusSubscriptionStateData::from_map(map),
-            ),
-            "energySnapshot" => Self::EnergySnapshot(EnergySnapshot::from_map(map)),
-            "fabricinformation" => Self::Fabricinformation(Fabricinformation::from_map(map)),
-            "featuresToggles" => Self::FeaturesToggles(FeaturesToggles::from_map(map)),
-            "geofencingClient" => Self::GeofencingClient(GeofencingClient::from_map(map)),
-            "geofencingZone" => Self::GeofencingZone(GeofencingZone::from_map(map)),
-            "green" => Self::Green(Green::from_map(map)),
-            "group" => Self::Group(Group::from_map(map)),
+            "emergencyPlusSubscriptionStateData" => {
+                map.remove(wire::TYPE_KEY);
+                Self::EmergencyPlusSubscriptionStateData(
+                    EmergencyPlusSubscriptionStateData::from_map(map),
+                )
+            }
+            "energySnapshot" => {
+                map.remove(wire::TYPE_KEY);
+                Self::EnergySnapshot(EnergySnapshot::from_map(map))
+            }
+            "fabricinformation" => {
+                map.remove(wire::TYPE_KEY);
+                Self::Fabricinformation(Fabricinformation::from_map(map))
+            }
+            "featuresToggles" => {
+                map.remove(wire::TYPE_KEY);
+                Self::FeaturesToggles(FeaturesToggles::from_map(map))
+            }
+            "geofencingClient" => {
+                map.remove(wire::TYPE_KEY);
+                Self::GeofencingClient(GeofencingClient::from_map(map))
+            }
+            "geofencingZone" => {
+                map.remove(wire::TYPE_KEY);
+                Self::GeofencingZone(GeofencingZone::from_map(map))
+            }
+            "green" => {
+                map.remove(wire::TYPE_KEY);
+                Self::Green(Green::from_map(map))
+            }
+            "group" => {
+                map.remove(wire::TYPE_KEY);
+                Self::Group(Group::from_map(map))
+            }
             "heatSurplusRoomConfigurations" => {
+                map.remove(wire::TYPE_KEY);
                 Self::HeatSurplusRoomConfigurations(HeatSurplusRoomConfigurations::from_map(map))
             }
-            "heatSurplusRoomOffsetConfiguration" => Self::HeatSurplusRoomOffsetConfiguration(
-                HeatSurplusRoomOffsetConfiguration::from_map(map),
-            ),
+            "heatSurplusRoomOffsetConfiguration" => {
+                map.remove(wire::TYPE_KEY);
+                Self::HeatSurplusRoomOffsetConfiguration(
+                    HeatSurplusRoomOffsetConfiguration::from_map(map),
+                )
+            }
             "heatSurplusServiceStatus" => {
+                map.remove(wire::TYPE_KEY);
                 Self::HeatSurplusServiceStatus(HeatSurplusServiceStatus::from_map(map))
             }
             "heatingZoneConfiguration" => {
+                map.remove(wire::TYPE_KEY);
                 Self::HeatingZoneConfiguration(HeatingZoneConfiguration::from_map(map))
             }
-            "highPriorityAlarmIncidentMetaData" => Self::HighPriorityAlarmIncidentMetaData(
-                HighPriorityAlarmIncidentMetaData::from_map(map),
-            ),
+            "highPriorityAlarmIncidentMetaData" => {
+                map.remove(wire::TYPE_KEY);
+                Self::HighPriorityAlarmIncidentMetaData(
+                    HighPriorityAlarmIncidentMetaData::from_map(map),
+                )
+            }
             "hueBridgeSearchResult" => {
+                map.remove(wire::TYPE_KEY);
                 Self::HueBridgeSearchResult(HueBridgeSearchResult::from_map(map))
             }
-            "incident" => Self::Incident(Incident::from_map(map)),
-            "incidentType" => Self::IncidentType(IncidentType::from_map(map)),
-            "information" => Self::Information(Information::from_map(map)),
-            "initialization" => Self::Initialization(Initialization::from_map(map)),
+            "incident" => {
+                map.remove(wire::TYPE_KEY);
+                Self::Incident(Incident::from_map(map))
+            }
+            "incidentType" => {
+                map.remove(wire::TYPE_KEY);
+                Self::IncidentType(IncidentType::from_map(map))
+            }
+            "information" => {
+                map.remove(wire::TYPE_KEY);
+                Self::Information(Information::from_map(map))
+            }
+            "initialization" => {
+                map.remove(wire::TYPE_KEY);
+                Self::Initialization(Initialization::from_map(map))
+            }
             "initializationStatus" => {
+                map.remove(wire::TYPE_KEY);
                 Self::InitializationStatus(InitializationStatus::from_map(map))
             }
             "intrusionIncidentMetaData" => {
+                map.remove(wire::TYPE_KEY);
                 Self::IntrusionIncidentMetaData(IntrusionIncidentMetaData::from_map(map))
             }
-            "keyStroke" => Self::KeyStroke(KeyStroke::from_map(map)),
-            "kpis" => Self::Kpis(Kpis::from_map(map)),
-            "linkDeviceData" => Self::LinkDeviceData(LinkDeviceData::from_map(map)),
-            "linkManifest" => Self::LinkManifest(LinkManifest::from_map(map)),
-            "location" => Self::Location(Location::from_map(map)),
-            "measurementsPage" => Self::MeasurementsPage(MeasurementsPage::from_map(map)),
-            "messageSourceType" => Self::MessageSourceType(MessageSourceType::from_map(map)),
-            "migrationData" => Self::MigrationData(MigrationData::from_map(map)),
-            "motionlight" => Self::Motionlight(Motionlight::from_map(map)),
+            "keyStroke" => {
+                map.remove(wire::TYPE_KEY);
+                Self::KeyStroke(KeyStroke::from_map(map))
+            }
+            "kpis" => {
+                map.remove(wire::TYPE_KEY);
+                Self::Kpis(Kpis::from_map(map))
+            }
+            "linkDeviceData" => {
+                map.remove(wire::TYPE_KEY);
+                Self::LinkDeviceData(LinkDeviceData::from_map(map))
+            }
+            "linkManifest" => {
+                map.remove(wire::TYPE_KEY);
+                Self::LinkManifest(LinkManifest::from_map(map))
+            }
+            "location" => {
+                map.remove(wire::TYPE_KEY);
+                Self::Location(Location::from_map(map))
+            }
+            "measurementsPage" => {
+                map.remove(wire::TYPE_KEY);
+                Self::MeasurementsPage(MeasurementsPage::from_map(map))
+            }
+            "messageSourceType" => {
+                map.remove(wire::TYPE_KEY);
+                Self::MessageSourceType(MessageSourceType::from_map(map))
+            }
+            "migrationData" => {
+                map.remove(wire::TYPE_KEY);
+                Self::MigrationData(MigrationData::from_map(map))
+            }
+            "motionlight" => {
+                map.remove(wire::TYPE_KEY);
+                Self::Motionlight(Motionlight::from_map(map))
+            }
             "multiswitchPinServiceData" => {
+                map.remove(wire::TYPE_KEY);
                 Self::MultiswitchPinServiceData(MultiswitchPinServiceData::from_map(map))
             }
-            "oauthConfigData" => Self::OauthConfigData(OauthConfigData::from_map(map)),
+            "oauthConfigData" => {
+                map.remove(wire::TYPE_KEY);
+                Self::OauthConfigData(OauthConfigData::from_map(map))
+            }
             "onvifPairingInformationData" => {
+                map.remove(wire::TYPE_KEY);
                 Self::OnvifPairingInformationData(OnvifPairingInformationData::from_map(map))
             }
-            "operatingHours" => Self::OperatingHours(OperatingHours::from_map(map)),
+            "operatingHours" => {
+                map.remove(wire::TYPE_KEY);
+                Self::OperatingHours(OperatingHours::from_map(map))
+            }
             "outdoorSirenConfiguration" => {
+                map.remove(wire::TYPE_KEY);
                 Self::OutdoorSirenConfiguration(OutdoorSirenConfiguration::from_map(map))
             }
-            "pairing" => Self::Pairing(Pairing::from_map(map)),
-            "pairinginformation" => Self::Pairinginformation(Pairinginformation::from_map(map)),
+            "pairing" => {
+                map.remove(wire::TYPE_KEY);
+                Self::Pairing(Pairing::from_map(map))
+            }
+            "pairinginformation" => {
+                map.remove(wire::TYPE_KEY);
+                Self::Pairinginformation(Pairinginformation::from_map(map))
+            }
             "pairinginitializationdata" => {
+                map.remove(wire::TYPE_KEY);
                 Self::Pairinginitializationdata(Pairinginitializationdata::from_map(map))
             }
-            "payload" => Self::Payload(Payload::from_map(map)),
-            "presenceSimulationSchedulingSlot" => Self::PresenceSimulationSchedulingSlot(
-                PresenceSimulationSchedulingSlot::from_map(map),
-            ),
-            "psapCaseData" => Self::PsapCaseData(PsapCaseData::from_map(map)),
-            "red" => Self::Red(Red::from_map(map)),
-            "reminderActuator" => Self::ReminderActuator(ReminderActuator::from_map(map)),
-            "reminderSettings" => Self::ReminderSettings(ReminderSettings::from_map(map)),
-            "remoteAccess" => Self::RemoteAccess(RemoteAccess::from_map(map)),
-            "room" => Self::Room(Room::from_map(map)),
+            "payload" => {
+                map.remove(wire::TYPE_KEY);
+                Self::Payload(Payload::from_map(map))
+            }
+            "presenceSimulationSchedulingSlot" => {
+                map.remove(wire::TYPE_KEY);
+                Self::PresenceSimulationSchedulingSlot(PresenceSimulationSchedulingSlot::from_map(
+                    map,
+                ))
+            }
+            "psapCaseData" => {
+                map.remove(wire::TYPE_KEY);
+                Self::PsapCaseData(PsapCaseData::from_map(map))
+            }
+            "red" => {
+                map.remove(wire::TYPE_KEY);
+                Self::Red(Red::from_map(map))
+            }
+            "reminderActuator" => {
+                map.remove(wire::TYPE_KEY);
+                Self::ReminderActuator(ReminderActuator::from_map(map))
+            }
+            "reminderSettings" => {
+                map.remove(wire::TYPE_KEY);
+                Self::ReminderSettings(ReminderSettings::from_map(map))
+            }
+            "remoteAccess" => {
+                map.remove(wire::TYPE_KEY);
+                Self::RemoteAccess(RemoteAccess::from_map(map))
+            }
+            "room" => {
+                map.remove(wire::TYPE_KEY);
+                Self::Room(Room::from_map(map))
+            }
             "roomControlModeState" => {
+                map.remove(wire::TYPE_KEY);
                 Self::RoomControlModeState(RoomControlModeState::from_map(map))
             }
             "roomTemperatureDropService" => {
+                map.remove(wire::TYPE_KEY);
                 Self::RoomTemperatureDropService(RoomTemperatureDropService::from_map(map))
             }
             "sabotageIncidentMetaData" => {
+                map.remove(wire::TYPE_KEY);
                 Self::SabotageIncidentMetaData(SabotageIncidentMetaData::from_map(map))
             }
-            "scenarioTriggered" => Self::ScenarioTriggered(ScenarioTriggered::from_map(map)),
-            "scheduleBaseData" => Self::ScheduleBaseData(ScheduleBaseData::from_map(map)),
-            "scheduleDataList" => Self::ScheduleDataList(ScheduleDataList::from_map(map)),
-            "scheduleTemplate" => Self::ScheduleTemplate(ScheduleTemplate::from_map(map)),
-            "securityGap" => Self::SecurityGap(SecurityGap::from_map(map)),
-            "securityGapState" => Self::SecurityGapState(SecurityGapState::from_map(map)),
-            "securityGapType" => Self::SecurityGapType(SecurityGapType::from_map(map)),
-            "sensitivity" => Self::Sensitivity(Sensitivity::from_map(map)),
+            "scenarioTriggered" => {
+                map.remove(wire::TYPE_KEY);
+                Self::ScenarioTriggered(ScenarioTriggered::from_map(map))
+            }
+            "scheduleBaseData" => {
+                map.remove(wire::TYPE_KEY);
+                Self::ScheduleBaseData(ScheduleBaseData::from_map(map))
+            }
+            "scheduleDataList" => {
+                map.remove(wire::TYPE_KEY);
+                Self::ScheduleDataList(ScheduleDataList::from_map(map))
+            }
+            "scheduleTemplate" => {
+                map.remove(wire::TYPE_KEY);
+                Self::ScheduleTemplate(ScheduleTemplate::from_map(map))
+            }
+            "securityGap" => {
+                map.remove(wire::TYPE_KEY);
+                Self::SecurityGap(SecurityGap::from_map(map))
+            }
+            "securityGapState" => {
+                map.remove(wire::TYPE_KEY);
+                Self::SecurityGapState(SecurityGapState::from_map(map))
+            }
+            "securityGapType" => {
+                map.remove(wire::TYPE_KEY);
+                Self::SecurityGapType(SecurityGapType::from_map(map))
+            }
+            "sensitivity" => {
+                map.remove(wire::TYPE_KEY);
+                Self::Sensitivity(Sensitivity::from_map(map))
+            }
             "smartLockPairingData" => {
+                map.remove(wire::TYPE_KEY);
                 Self::SmartLockPairingData(SmartLockPairingData::from_map(map))
             }
-            "smoke:ActuatorGroup" => Self::SmokeActuatorGroup(SmokeActuatorGroup::from_map(map)),
-            "smoke:Configuration" => Self::SmokeConfiguration(SmokeConfiguration::from_map(map)),
+            "smoke:ActuatorGroup" => {
+                map.remove(wire::TYPE_KEY);
+                Self::SmokeActuatorGroup(SmokeActuatorGroup::from_map(map))
+            }
+            "smoke:Configuration" => {
+                map.remove(wire::TYPE_KEY);
+                Self::SmokeConfiguration(SmokeConfiguration::from_map(map))
+            }
             "smoke:SystemAvailabilityState" => {
+                map.remove(wire::TYPE_KEY);
                 Self::SmokeSystemAvailabilityState(SmokeSystemAvailabilityState::from_map(map))
             }
-            "smoke:SystemState" => Self::SmokeSystemState(SmokeSystemState::from_map(map)),
+            "smoke:SystemState" => {
+                map.remove(wire::TYPE_KEY);
+                Self::SmokeSystemState(SmokeSystemState::from_map(map))
+            }
             "softwareActivationDate" => {
+                map.remove(wire::TYPE_KEY);
                 Self::SoftwareActivationDate(SoftwareActivationDate::from_map(map))
             }
-            "startup" => Self::Startup(Startup::from_map(map)),
+            "startup" => {
+                map.remove(wire::TYPE_KEY);
+                Self::Startup(Startup::from_map(map))
+            }
             "staticSensitivityLevels" => {
+                map.remove(wire::TYPE_KEY);
                 Self::StaticSensitivityLevels(StaticSensitivityLevels::from_map(map))
             }
             "suppressedMessagesData" => {
+                map.remove(wire::TYPE_KEY);
                 Self::SuppressedMessagesData(SuppressedMessagesData::from_map(map))
             }
-            "surveillanceEvent" => Self::SurveillanceEvent(SurveillanceEvent::from_map(map)),
+            "surveillanceEvent" => {
+                map.remove(wire::TYPE_KEY);
+                Self::SurveillanceEvent(SurveillanceEvent::from_map(map))
+            }
             "surveillanceIncident" => {
+                map.remove(wire::TYPE_KEY);
                 Self::SurveillanceIncident(SurveillanceIncident::from_map(map))
             }
             "switchStateSwitchPointValue" => {
+                map.remove(wire::TYPE_KEY);
                 Self::SwitchStateSwitchPointValue(SwitchStateSwitchPointValue::from_map(map))
             }
             "systemAvailabilityState" => {
+                map.remove(wire::TYPE_KEY);
                 Self::SystemAvailabilityState(SystemAvailabilityState::from_map(map))
             }
-            "systemState" => Self::SystemState(SystemState::from_map(map)),
-            "systempassword" => Self::Systempassword(Systempassword::from_map(map)),
-            "temperatureLevelSwitchPointValue" => Self::TemperatureLevelSwitchPointValue(
-                TemperatureLevelSwitchPointValue::from_map(map),
-            ),
+            "systemState" => {
+                map.remove(wire::TYPE_KEY);
+                Self::SystemState(SystemState::from_map(map))
+            }
+            "systempassword" => {
+                map.remove(wire::TYPE_KEY);
+                Self::Systempassword(Systempassword::from_map(map))
+            }
+            "temperatureLevelSwitchPointValue" => {
+                map.remove(wire::TYPE_KEY);
+                Self::TemperatureLevelSwitchPointValue(TemperatureLevelSwitchPointValue::from_map(
+                    map,
+                ))
+            }
             "temperatureSwitchPointValue" => {
+                map.remove(wire::TYPE_KEY);
                 Self::TemperatureSwitchPointValue(TemperatureSwitchPointValue::from_map(map))
             }
-            "unifiedId" => Self::UnifiedId(UnifiedId::from_map(map)),
-            "userDefinedState" => Self::UserDefinedState(UserDefinedState::from_map(map)),
-            "ventilationDevice" => Self::VentilationDevice(VentilationDevice::from_map(map)),
-            "waterAlarmIncident" => Self::WaterAlarmIncident(WaterAlarmIncident::from_map(map)),
+            "unifiedId" => {
+                map.remove(wire::TYPE_KEY);
+                Self::UnifiedId(UnifiedId::from_map(map))
+            }
+            "userDefinedState" => {
+                map.remove(wire::TYPE_KEY);
+                Self::UserDefinedState(UserDefinedState::from_map(map))
+            }
+            "ventilationDevice" => {
+                map.remove(wire::TYPE_KEY);
+                Self::VentilationDevice(VentilationDevice::from_map(map))
+            }
+            "waterAlarmIncident" => {
+                map.remove(wire::TYPE_KEY);
+                Self::WaterAlarmIncident(WaterAlarmIncident::from_map(map))
+            }
             "waterAlarmSystemConfiguration" => {
+                map.remove(wire::TYPE_KEY);
                 Self::WaterAlarmSystemConfiguration(WaterAlarmSystemConfiguration::from_map(map))
             }
             "waterAlarmSystemState" => {
+                map.remove(wire::TYPE_KEY);
                 Self::WaterAlarmSystemState(WaterAlarmSystemState::from_map(map))
             }
-            "wizardEvent" => Self::WizardEvent(WizardEvent::from_map(map)),
-            "yellow" => Self::Yellow(Yellow::from_map(map)),
+            "wizardEvent" => {
+                map.remove(wire::TYPE_KEY);
+                Self::WizardEvent(WizardEvent::from_map(map))
+            }
+            "yellow" => {
+                map.remove(wire::TYPE_KEY);
+                Self::Yellow(Yellow::from_map(map))
+            }
             "zigbeeChannelInformation" => {
+                map.remove(wire::TYPE_KEY);
                 Self::ZigbeeChannelInformation(ZigbeeChannelInformation::from_map(map))
             }
             "zigbeeRoutingInformation" => {
+                map.remove(wire::TYPE_KEY);
                 Self::ZigbeeRoutingInformation(ZigbeeRoutingInformation::from_map(map))
             }
             _ => return Err(map),
@@ -14286,143 +14605,147 @@ impl TypedObject {
 impl Serialize for TypedObject {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
         match self {
-            Self::AccessController(value) => value.serialize(serializer),
-            Self::ActiveConfigurationProfile(value) => value.serialize(serializer),
-            Self::ActuatorGroupStateRequest(value) => value.serialize(serializer),
-            Self::Actuators(value) => value.serialize(serializer),
-            Self::AirPurityGuardian(value) => value.serialize(serializer),
-            Self::AlarmActuator(value) => value.serialize(serializer),
-            Self::AlarmReminderState(value) => value.serialize(serializer),
-            Self::AlarmReminderStateErrorType(value) => value.serialize(serializer),
-            Self::AlarmState(value) => value.serialize(serializer),
-            Self::AlarmTrigger(value) => value.serialize(serializer),
-            Self::ArmRequest(value) => value.serialize(serializer),
-            Self::ArmingControlIncidentMetaData(value) => value.serialize(serializer),
-            Self::ArmingState(value) => value.serialize(serializer),
-            Self::Astro(value) => value.serialize(serializer),
-            Self::AuthCodeData(value) => value.serialize(serializer),
-            Self::AuthorizationCodeData(value) => value.serialize(serializer),
-            Self::AutomationCondition(value) => value.serialize(serializer),
-            Self::AutomationFilter(value) => value.serialize(serializer),
-            Self::AutomationRule(value) => value.serialize(serializer),
-            Self::AutomationTrigger(value) => value.serialize(serializer),
-            Self::AwaitingRetentionTimeCaseData(value) => value.serialize(serializer),
-            Self::BoilerProfileConfiguration(value) => value.serialize(serializer),
-            Self::BrightnessRange(value) => value.serialize(serializer),
-            Self::Channel(value) => value.serialize(serializer),
-            Self::Claim(value) => value.serialize(serializer),
-            Self::Claimstate(value) => value.serialize(serializer),
-            Self::Client(value) => value.serialize(serializer),
-            Self::ClosedCaseData(value) => value.serialize(serializer),
-            Self::CloudCameraAccessData(value) => value.serialize(serializer),
-            Self::CloudCameraData(value) => value.serialize(serializer),
-            Self::CloudCameraEventData(value) => value.serialize(serializer),
-            Self::CloudCamerasAccessData(value) => value.serialize(serializer),
-            Self::ComfortZone(value) => value.serialize(serializer),
-            Self::ConditionLogicalOp(value) => value.serialize(serializer),
-            Self::Configuration(value) => value.serialize(serializer),
-            Self::ConfigurationProfile(value) => value.serialize(serializer),
-            Self::ConfigurationProfileState(value) => value.serialize(serializer),
-            Self::Configurations(value) => value.serialize(serializer),
-            Self::ConnectivityVersion(value) => value.serialize(serializer),
-            Self::ContactingCaseData(value) => value.serialize(serializer),
-            Self::CreateSchedule(value) => value.serialize(serializer),
-            Self::DeviceDiscovery(value) => value.serialize(serializer),
-            Self::DeviceWizard(value) => value.serialize(serializer),
-            Self::DhwTemperatureLevelSwitchPointValue(value) => value.serialize(serializer),
-            Self::DisarmingPinConfigResponse(value) => value.serialize(serializer),
-            Self::EmergencyCaseData(value) => value.serialize(serializer),
-            Self::EmergencyPlusAccessData(value) => value.serialize(serializer),
-            Self::EmergencyPlusAlarmCaseStatusData(value) => value.serialize(serializer),
-            Self::EmergencyPlusServiceState(value) => value.serialize(serializer),
-            Self::EmergencyPlusSubscriptionAssignmentData(value) => value.serialize(serializer),
-            Self::EmergencyPlusSubscriptionConfigurationData(value) => value.serialize(serializer),
-            Self::EmergencyPlusSubscriptionStateAssignmentData(value) => {
-                value.serialize(serializer)
+            Self::AccessController(value) => Tagged(value).serialize(serializer),
+            Self::ActiveConfigurationProfile(value) => Tagged(value).serialize(serializer),
+            Self::ActuatorGroupStateRequest(value) => Tagged(value).serialize(serializer),
+            Self::Actuators(value) => Tagged(value).serialize(serializer),
+            Self::AirPurityGuardian(value) => Tagged(value).serialize(serializer),
+            Self::AlarmActuator(value) => Tagged(value).serialize(serializer),
+            Self::AlarmReminderState(value) => Tagged(value).serialize(serializer),
+            Self::AlarmReminderStateErrorType(value) => Tagged(value).serialize(serializer),
+            Self::AlarmState(value) => Tagged(value).serialize(serializer),
+            Self::AlarmTrigger(value) => Tagged(value).serialize(serializer),
+            Self::ArmRequest(value) => Tagged(value).serialize(serializer),
+            Self::ArmingControlIncidentMetaData(value) => Tagged(value).serialize(serializer),
+            Self::ArmingState(value) => Tagged(value).serialize(serializer),
+            Self::Astro(value) => Tagged(value).serialize(serializer),
+            Self::AuthCodeData(value) => Tagged(value).serialize(serializer),
+            Self::AuthorizationCodeData(value) => Tagged(value).serialize(serializer),
+            Self::AutomationCondition(value) => Tagged(value).serialize(serializer),
+            Self::AutomationFilter(value) => Tagged(value).serialize(serializer),
+            Self::AutomationRule(value) => Tagged(value).serialize(serializer),
+            Self::AutomationTrigger(value) => Tagged(value).serialize(serializer),
+            Self::AwaitingRetentionTimeCaseData(value) => Tagged(value).serialize(serializer),
+            Self::BoilerProfileConfiguration(value) => Tagged(value).serialize(serializer),
+            Self::BrightnessRange(value) => Tagged(value).serialize(serializer),
+            Self::Channel(value) => Tagged(value).serialize(serializer),
+            Self::Claim(value) => Tagged(value).serialize(serializer),
+            Self::Claimstate(value) => Tagged(value).serialize(serializer),
+            Self::Client(value) => Tagged(value).serialize(serializer),
+            Self::ClosedCaseData(value) => Tagged(value).serialize(serializer),
+            Self::CloudCameraAccessData(value) => Tagged(value).serialize(serializer),
+            Self::CloudCameraData(value) => Tagged(value).serialize(serializer),
+            Self::CloudCameraEventData(value) => Tagged(value).serialize(serializer),
+            Self::CloudCamerasAccessData(value) => Tagged(value).serialize(serializer),
+            Self::ComfortZone(value) => Tagged(value).serialize(serializer),
+            Self::ConditionLogicalOp(value) => Tagged(value).serialize(serializer),
+            Self::Configuration(value) => Tagged(value).serialize(serializer),
+            Self::ConfigurationProfile(value) => Tagged(value).serialize(serializer),
+            Self::ConfigurationProfileState(value) => Tagged(value).serialize(serializer),
+            Self::Configurations(value) => Tagged(value).serialize(serializer),
+            Self::ConnectivityVersion(value) => Tagged(value).serialize(serializer),
+            Self::ContactingCaseData(value) => Tagged(value).serialize(serializer),
+            Self::CreateSchedule(value) => Tagged(value).serialize(serializer),
+            Self::DeviceDiscovery(value) => Tagged(value).serialize(serializer),
+            Self::DeviceWizard(value) => Tagged(value).serialize(serializer),
+            Self::DhwTemperatureLevelSwitchPointValue(value) => Tagged(value).serialize(serializer),
+            Self::DisarmingPinConfigResponse(value) => Tagged(value).serialize(serializer),
+            Self::EmergencyCaseData(value) => Tagged(value).serialize(serializer),
+            Self::EmergencyPlusAccessData(value) => Tagged(value).serialize(serializer),
+            Self::EmergencyPlusAlarmCaseStatusData(value) => Tagged(value).serialize(serializer),
+            Self::EmergencyPlusServiceState(value) => Tagged(value).serialize(serializer),
+            Self::EmergencyPlusSubscriptionAssignmentData(value) => {
+                Tagged(value).serialize(serializer)
             }
-            Self::EmergencyPlusSubscriptionStateData(value) => value.serialize(serializer),
-            Self::EnergySnapshot(value) => value.serialize(serializer),
-            Self::Fabricinformation(value) => value.serialize(serializer),
-            Self::FeaturesToggles(value) => value.serialize(serializer),
-            Self::GeofencingClient(value) => value.serialize(serializer),
-            Self::GeofencingZone(value) => value.serialize(serializer),
-            Self::Green(value) => value.serialize(serializer),
-            Self::Group(value) => value.serialize(serializer),
-            Self::HeatSurplusRoomConfigurations(value) => value.serialize(serializer),
-            Self::HeatSurplusRoomOffsetConfiguration(value) => value.serialize(serializer),
-            Self::HeatSurplusServiceStatus(value) => value.serialize(serializer),
-            Self::HeatingZoneConfiguration(value) => value.serialize(serializer),
-            Self::HighPriorityAlarmIncidentMetaData(value) => value.serialize(serializer),
-            Self::HueBridgeSearchResult(value) => value.serialize(serializer),
-            Self::Incident(value) => value.serialize(serializer),
-            Self::IncidentType(value) => value.serialize(serializer),
-            Self::Information(value) => value.serialize(serializer),
-            Self::Initialization(value) => value.serialize(serializer),
-            Self::InitializationStatus(value) => value.serialize(serializer),
-            Self::IntrusionIncidentMetaData(value) => value.serialize(serializer),
-            Self::KeyStroke(value) => value.serialize(serializer),
-            Self::Kpis(value) => value.serialize(serializer),
-            Self::LinkDeviceData(value) => value.serialize(serializer),
-            Self::LinkManifest(value) => value.serialize(serializer),
-            Self::Location(value) => value.serialize(serializer),
-            Self::MeasurementsPage(value) => value.serialize(serializer),
-            Self::MessageSourceType(value) => value.serialize(serializer),
-            Self::MigrationData(value) => value.serialize(serializer),
-            Self::Motionlight(value) => value.serialize(serializer),
-            Self::MultiswitchPinServiceData(value) => value.serialize(serializer),
-            Self::OauthConfigData(value) => value.serialize(serializer),
-            Self::OnvifPairingInformationData(value) => value.serialize(serializer),
-            Self::OperatingHours(value) => value.serialize(serializer),
-            Self::OutdoorSirenConfiguration(value) => value.serialize(serializer),
-            Self::Pairing(value) => value.serialize(serializer),
-            Self::Pairinginformation(value) => value.serialize(serializer),
-            Self::Pairinginitializationdata(value) => value.serialize(serializer),
-            Self::Payload(value) => value.serialize(serializer),
-            Self::PresenceSimulationSchedulingSlot(value) => value.serialize(serializer),
-            Self::PsapCaseData(value) => value.serialize(serializer),
-            Self::Red(value) => value.serialize(serializer),
-            Self::ReminderActuator(value) => value.serialize(serializer),
-            Self::ReminderSettings(value) => value.serialize(serializer),
-            Self::RemoteAccess(value) => value.serialize(serializer),
-            Self::Room(value) => value.serialize(serializer),
-            Self::RoomControlModeState(value) => value.serialize(serializer),
-            Self::RoomTemperatureDropService(value) => value.serialize(serializer),
-            Self::SabotageIncidentMetaData(value) => value.serialize(serializer),
-            Self::ScenarioTriggered(value) => value.serialize(serializer),
-            Self::ScheduleBaseData(value) => value.serialize(serializer),
-            Self::ScheduleDataList(value) => value.serialize(serializer),
-            Self::ScheduleTemplate(value) => value.serialize(serializer),
-            Self::SecurityGap(value) => value.serialize(serializer),
-            Self::SecurityGapState(value) => value.serialize(serializer),
-            Self::SecurityGapType(value) => value.serialize(serializer),
-            Self::Sensitivity(value) => value.serialize(serializer),
-            Self::SmartLockPairingData(value) => value.serialize(serializer),
-            Self::SmokeActuatorGroup(value) => value.serialize(serializer),
-            Self::SmokeConfiguration(value) => value.serialize(serializer),
-            Self::SmokeSystemAvailabilityState(value) => value.serialize(serializer),
-            Self::SmokeSystemState(value) => value.serialize(serializer),
-            Self::SoftwareActivationDate(value) => value.serialize(serializer),
-            Self::Startup(value) => value.serialize(serializer),
-            Self::StaticSensitivityLevels(value) => value.serialize(serializer),
-            Self::SuppressedMessagesData(value) => value.serialize(serializer),
-            Self::SurveillanceEvent(value) => value.serialize(serializer),
-            Self::SurveillanceIncident(value) => value.serialize(serializer),
-            Self::SwitchStateSwitchPointValue(value) => value.serialize(serializer),
-            Self::SystemAvailabilityState(value) => value.serialize(serializer),
-            Self::SystemState(value) => value.serialize(serializer),
-            Self::Systempassword(value) => value.serialize(serializer),
-            Self::TemperatureLevelSwitchPointValue(value) => value.serialize(serializer),
-            Self::TemperatureSwitchPointValue(value) => value.serialize(serializer),
-            Self::UnifiedId(value) => value.serialize(serializer),
-            Self::UserDefinedState(value) => value.serialize(serializer),
-            Self::VentilationDevice(value) => value.serialize(serializer),
-            Self::WaterAlarmIncident(value) => value.serialize(serializer),
-            Self::WaterAlarmSystemConfiguration(value) => value.serialize(serializer),
-            Self::WaterAlarmSystemState(value) => value.serialize(serializer),
-            Self::WizardEvent(value) => value.serialize(serializer),
-            Self::Yellow(value) => value.serialize(serializer),
-            Self::ZigbeeChannelInformation(value) => value.serialize(serializer),
-            Self::ZigbeeRoutingInformation(value) => value.serialize(serializer),
+            Self::EmergencyPlusSubscriptionConfigurationData(value) => {
+                Tagged(value).serialize(serializer)
+            }
+            Self::EmergencyPlusSubscriptionStateAssignmentData(value) => {
+                Tagged(value).serialize(serializer)
+            }
+            Self::EmergencyPlusSubscriptionStateData(value) => Tagged(value).serialize(serializer),
+            Self::EnergySnapshot(value) => Tagged(value).serialize(serializer),
+            Self::Fabricinformation(value) => Tagged(value).serialize(serializer),
+            Self::FeaturesToggles(value) => Tagged(value).serialize(serializer),
+            Self::GeofencingClient(value) => Tagged(value).serialize(serializer),
+            Self::GeofencingZone(value) => Tagged(value).serialize(serializer),
+            Self::Green(value) => Tagged(value).serialize(serializer),
+            Self::Group(value) => Tagged(value).serialize(serializer),
+            Self::HeatSurplusRoomConfigurations(value) => Tagged(value).serialize(serializer),
+            Self::HeatSurplusRoomOffsetConfiguration(value) => Tagged(value).serialize(serializer),
+            Self::HeatSurplusServiceStatus(value) => Tagged(value).serialize(serializer),
+            Self::HeatingZoneConfiguration(value) => Tagged(value).serialize(serializer),
+            Self::HighPriorityAlarmIncidentMetaData(value) => Tagged(value).serialize(serializer),
+            Self::HueBridgeSearchResult(value) => Tagged(value).serialize(serializer),
+            Self::Incident(value) => Tagged(value).serialize(serializer),
+            Self::IncidentType(value) => Tagged(value).serialize(serializer),
+            Self::Information(value) => Tagged(value).serialize(serializer),
+            Self::Initialization(value) => Tagged(value).serialize(serializer),
+            Self::InitializationStatus(value) => Tagged(value).serialize(serializer),
+            Self::IntrusionIncidentMetaData(value) => Tagged(value).serialize(serializer),
+            Self::KeyStroke(value) => Tagged(value).serialize(serializer),
+            Self::Kpis(value) => Tagged(value).serialize(serializer),
+            Self::LinkDeviceData(value) => Tagged(value).serialize(serializer),
+            Self::LinkManifest(value) => Tagged(value).serialize(serializer),
+            Self::Location(value) => Tagged(value).serialize(serializer),
+            Self::MeasurementsPage(value) => Tagged(value).serialize(serializer),
+            Self::MessageSourceType(value) => Tagged(value).serialize(serializer),
+            Self::MigrationData(value) => Tagged(value).serialize(serializer),
+            Self::Motionlight(value) => Tagged(value).serialize(serializer),
+            Self::MultiswitchPinServiceData(value) => Tagged(value).serialize(serializer),
+            Self::OauthConfigData(value) => Tagged(value).serialize(serializer),
+            Self::OnvifPairingInformationData(value) => Tagged(value).serialize(serializer),
+            Self::OperatingHours(value) => Tagged(value).serialize(serializer),
+            Self::OutdoorSirenConfiguration(value) => Tagged(value).serialize(serializer),
+            Self::Pairing(value) => Tagged(value).serialize(serializer),
+            Self::Pairinginformation(value) => Tagged(value).serialize(serializer),
+            Self::Pairinginitializationdata(value) => Tagged(value).serialize(serializer),
+            Self::Payload(value) => Tagged(value).serialize(serializer),
+            Self::PresenceSimulationSchedulingSlot(value) => Tagged(value).serialize(serializer),
+            Self::PsapCaseData(value) => Tagged(value).serialize(serializer),
+            Self::Red(value) => Tagged(value).serialize(serializer),
+            Self::ReminderActuator(value) => Tagged(value).serialize(serializer),
+            Self::ReminderSettings(value) => Tagged(value).serialize(serializer),
+            Self::RemoteAccess(value) => Tagged(value).serialize(serializer),
+            Self::Room(value) => Tagged(value).serialize(serializer),
+            Self::RoomControlModeState(value) => Tagged(value).serialize(serializer),
+            Self::RoomTemperatureDropService(value) => Tagged(value).serialize(serializer),
+            Self::SabotageIncidentMetaData(value) => Tagged(value).serialize(serializer),
+            Self::ScenarioTriggered(value) => Tagged(value).serialize(serializer),
+            Self::ScheduleBaseData(value) => Tagged(value).serialize(serializer),
+            Self::ScheduleDataList(value) => Tagged(value).serialize(serializer),
+            Self::ScheduleTemplate(value) => Tagged(value).serialize(serializer),
+            Self::SecurityGap(value) => Tagged(value).serialize(serializer),
+            Self::SecurityGapState(value) => Tagged(value).serialize(serializer),
+            Self::SecurityGapType(value) => Tagged(value).serialize(serializer),
+            Self::Sensitivity(value) => Tagged(value).serialize(serializer),
+            Self::SmartLockPairingData(value) => Tagged(value).serialize(serializer),
+            Self::SmokeActuatorGroup(value) => Tagged(value).serialize(serializer),
+            Self::SmokeConfiguration(value) => Tagged(value).serialize(serializer),
+            Self::SmokeSystemAvailabilityState(value) => Tagged(value).serialize(serializer),
+            Self::SmokeSystemState(value) => Tagged(value).serialize(serializer),
+            Self::SoftwareActivationDate(value) => Tagged(value).serialize(serializer),
+            Self::Startup(value) => Tagged(value).serialize(serializer),
+            Self::StaticSensitivityLevels(value) => Tagged(value).serialize(serializer),
+            Self::SuppressedMessagesData(value) => Tagged(value).serialize(serializer),
+            Self::SurveillanceEvent(value) => Tagged(value).serialize(serializer),
+            Self::SurveillanceIncident(value) => Tagged(value).serialize(serializer),
+            Self::SwitchStateSwitchPointValue(value) => Tagged(value).serialize(serializer),
+            Self::SystemAvailabilityState(value) => Tagged(value).serialize(serializer),
+            Self::SystemState(value) => Tagged(value).serialize(serializer),
+            Self::Systempassword(value) => Tagged(value).serialize(serializer),
+            Self::TemperatureLevelSwitchPointValue(value) => Tagged(value).serialize(serializer),
+            Self::TemperatureSwitchPointValue(value) => Tagged(value).serialize(serializer),
+            Self::UnifiedId(value) => Tagged(value).serialize(serializer),
+            Self::UserDefinedState(value) => Tagged(value).serialize(serializer),
+            Self::VentilationDevice(value) => Tagged(value).serialize(serializer),
+            Self::WaterAlarmIncident(value) => Tagged(value).serialize(serializer),
+            Self::WaterAlarmSystemConfiguration(value) => Tagged(value).serialize(serializer),
+            Self::WaterAlarmSystemState(value) => Tagged(value).serialize(serializer),
+            Self::WizardEvent(value) => Tagged(value).serialize(serializer),
+            Self::Yellow(value) => Tagged(value).serialize(serializer),
+            Self::ZigbeeChannelInformation(value) => Tagged(value).serialize(serializer),
+            Self::ZigbeeRoutingInformation(value) => Tagged(value).serialize(serializer),
         }
     }
 }

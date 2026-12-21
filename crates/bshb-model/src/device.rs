@@ -103,13 +103,13 @@ impl Serialize for Device {
         writer.put("roomId", self.room_id.as_ref());
         writer.put("name", self.name.as_ref());
         writer.put("status", self.status.as_ref());
-        writer.put_value("deviceServiceIds", &self.device_service_ids);
+        writer.put_vec("deviceServiceIds", &self.device_service_ids);
         writer.put("parentDeviceId", self.parent_device_id.as_ref());
-        writer.put_value("childDeviceIds", &self.child_device_ids);
+        writer.put_vec("childDeviceIds", &self.child_device_ids);
         writer.put("rootDeviceId", self.root_device_id.as_ref());
         writer.put("serial", self.serial.as_ref());
         writer.put("profile", self.profile.as_ref());
-        writer.put_value("supportedProfiles", &self.supported_profiles);
+        writer.put_vec("supportedProfiles", &self.supported_profiles);
         writer.put("iconId", self.icon_id.as_ref());
         writer.put(
             "installationTimestamp",
@@ -174,6 +174,15 @@ mod tests {
             device.status,
             Some(DeviceStatus::Unknown("SLEEPING".to_owned()))
         );
+    }
+
+    #[test]
+    fn misfit_lists_are_kept() {
+        let raw = json!({"@type": "device", "id": "d", "childDeviceIds": "x",
+            "deviceServiceIds": [], "supportedProfiles": []});
+        let device: Device = serde_json::from_value(raw.clone()).unwrap();
+        assert!(device.child_device_ids.is_empty());
+        assert_eq!(serde_json::to_value(&device).unwrap(), raw);
     }
 
     #[test]

@@ -199,3 +199,22 @@ fn metadata_describes_services() {
             .any(|f| f.access == Access::Read)
     );
 }
+
+#[test]
+fn typed_objects_carry_their_type() {
+    use bshb_model::meta::Tagged;
+    use bshb_model::types::{ArmRequest, ArmingState, TypedObject};
+
+    let request = ArmRequest::default().with_profile_id("0");
+    assert_eq!(
+        serde_json::to_value(Tagged(&request)).unwrap(),
+        json!({"@type": "armRequest", "profileId": "0"})
+    );
+    let object = TypedObject::from(ArmingState::default());
+    let value = serde_json::to_value(&object).unwrap();
+    assert_eq!(value, json!({"@type": "armingState"}));
+    assert_eq!(
+        serde_json::from_value::<TypedObject>(value).unwrap(),
+        object
+    );
+}
