@@ -147,7 +147,14 @@ pub(crate) fn command(
             } else {
                 "COOLING"
             };
-            put(device, SERVICE, &[("roomControlMode", json!(mode))])
+            put(
+                device,
+                SERVICE,
+                &[
+                    ("summerMode", json!(false)),
+                    ("roomControlMode", json!(mode)),
+                ],
+            )
         }
         HaCommand::TurnOff => put(device, SERVICE, &mode_patch(HvacMode::Off)),
         HaCommand::SetPresetMode(preset) if preset_modes.contains(preset) => put(
@@ -160,17 +167,21 @@ pub(crate) fn command(
     }
 }
 
+/// Every mode but off also leaves summer mode, which otherwise keeps the room off.
 fn mode_patch(mode: HvacMode) -> Vec<(&'static str, Value)> {
+    let leave_summer = ("summerMode", json!(false));
     match mode {
         HvacMode::Auto => vec![
+            leave_summer,
             ("roomControlMode", json!("HEATING")),
             ("operationMode", json!("AUTOMATIC")),
         ],
         HvacMode::Heat => vec![
+            leave_summer,
             ("roomControlMode", json!("HEATING")),
             ("operationMode", json!("MANUAL")),
         ],
-        HvacMode::Cool => vec![("roomControlMode", json!("COOLING"))],
+        HvacMode::Cool => vec![leave_summer, ("roomControlMode", json!("COOLING"))],
         HvacMode::Off => vec![("roomControlMode", json!("OFF"))],
     }
 }

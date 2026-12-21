@@ -97,9 +97,17 @@ pub(crate) fn value(entity: &EntityDescription, states: &ServiceStates) -> HaVal
             let [_, r, g, b] = v.to_be_bytes();
             [r, g, b]
         });
+    let color_mode = match &entity.features {
+        Features::Light { color_modes, .. } if color_modes.contains(&ColorMode::Rgb) => {
+            Some(ColorMode::Rgb)
+        }
+        Features::Light { color_modes, .. } => color_modes.first().copied(),
+        _ => None,
+    };
     HaValue::Light(LightValue {
         on,
         brightness,
+        color_mode,
         color_temp_kelvin: states
             .number(COLOR_TEMP, "colorTemperature")
             .and_then(mired_to_kelvin),
@@ -132,7 +140,8 @@ pub(crate) fn command(
         HaCommand::LightOn(on) => {
             let mut out = vec![switch(true)?];
             if let (Some(b), true) = (on.brightness, has(LEVEL)) {
-                let level = (u32::from(b) * 100 + 127) / 255;
+                // any brightness above 0 keeps the light on
+                let level = ((u32::from(b) * 100 + 127) / 255).max(1);
                 out.push(put(device, LEVEL, &[("level", json!(level))])?);
             }
             if let (Some(k), true) = (on.color_temp_kelvin, has(COLOR_TEMP)) {

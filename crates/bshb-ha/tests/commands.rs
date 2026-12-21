@@ -239,13 +239,13 @@ fn climate_commands() {
     assert_eq!(
         bshb_ha::command(&climate, &HaCommand::SetHvacMode(HvacMode::Auto)),
         rcc_put(
-            json!({"@type": "climateControlState", "roomControlMode": "HEATING", "operationMode": "AUTOMATIC"})
+            json!({"@type": "climateControlState", "summerMode": false, "roomControlMode": "HEATING", "operationMode": "AUTOMATIC"})
         )
     );
     assert_eq!(
         bshb_ha::command(&climate, &HaCommand::SetHvacMode(HvacMode::Heat)),
         rcc_put(
-            json!({"@type": "climateControlState", "roomControlMode": "HEATING", "operationMode": "MANUAL"})
+            json!({"@type": "climateControlState", "summerMode": false, "roomControlMode": "HEATING", "operationMode": "MANUAL"})
         )
     );
     assert_eq!(
@@ -258,7 +258,9 @@ fn climate_commands() {
     );
     assert_eq!(
         bshb_ha::command(&climate, &HaCommand::TurnOn),
-        rcc_put(json!({"@type": "climateControlState", "roomControlMode": "HEATING"}))
+        rcc_put(
+            json!({"@type": "climateControlState", "summerMode": false, "roomControlMode": "HEATING"})
+        )
     );
     // cooling is not supported by this room
     assert!(matches!(
@@ -458,4 +460,54 @@ fn scenarios_and_user_defined_states() {
         }])
     );
     assert!(bshb_ha::command(&switches[0], &HaCommand::Press).is_err());
+}
+
+#[test]
+fn climate_modes_leave_summer_mode() {
+    let rcc = device("rcc", "ROOM_CLIMATE_CONTROL", &["RoomClimateControl"]);
+    let climate = entity(&rcc, &[], "climate");
+    for (cmd, patch) in [
+        (
+            HaCommand::SetHvacMode(HvacMode::Heat),
+            json!({"@type": "climateControlState", "summerMode": false, "roomControlMode": "HEATING", "operationMode": "MANUAL"}),
+        ),
+        (
+            HaCommand::SetHvacMode(HvacMode::Auto),
+            json!({"@type": "climateControlState", "summerMode": false, "roomControlMode": "HEATING", "operationMode": "AUTOMATIC"}),
+        ),
+        (
+            HaCommand::TurnOn,
+            json!({"@type": "climateControlState", "summerMode": false, "roomControlMode": "HEATING"}),
+        ),
+    ] {
+        assert_eq!(
+            bshb_ha::command(&climate, &cmd),
+            Ok(vec![put("rcc", "RoomClimateControl", patch)])
+        );
+    }
+}
+
+#[test]
+fn lowest_brightness_keeps_the_light_on() {
+    let hue = device(D, "HUE_LIGHT", &["BinarySwitch", "MultiLevelSwitch"]);
+    let light = entity(&hue, &[], "light");
+    let cmd = HaCommand::LightOn(LightOn {
+        brightness: Some(1),
+        ..LightOn::default()
+    });
+    assert_eq!(
+        bshb_ha::command(&light, &cmd),
+        Ok(vec![
+            put(
+                D,
+                "BinarySwitch",
+                json!({"@type": "binarySwitchState", "on": true})
+            ),
+            put(
+                D,
+                "MultiLevelSwitch",
+                json!({"@type": "multiLevelSwitchState", "level": 1})
+            ),
+        ])
+    );
 }

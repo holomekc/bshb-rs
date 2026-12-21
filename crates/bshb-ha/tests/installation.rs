@@ -340,3 +340,36 @@ fn system_services() {
     assert_eq!(device.name, "Intrusion Detection System");
     assert_eq!(device.via_device.as_deref(), Some("00-00-00-00-00-01"));
 }
+
+#[test]
+fn faults_at_document_level() {
+    let id = "hdm:ZigBee:0000000000000001";
+    let services = vec![
+        serde_json::json!({"@type": "DeviceServiceData", "id": "BatteryLevel", "deviceId": id,
+            "faults": {"entries": [{"type": "LOW_BATTERY", "category": "WARNING"}]}}),
+        serde_json::json!({"@type": "DeviceServiceData", "id": "DeviceDefect", "deviceId": id}),
+    ];
+    let device = serde_json::json!({"id": id, "deviceModel": "SWD2", "deviceServiceIds": ["BatteryLevel", "DeviceDefect"]});
+    let states = ServiceStates::for_device(id, &services);
+    let mapped = entities(&device, &services);
+    let get = |role: &str| {
+        mapped
+            .iter()
+            .find(|e| e.role == role)
+            .map(|e| value(e, &states))
+    };
+    assert_eq!(get("battery"), Some(HaValue::Bool(true)));
+    assert_eq!(get("defect"), Some(HaValue::Bool(false)));
+
+    // a long polling update replaces the document
+    let cleared = serde_json::json!({"id": "BatteryLevel", "deviceId": id});
+    let mut states = states;
+    states.insert_service(&cleared);
+    assert_eq!(
+        mapped
+            .iter()
+            .find(|e| e.role == "battery")
+            .map(|e| value(e, &states)),
+        Some(HaValue::Bool(false))
+    );
+}

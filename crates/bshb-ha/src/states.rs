@@ -14,6 +14,7 @@ static NULL: Value = Value::Null;
 #[derive(Debug, Clone, Default)]
 pub struct ServiceStates<'a> {
     states: BTreeMap<&'a str, &'a Value>,
+    faults: BTreeMap<&'a str, &'a Value>,
 }
 
 impl<'a> ServiceStates<'a> {
@@ -26,16 +27,21 @@ impl<'a> ServiceStates<'a> {
     pub fn for_device(device_id: &str, services: &'a [Value]) -> Self {
         let mut states = Self::new();
         for service in services {
-            if service.get("deviceId").and_then(Value::as_str) != Some(device_id) {
-                continue;
-            }
-            if let Some(id) = service.get("id").and_then(Value::as_str) {
-                states
-                    .states
-                    .insert(id, service.get("state").unwrap_or(&NULL));
+            if service.get("deviceId").and_then(Value::as_str) == Some(device_id) {
+                states.insert_service(service);
             }
         }
         states
+    }
+
+    /// Sets state and faults of one `DeviceServiceData` document, replacing earlier values.
+    pub fn insert_service(&mut self, service: &'a Value) {
+        if let Some(id) = service.get("id").and_then(Value::as_str) {
+            self.states
+                .insert(id, service.get("state").unwrap_or(&NULL));
+            self.faults
+                .insert(id, service.get("faults").unwrap_or(&NULL));
+        }
     }
 
     /// Sets the state object of `key` (a service id or another source key).
@@ -46,6 +52,11 @@ impl<'a> ServiceStates<'a> {
     /// State of `key`; `Some(null)` when the service is present without state.
     pub fn get(&self, key: &str) -> Option<&'a Value> {
         self.states.get(key).copied()
+    }
+
+    /// The document-level `faults` of `key`, `null` when there are none.
+    pub(crate) fn faults(&self, key: &str) -> &'a Value {
+        self.faults.get(key).copied().unwrap_or(&NULL)
     }
 
     pub(crate) fn field(&self, key: &str, field: &str) -> Option<&'a Value> {

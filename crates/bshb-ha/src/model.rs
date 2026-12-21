@@ -219,6 +219,9 @@ pub struct LightValue {
     pub on: Option<bool>,
     /// 0..=255
     pub brightness: Option<u8>,
+    /// The SHC does not report which color mode is active: lights with RGB report
+    /// [`ColorMode::Rgb`], others their only mode. Consumers may track the last command instead.
+    pub color_mode: Option<ColorMode>,
     pub color_temp_kelvin: Option<u32>,
     pub rgb: Option<[u8; 3]>,
 }

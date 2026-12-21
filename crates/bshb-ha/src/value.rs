@@ -52,9 +52,9 @@ fn simple(
         Kind::Flag(field) | Kind::SwitchFlag(field) => {
             states.flag(service, field).map(HaValue::Bool)
         }
-        Kind::Fault(types) => states
-            .get(service)
-            .map(|state| HaValue::Bool(has_fault(state, types))),
+        Kind::Fault(types) => states.get(service).map(|state| {
+            HaValue::Bool(has_fault(states.faults(service), types) || has_fault(state, types))
+        }),
         Kind::SwitchEnum { field, on, off } => match states.text(service, field) {
             Some(v) if v == on => Some(HaValue::Bool(true)),
             Some(v) if v == off => Some(HaValue::Bool(false)),
@@ -65,11 +65,11 @@ fn simple(
     value.unwrap_or(HaValue::Unknown)
 }
 
-/// `faults` is `{"entries": [{"type": …}]}`; a missing state or `faults` means no fault.
-fn has_fault(state: &Value, types: &[&str]) -> bool {
-    let entries = state
-        .get("faults")
-        .and_then(|f| f.get("entries").or(Some(f)));
+/// `faults` is `{"entries": [{"type": …}]}` (or the entry list itself), either at document
+/// level or inside the state; missing `faults` means no fault.
+fn has_fault(faults: &Value, types: &[&str]) -> bool {
+    let faults = faults.get("faults").unwrap_or(faults);
+    let entries = faults.get("entries").or(Some(faults));
     entries
         .and_then(Value::as_array)
         .into_iter()
