@@ -13,6 +13,7 @@
   <a href="https://github.com/holomekc/bshb-rs/actions/workflows/ci.yml"><img src="https://github.com/holomekc/bshb-rs/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="https://github.com/holomekc/bshb-rs/releases"><img src="https://img.shields.io/github/v/release/holomekc/bshb-rs" alt="Release"></a>
   <a href="https://pypi.org/project/bshb/"><img src="https://img.shields.io/pypi/v/bshb" alt="PyPI"></a>
+  <a href="https://crates.io/crates/bosch-smart-home-bridge"><img src="https://img.shields.io/crates/v/bosch-smart-home-bridge" alt="crates.io"></a>
   <img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fholomekc%2Fbshb-rs%2Fmain%2Fhacs.json&query=%24.homeassistant&label=Home%20Assistant&logo=homeassistant&logoColor=white&color=41BDF5" alt="Home Assistant">
   <a href="LICENSE"><img src="https://img.shields.io/github/license/holomekc/bshb-rs" alt="License: MIT"></a>
 </p>
@@ -150,12 +151,11 @@ in Docker.
 
 ## Rust library
 
-Not on crates.io yet; use it as a git dependency:
+[`bosch-smart-home-bridge`](https://crates.io/crates/bosch-smart-home-bridge) (client) and
+[`bshb-model`](https://crates.io/crates/bshb-model) (typed models) on crates.io:
 
-```toml
-[dependencies]
-bosch-smart-home-bridge = { git = "https://github.com/holomekc/bshb-rs" }
-bshb-model = { git = "https://github.com/holomekc/bshb-rs" }
+```sh
+cargo add bosch-smart-home-bridge bshb-model
 ```
 
 ```rust

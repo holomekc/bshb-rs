@@ -6,6 +6,7 @@ edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
+publish = false
 
 [features]
 # `testing::FakeController`: an in-memory controller for tests of code that uses the hub.
