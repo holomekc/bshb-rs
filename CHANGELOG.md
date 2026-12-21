@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.2.0](https://github.com/holomekc/bshb-rs/compare/v0.1.0...v0.2.0) (2026-12-21)
+
+
+### Features
+
+* **ha:** entity and integration texts in 12 more languages ([a8102b5](https://github.com/holomekc/bshb-rs/commit/a8102b5b3e26b3011179c318ffff6cd63ffea7dc))
+* **ha:** next change falls back to the next switch point of the active schedule ([d7f163a](https://github.com/holomekc/bshb-rs/commit/d7f163a9d773592c73a54e8751598b2330334c40))
+
+
+### Bug Fixes
+
+* **ha:** heat demand reads Heating/No demand instead of Hot/Normal ([3783659](https://github.com/holomekc/bshb-rs/commit/3783659346757c87f61f399448ada3879bb98cfa))
+* **ha:** next setpoint shows the current setpoint when no change is planned ([5bfc9b2](https://github.com/holomekc/bshb-rs/commit/5bfc9b2a34c2e5889ac02cd36905aea9f6773890))
+
 ## 0.1.0 (2026-12-21)
 
 
