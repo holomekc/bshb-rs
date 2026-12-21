@@ -3,7 +3,7 @@
 use std::process::ExitCode;
 
 use bshb_mqtt::config::{Cli, CliCommand, load_file, resolve};
-use bshb_mqtt::{app, pairing};
+use bshb_mqtt::{daemon, pairing};
 use clap::Parser as _;
 use tracing_subscriber::EnvFilter;
 
@@ -30,7 +30,7 @@ fn run() -> anyhow::Result<()> {
         .build()?;
     runtime.block_on(async {
         match cli.command.unwrap_or(CliCommand::Run) {
-            CliCommand::Run => app::run(config).await,
+            CliCommand::Run => daemon::run(config).await,
             CliCommand::Pair => pairing::pair_command(&config.shc).await,
         }
     })

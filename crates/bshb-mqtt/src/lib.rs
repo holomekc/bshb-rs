@@ -7,12 +7,12 @@
 //! - [`discovery`], [`state`], [`command`]: Home Assistant MQTT payloads; the entity mapping
 //!   itself comes from `bshb-ha`.
 //! - [`topics`]: topic layout.
-//! - [`config`], [`pairing`], [`app`]: configuration, client certificate and the binary.
+//! - [`config`], [`pairing`], [`daemon`]: configuration, client certificate and the binary.
 
-pub mod app;
 pub mod command;
 pub mod config;
 pub mod controller;
+pub mod daemon;
 pub mod discovery;
 pub mod engine;
 pub mod mqtt;
