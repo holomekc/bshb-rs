@@ -1,0 +1,87 @@
+[
+  {
+    "@type": "message",
+    "id": "00000000-0000-4000-8000-000000000008",
+    "messageCode": {
+      "name": "UPDATE_SUCCESS",
+      "category": "SW_UPDATE"
+    },
+    "sourceType": "CONTROLLER",
+    "sourceId": "com/bosch/sh/controller/system/swupdate",
+    "timestamp": 1797276173372,
+    "flags": [],
+    "arguments": {
+      "version": "10.37.6271-6215-10.37.6259-6143"
+    }
+  },
+  {
+    "@type": "message",
+    "id": "00000000-0000-4000-8000-000000000009",
+    "messageCode": {
+      "name": "DEVICE_UNAVAILABLE",
+      "category": "WARNING"
+    },
+    "sourceType": "DEVICE",
+    "sourceId": "hdm:Cameras:00000000-0000-4000-8000-000000000001",
+    "sourceName": "Device 6",
+    "location": "Room 1",
+    "timestamp": 1797276171517,
+    "flags": [
+      "STICKY",
+      "STATUS"
+    ],
+    "arguments": {
+      "deviceModel": "CAMERA_360"
+    }
+  },
+  {
+    "@type": "message",
+    "id": "00000000-0000-4000-8000-00000000000a",
+    "messageCode": {
+      "name": "DEVICE_UNAVAILABLE",
+      "category": "WARNING"
+    },
+    "sourceType": "DEVICE",
+    "sourceId": "hdm:ZigBee:0000000000000005",
+    "sourceName": "Device 5",
+    "location": "Room 1",
+    "timestamp": 1797276171487,
+    "flags": [
+      "STICKY",
+      "STATUS"
+    ],
+    "arguments": {
+      "deviceModel": "PLUG_COMPACT"
+    }
+  },
+  {
+    "@type": "message",
+    "id": "00000000-0000-4000-8000-00000000000b",
+    "messageCode": {
+      "name": "INTRUSION_ALARM",
+      "category": "ALARM"
+    },
+    "sourceType": "SERVICE",
+    "sourceId": "intrusionDetectionSystem",
+    "timestamp": 1792575244582,
+    "flags": [],
+    "arguments": {
+      "surveillanceEvents": "[{\"timestamp\":1792575162475,\"deviceName\":\"Device 8\",\"location\":\"Room 4\",\"type\":\"INTRUSION_SHUTTER_CONTACT\",\"triggerId\":\"hdm:ZigBee:000000000000000f\"},{\"timestamp\":1792575244582,\"type\":\"ALARM_OFF\"}]"
+    }
+  },
+  {
+    "@type": "message",
+    "id": "00000000-0000-4000-8000-00000000000c",
+    "messageCode": {
+      "name": "INTRUSION_ALARM",
+      "category": "ALARM"
+    },
+    "sourceType": "SERVICE",
+    "sourceId": "intrusionDetectionSystem",
+    "timestamp": 1788788416288,
+    "flags": [],
+    "arguments": {
+      "surveillanceEvents": "[{\"timestamp\":1788788308499,\"deviceName\":\"Device 14\",\"location\":\"Room 1\",\"type\":\"INTRUSION_MOTION_DETECTION\",\"triggerId\":\"hdm:ZigBee:0000000000000010\"},{\"timestamp\":1788788416288,\"type\":\"ALARM_OFF\"}]"
+    }
+  }
+]

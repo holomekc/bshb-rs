@@ -1,0 +1,39 @@
+[
+  [
+    {
+      "result": [
+        {
+          "path": "/devices/hdm:ZigBee:0000000000000003/services/TemperatureLevel",
+          "@type": "DeviceServiceData",
+          "id": "TemperatureLevel",
+          "state": {
+            "@type": "temperatureLevelState",
+            "temperature": 17
+          },
+          "deviceId": "hdm:ZigBee:0000000000000003"
+        }
+      ],
+      "jsonrpc": "2.0"
+    }
+  ],
+  [
+    {
+      "result": [
+        {
+          "path": "/devices/hdm:ZigBee:0000000000000003/services/ValveTappet",
+          "@type": "DeviceServiceData",
+          "id": "ValveTappet",
+          "state": {
+            "@type": "valveTappetState",
+            "thresholdForIgnoringValve": 5,
+            "position": 9,
+            "value": "VALVE_ADAPTION_SUCCESSFUL",
+            "automaticHydraulicBalanceActive": false
+          },
+          "deviceId": "hdm:ZigBee:0000000000000003"
+        }
+      ],
+      "jsonrpc": "2.0"
+    }
+  ]
+]

@@ -81,7 +81,6 @@ impl AccessController {
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
         let mut reader = Reader::from_map(map, "accessController");
-        reader.take_type();
         Self {
             camera_id: reader.take("cameraId"),
             deleted: reader.take("deleted"),
@@ -134,7 +133,7 @@ impl TypeModel for AccessController {
 
 impl Serialize for AccessController {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let mut writer = Writer::new(&self.extra, None);
         writer.put("cameraId", self.camera_id.as_ref());
         writer.put("deleted", self.deleted.as_ref());
         writer.put("enabled", self.enabled.as_ref());
@@ -177,7 +176,6 @@ impl ActiveConfigurationProfile {
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
         let mut reader = Reader::from_map(map, "activeConfigurationProfile");
-        reader.take_type();
         Self {
             profile_id: reader.take("profileId"),
             extra: reader.into_extra(),
@@ -196,7 +194,7 @@ impl TypeModel for ActiveConfigurationProfile {
 
 impl Serialize for ActiveConfigurationProfile {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let mut writer = Writer::new(&self.extra, None);
         writer.put("profileId", self.profile_id.as_ref());
         writer.serialize(serializer)
     }
@@ -243,7 +241,6 @@ impl ActuatorGroupStateRequest {
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
         let mut reader = Reader::from_map(map, "actuatorGroupStateRequest");
-        reader.take_type();
         Self {
             group_id: reader.take("groupId"),
             profile_id: reader.take("profileId"),
@@ -270,7 +267,7 @@ impl TypeModel for ActuatorGroupStateRequest {
 
 impl Serialize for ActuatorGroupStateRequest {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let mut writer = Writer::new(&self.extra, None);
         writer.put("groupId", self.group_id.as_ref());
         writer.put("profileId", self.profile_id.as_ref());
         writer.serialize(serializer)
@@ -336,7 +333,6 @@ impl Actuators {
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
         let mut reader = Reader::from_map(map, "actuators");
-        reader.take_type();
         Self {
             green: reader.take("green"),
             push_notification_enabled: reader.take("pushNotificationEnabled"),
@@ -375,7 +371,7 @@ impl TypeModel for Actuators {
 
 impl Serialize for Actuators {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let mut writer = Writer::new(&self.extra, None);
         writer.put("green", self.green.as_ref());
         writer.put(
             "pushNotificationEnabled",
@@ -471,7 +467,6 @@ impl AirPurityGuardian {
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
         let mut reader = Reader::from_map(map, "airPurityGuardian");
-        reader.take_type();
         Self {
             configuration: reader.take("configuration"),
             deleted: reader.take("deleted"),
@@ -530,7 +525,7 @@ impl TypeModel for AirPurityGuardian {
 
 impl Serialize for AirPurityGuardian {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let mut writer = Writer::new(&self.extra, None);
         writer.put("configuration", self.configuration.as_ref());
         writer.put("deleted", self.deleted.as_ref());
         writer.put("enabled", self.enabled.as_ref());
@@ -595,7 +590,6 @@ impl AlarmActuator {
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
         let mut reader = Reader::from_map(map, "alarmActuator");
-        reader.take_type();
         Self {
             deleted: reader.take("deleted"),
             group_id: reader.take("groupId"),
@@ -628,7 +622,7 @@ impl TypeModel for AlarmActuator {
 
 impl Serialize for AlarmActuator {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let mut writer = Writer::new(&self.extra, None);
         writer.put("deleted", self.deleted.as_ref());
         writer.put("groupId", self.group_id.as_ref());
         writer.put("id", self.id.as_ref());
@@ -702,7 +696,6 @@ impl AlarmReminderState {
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
         let mut reader = Reader::from_map(map, "alarmReminderState");
-        reader.take_type();
         Self {
             calculated_time: reader.take_int("calculatedTime"),
             delay: reader.take_int("delay"),
@@ -749,7 +742,7 @@ impl TypeModel for AlarmReminderState {
 
 impl Serialize for AlarmReminderState {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let mut writer = Writer::new(&self.extra, None);
         writer.put("calculatedTime", self.calculated_time.as_ref());
         writer.put("delay", self.delay.as_ref());
         writer.put("error", self.error.as_ref());
@@ -781,8 +774,7 @@ impl AlarmReminderStateErrorType {
     pub const TYPE_NAME: &'static str = "alarmReminderStateErrorType";
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
-        let mut reader = Reader::from_map(map, "alarmReminderStateErrorType");
-        reader.take_type();
+        let reader = Reader::from_map(map, "alarmReminderStateErrorType");
         Self {
             extra: reader.into_extra(),
         }
@@ -796,7 +788,7 @@ impl TypeModel for AlarmReminderStateErrorType {
 
 impl Serialize for AlarmReminderStateErrorType {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let writer = Writer::new(&self.extra, None);
         writer.serialize(serializer)
     }
 }
@@ -851,7 +843,6 @@ impl AlarmState {
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
         let mut reader = Reader::from_map(map, "alarmState");
-        reader.take_type();
         Self {
             alarm_case_id: reader.take("alarmCaseId"),
             incidents: reader.take("incidents"),
@@ -886,7 +877,7 @@ impl TypeModel for AlarmState {
 
 impl Serialize for AlarmState {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let mut writer = Writer::new(&self.extra, None);
         writer.put("alarmCaseId", self.alarm_case_id.as_ref());
         writer.put("incidents", self.incidents.as_ref());
         writer.put("value", self.value.as_ref());
@@ -942,7 +933,6 @@ impl AlarmTrigger {
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
         let mut reader = Reader::from_map(map, "alarmTrigger");
-        reader.take_type();
         Self {
             deleted: reader.take("deleted"),
             group_id: reader.take("groupId"),
@@ -975,7 +965,7 @@ impl TypeModel for AlarmTrigger {
 
 impl Serialize for AlarmTrigger {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let mut writer = Writer::new(&self.extra, None);
         writer.put("deleted", self.deleted.as_ref());
         writer.put("groupId", self.group_id.as_ref());
         writer.put("id", self.id.as_ref());
@@ -1013,7 +1003,6 @@ impl ArmRequest {
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
         let mut reader = Reader::from_map(map, "armRequest");
-        reader.take_type();
         Self {
             profile_id: reader.take("profileId"),
             extra: reader.into_extra(),
@@ -1032,7 +1021,7 @@ impl TypeModel for ArmRequest {
 
 impl Serialize for ArmRequest {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let mut writer = Writer::new(&self.extra, None);
         writer.put("profileId", self.profile_id.as_ref());
         writer.serialize(serializer)
     }
@@ -1068,7 +1057,6 @@ impl ArmingControlIncidentMetaData {
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
         let mut reader = Reader::from_map(map, "armingControlIncidentMetaData");
-        reader.take_type();
         Self {
             profile_id: reader.take("profileId"),
             extra: reader.into_extra(),
@@ -1087,7 +1075,7 @@ impl TypeModel for ArmingControlIncidentMetaData {
 
 impl Serialize for ArmingControlIncidentMetaData {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let mut writer = Writer::new(&self.extra, None);
         writer.put("profileId", self.profile_id.as_ref());
         writer.serialize(serializer)
     }
@@ -1143,7 +1131,6 @@ impl ArmingState {
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
         let mut reader = Reader::from_map(map, "armingState");
-        reader.take_type();
         Self {
             remaining_time_until_armed: reader.take_int("remainingTimeUntilArmed"),
             state: reader.take("state"),
@@ -1178,7 +1165,7 @@ impl TypeModel for ArmingState {
 
 impl Serialize for ArmingState {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let mut writer = Writer::new(&self.extra, None);
         writer.put(
             "remainingTimeUntilArmed",
             self.remaining_time_until_armed.as_ref(),
@@ -1228,7 +1215,6 @@ impl Astro {
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
         let mut reader = Reader::from_map(map, "astro");
-        reader.take_type();
         Self {
             sunrise: reader.take("sunrise"),
             sunset: reader.take("sunset"),
@@ -1255,7 +1241,7 @@ impl TypeModel for Astro {
 
 impl Serialize for Astro {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let mut writer = Writer::new(&self.extra, None);
         writer.put("sunrise", self.sunrise.as_ref());
         writer.put("sunset", self.sunset.as_ref());
         writer.serialize(serializer)
@@ -1301,7 +1287,6 @@ impl AuthCodeData {
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
         let mut reader = Reader::from_map(map, "authCodeData");
-        reader.take_type();
         Self {
             alexa_auth_code: reader.take("alexaAuthCode"),
             user_auth_code: reader.take("userAuthCode"),
@@ -1328,7 +1313,7 @@ impl TypeModel for AuthCodeData {
 
 impl Serialize for AuthCodeData {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let mut writer = Writer::new(&self.extra, None);
         writer.put("alexaAuthCode", self.alexa_auth_code.as_ref());
         writer.put("userAuthCode", self.user_auth_code.as_ref());
         writer.serialize(serializer)
@@ -1365,7 +1350,6 @@ impl AuthorizationCodeData {
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
         let mut reader = Reader::from_map(map, "authorizationCodeData");
-        reader.take_type();
         Self {
             authorization_code: reader.take("authorizationCode"),
             extra: reader.into_extra(),
@@ -1384,7 +1368,7 @@ impl TypeModel for AuthorizationCodeData {
 
 impl Serialize for AuthorizationCodeData {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let mut writer = Writer::new(&self.extra, None);
         writer.put("authorizationCode", self.authorization_code.as_ref());
         writer.serialize(serializer)
     }
@@ -1431,7 +1415,6 @@ impl AutomationCondition {
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
         let mut reader = Reader::from_map(map, "automationCondition");
-        reader.take_type();
         Self {
             configuration: reader.take("configuration"),
             r#type: reader.take("type"),
@@ -1458,7 +1441,7 @@ impl TypeModel for AutomationCondition {
 
 impl Serialize for AutomationCondition {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let mut writer = Writer::new(&self.extra, None);
         writer.put("configuration", self.configuration.as_ref());
         writer.put("type", self.r#type.as_ref());
         writer.serialize(serializer)
@@ -1533,7 +1516,6 @@ impl AutomationFilter {
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
         let mut reader = Reader::from_map(map, "automationFilter");
-        reader.take_type();
         Self {
             device_ids: reader.take("deviceIds"),
             device_types: reader.take("deviceTypes"),
@@ -1578,7 +1560,7 @@ impl TypeModel for AutomationFilter {
 
 impl Serialize for AutomationFilter {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let mut writer = Writer::new(&self.extra, None);
         writer.put("deviceIds", self.device_ids.as_ref());
         writer.put("deviceTypes", self.device_types.as_ref());
         writer.put("pluginTypes", self.plugin_types.as_ref());
@@ -1686,7 +1668,6 @@ impl AutomationRule {
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
         let mut reader = Reader::from_map(map, "automationRule");
-        reader.take_type();
         Self {
             automation_actions: reader.take("automationActions"),
             automation_conditions: reader.take("automationConditions"),
@@ -1751,7 +1732,7 @@ impl TypeModel for AutomationRule {
 
 impl Serialize for AutomationRule {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let mut writer = Writer::new(&self.extra, None);
         writer.put("automationActions", self.automation_actions.as_ref());
         writer.put("automationConditions", self.automation_conditions.as_ref());
         writer.put("automationTriggers", self.automation_triggers.as_ref());
@@ -1805,7 +1786,6 @@ impl AutomationTrigger {
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
         let mut reader = Reader::from_map(map, "automationTrigger");
-        reader.take_type();
         Self {
             configuration: reader.take("configuration"),
             r#type: reader.take("type"),
@@ -1832,7 +1812,7 @@ impl TypeModel for AutomationTrigger {
 
 impl Serialize for AutomationTrigger {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let mut writer = Writer::new(&self.extra, None);
         writer.put("configuration", self.configuration.as_ref());
         writer.put("type", self.r#type.as_ref());
         writer.serialize(serializer)
@@ -1871,7 +1851,6 @@ impl AwaitingRetentionTimeCaseData {
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
         let mut reader = Reader::from_map(map, "awaitingRetentionTimeCaseData");
-        reader.take_type();
         Self {
             remaining_retention_time: reader.take_int("remainingRetentionTime"),
             extra: reader.into_extra(),
@@ -1890,7 +1869,7 @@ impl TypeModel for AwaitingRetentionTimeCaseData {
 
 impl Serialize for AwaitingRetentionTimeCaseData {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let mut writer = Writer::new(&self.extra, None);
         writer.put(
             "remainingRetentionTime",
             self.remaining_retention_time.as_ref(),
@@ -1931,7 +1910,6 @@ impl BoilerProfileConfiguration {
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
         let mut reader = Reader::from_map(map, "boilerProfileConfiguration");
-        reader.take_type();
         Self {
             sensor_device_ids: reader.take("sensorDeviceIds"),
             extra: reader.into_extra(),
@@ -1950,7 +1928,7 @@ impl TypeModel for BoilerProfileConfiguration {
 
 impl Serialize for BoilerProfileConfiguration {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let mut writer = Writer::new(&self.extra, None);
         writer.put("sensorDeviceIds", self.sensor_device_ids.as_ref());
         writer.serialize(serializer)
     }
@@ -1997,7 +1975,6 @@ impl BrightnessRange {
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
         let mut reader = Reader::from_map(map, "brightnessRange");
-        reader.take_type();
         Self {
             max_brightness: reader.take_int("maxBrightness"),
             min_brightness: reader.take_int("minBrightness"),
@@ -2024,7 +2001,7 @@ impl TypeModel for BrightnessRange {
 
 impl Serialize for BrightnessRange {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let mut writer = Writer::new(&self.extra, None);
         writer.put("maxBrightness", self.max_brightness.as_ref());
         writer.put("minBrightness", self.min_brightness.as_ref());
         writer.serialize(serializer)
@@ -2090,7 +2067,6 @@ impl Channel {
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
         let mut reader = Reader::from_map(map, "channel");
-        reader.take_type();
         Self {
             active_channel: reader.take("activeChannel"),
             channel_id: reader.take_int("channelId"),
@@ -2129,7 +2105,7 @@ impl TypeModel for Channel {
 
 impl Serialize for Channel {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let mut writer = Writer::new(&self.extra, None);
         writer.put("activeChannel", self.active_channel.as_ref());
         writer.put("channelId", self.channel_id.as_ref());
         writer.put("frequency", self.frequency.as_ref());
@@ -2204,7 +2180,6 @@ impl Claim {
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
         let mut reader = Reader::from_map(map, "claim");
-        reader.take_type();
         Self {
             claiming_key: reader.take("claimingKey"),
             client: reader.take("client"),
@@ -2249,7 +2224,7 @@ impl TypeModel for Claim {
 
 impl Serialize for Claim {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let mut writer = Writer::new(&self.extra, None);
         writer.put("claimingKey", self.claiming_key.as_ref());
         writer.put("client", self.client.as_ref());
         writer.put("localeData", self.locale_data.as_ref());
@@ -2289,7 +2264,6 @@ impl Claimstate {
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
         let mut reader = Reader::from_map(map, "claimstate");
-        reader.take_type();
         Self {
             claiming_state: reader.take("claimingState"),
             extra: reader.into_extra(),
@@ -2308,7 +2282,7 @@ impl TypeModel for Claimstate {
 
 impl Serialize for Claimstate {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let mut writer = Writer::new(&self.extra, None);
         writer.put("claimingState", self.claiming_state.as_ref());
         writer.serialize(serializer)
     }
@@ -2470,7 +2444,6 @@ impl Client {
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
         let mut reader = Reader::from_map(map, "client");
-        reader.take_type();
         Self {
             app_version: reader.take("appVersion"),
             certificate: reader.take("certificate"),
@@ -2579,7 +2552,7 @@ impl TypeModel for Client {
 
 impl Serialize for Client {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let mut writer = Writer::new(&self.extra, None);
         writer.put("appVersion", self.app_version.as_ref());
         writer.put("certificate", self.certificate.as_ref());
         writer.put("clientType", self.client_type.as_ref());
@@ -2635,7 +2608,6 @@ impl ClosedCaseData {
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
         let mut reader = Reader::from_map(map, "closedCaseData");
-        reader.take_type();
         Self {
             reason: reader.take("reason"),
             extra: reader.into_extra(),
@@ -2656,7 +2628,7 @@ impl TypeModel for ClosedCaseData {
 
 impl Serialize for ClosedCaseData {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let mut writer = Writer::new(&self.extra, None);
         writer.put("reason", self.reason.as_ref());
         writer.serialize(serializer)
     }
@@ -2703,7 +2675,6 @@ impl CloudCameraAccessData {
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
         let mut reader = Reader::from_map(map, "cloudCameraAccessData");
-        reader.take_type();
         Self {
             image_url: reader.take("imageUrl"),
             video_url: reader.take("videoUrl"),
@@ -2730,7 +2701,7 @@ impl TypeModel for CloudCameraAccessData {
 
 impl Serialize for CloudCameraAccessData {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let mut writer = Writer::new(&self.extra, None);
         writer.put("imageUrl", self.image_url.as_ref());
         writer.put("videoUrl", self.video_url.as_ref());
         writer.serialize(serializer)
@@ -2805,7 +2776,6 @@ impl CloudCameraData {
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
         let mut reader = Reader::from_map(map, "cloudCameraData");
-        reader.take_type();
         Self {
             cloud_device_id: reader.take("cloudDeviceId"),
             cloud_device_name: reader.take("cloudDeviceName"),
@@ -2850,7 +2820,7 @@ impl TypeModel for CloudCameraData {
 
 impl Serialize for CloudCameraData {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let mut writer = Writer::new(&self.extra, None);
         writer.put("cloudDeviceId", self.cloud_device_id.as_ref());
         writer.put("cloudDeviceName", self.cloud_device_name.as_ref());
         writer.put("deviceId", self.device_id.as_ref());
@@ -2940,7 +2910,6 @@ impl CloudCameraEventData {
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
         let mut reader = Reader::from_map(map, "cloudCameraEventData");
-        reader.take_type();
         Self {
             camera_event_type: reader.take("cameraEventType"),
             cloud_camera_id: reader.take("cloudCameraId"),
@@ -2993,7 +2962,7 @@ impl TypeModel for CloudCameraEventData {
 
 impl Serialize for CloudCameraEventData {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let mut writer = Writer::new(&self.extra, None);
         writer.put("cameraEventType", self.camera_event_type.as_ref());
         writer.put("cloudCameraId", self.cloud_camera_id.as_ref());
         writer.put("eventId", self.event_id.as_ref());
@@ -3045,7 +3014,6 @@ impl CloudCamerasAccessData {
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
         let mut reader = Reader::from_map(map, "cloudCamerasAccessData");
-        reader.take_type();
         Self {
             access_token: reader.take("accessToken"),
             expiration_time: reader.take_int("expirationTime"),
@@ -3072,7 +3040,7 @@ impl TypeModel for CloudCamerasAccessData {
 
 impl Serialize for CloudCamerasAccessData {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let mut writer = Writer::new(&self.extra, None);
         writer.put("accessToken", self.access_token.as_ref());
         writer.put("expirationTime", self.expiration_time.as_ref());
         writer.serialize(serializer)
@@ -3165,7 +3133,6 @@ impl ComfortZone {
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
         let mut reader = Reader::from_map(map, "comfortZone");
-        reader.take_type();
         Self {
             custom: reader.take("custom"),
             max_humidity: reader.take("maxHumidity"),
@@ -3222,7 +3189,7 @@ impl TypeModel for ComfortZone {
 
 impl Serialize for ComfortZone {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let mut writer = Writer::new(&self.extra, None);
         writer.put("custom", self.custom.as_ref());
         writer.put("maxHumidity", self.max_humidity.as_ref());
         writer.put("maxPurity", self.max_purity.as_ref());
@@ -3330,7 +3297,6 @@ impl ConditionLogicalOp {
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
         let mut reader = Reader::from_map(map, "conditionLogicalOp");
-        reader.take_type();
         Self {
             automation_actions: reader.take("automationActions"),
             automation_conditions: reader.take("automationConditions"),
@@ -3395,7 +3361,7 @@ impl TypeModel for ConditionLogicalOp {
 
 impl Serialize for ConditionLogicalOp {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let mut writer = Writer::new(&self.extra, None);
         writer.put("automationActions", self.automation_actions.as_ref());
         writer.put("automationConditions", self.automation_conditions.as_ref());
         writer.put("automationTriggers", self.automation_triggers.as_ref());
@@ -3458,7 +3424,6 @@ impl Configuration {
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
         let mut reader = Reader::from_map(map, "configuration");
-        reader.take_type();
         Self {
             actuators: reader.take("actuators"),
             operating_hours: reader.take("operatingHours"),
@@ -3495,7 +3460,7 @@ impl TypeModel for Configuration {
 
 impl Serialize for Configuration {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let mut writer = Writer::new(&self.extra, None);
         writer.put("actuators", self.actuators.as_ref());
         writer.put("operatingHours", self.operating_hours.as_ref());
         writer.put("sensitivity", self.sensitivity.as_ref());
@@ -3587,7 +3552,6 @@ impl ConfigurationProfile {
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
         let mut reader = Reader::from_map(map, "configurationProfile");
-        reader.take_type();
         Self {
             alarm_activation_delay: reader.take_int("alarmActivationDelay"),
             alarm_actuators: reader.take("alarmActuators"),
@@ -3646,7 +3610,7 @@ impl TypeModel for ConfigurationProfile {
 
 impl Serialize for ConfigurationProfile {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let mut writer = Writer::new(&self.extra, None);
         writer.put("alarmActivationDelay", self.alarm_activation_delay.as_ref());
         writer.put("alarmActuators", self.alarm_actuators.as_ref());
         writer.put("alarmTriggers", self.alarm_triggers.as_ref());
@@ -3699,7 +3663,6 @@ impl ConfigurationProfileState {
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
         let mut reader = Reader::from_map(map, "configurationProfileState");
-        reader.take_type();
         Self {
             id: reader.take("id"),
             reminder: reader.take("reminder"),
@@ -3726,7 +3689,7 @@ impl TypeModel for ConfigurationProfileState {
 
 impl Serialize for ConfigurationProfileState {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let mut writer = Writer::new(&self.extra, None);
         writer.put("id", self.id.as_ref());
         writer.put("reminder", self.reminder.as_ref());
         writer.serialize(serializer)
@@ -3765,7 +3728,6 @@ impl Configurations {
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
         let mut reader = Reader::from_map(map, "configurations");
-        reader.take_type();
         Self {
             device_types: reader.take("deviceTypes"),
             extra: reader.into_extra(),
@@ -3784,7 +3746,7 @@ impl TypeModel for Configurations {
 
 impl Serialize for Configurations {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let mut writer = Writer::new(&self.extra, None);
         writer.put("deviceTypes", self.device_types.as_ref());
         writer.serialize(serializer)
     }
@@ -3840,7 +3802,6 @@ impl ConnectivityVersion {
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
         let mut reader = Reader::from_map(map, "connectivityVersion");
-        reader.take_type();
         Self {
             max_version: reader.take_int("maxVersion"),
             min_version: reader.take_int("minVersion"),
@@ -3873,7 +3834,7 @@ impl TypeModel for ConnectivityVersion {
 
 impl Serialize for ConnectivityVersion {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let mut writer = Writer::new(&self.extra, None);
         writer.put("maxVersion", self.max_version.as_ref());
         writer.put("minVersion", self.min_version.as_ref());
         writer.put("name", self.name.as_ref());
@@ -3931,7 +3892,6 @@ impl ContactingCaseData {
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
         let mut reader = Reader::from_map(map, "contactingCaseData");
-        reader.take_type();
         Self {
             first_name: reader.take("firstName"),
             last_name: reader.take("lastName"),
@@ -3964,7 +3924,7 @@ impl TypeModel for ContactingCaseData {
 
 impl Serialize for ContactingCaseData {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let mut writer = Writer::new(&self.extra, None);
         writer.put("firstName", self.first_name.as_ref());
         writer.put("lastName", self.last_name.as_ref());
         writer.put("phoneNumber", self.phone_number.as_ref());
@@ -4013,7 +3973,6 @@ impl CreateSchedule {
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
         let mut reader = Reader::from_map(map, "createSchedule");
-        reader.take_type();
         Self {
             activate: reader.take("activate"),
             schedule_data: reader.take("scheduleData"),
@@ -4040,7 +3999,7 @@ impl TypeModel for CreateSchedule {
 
 impl Serialize for CreateSchedule {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let mut writer = Writer::new(&self.extra, None);
         writer.put("activate", self.activate.as_ref());
         writer.put("scheduleData", self.schedule_data.as_ref());
         writer.serialize(serializer)
@@ -4115,7 +4074,6 @@ impl DeviceDiscovery {
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
         let mut reader = Reader::from_map(map, "device-discovery");
-        reader.take_type();
         Self {
             id: reader.take("id"),
             manufacturer: reader.take("manufacturer"),
@@ -4160,7 +4118,7 @@ impl TypeModel for DeviceDiscovery {
 
 impl Serialize for DeviceDiscovery {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let mut writer = Writer::new(&self.extra, None);
         writer.put("id", self.id.as_ref());
         writer.put("manufacturer", self.manufacturer.as_ref());
         writer.put("name", self.name.as_ref());
@@ -4238,7 +4196,6 @@ impl DeviceWizard {
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
         let mut reader = Reader::from_map(map, "deviceWizard");
-        reader.take_type();
         Self {
             device_id: reader.take("deviceId"),
             device_manufacturer: reader.take("deviceManufacturer"),
@@ -4285,7 +4242,7 @@ impl TypeModel for DeviceWizard {
 
 impl Serialize for DeviceWizard {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let mut writer = Writer::new(&self.extra, None);
         writer.put("deviceId", self.device_id.as_ref());
         writer.put("deviceManufacturer", self.device_manufacturer.as_ref());
         writer.put("deviceType", self.device_type.as_ref());
@@ -4328,7 +4285,6 @@ impl DhwTemperatureLevelSwitchPointValue {
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
         let mut reader = Reader::from_map(map, "dhwTemperatureLevelSwitchPointValue");
-        reader.take_type();
         Self {
             temperature_level: reader.take("temperatureLevel"),
             extra: reader.into_extra(),
@@ -4349,7 +4305,7 @@ impl TypeModel for DhwTemperatureLevelSwitchPointValue {
 
 impl Serialize for DhwTemperatureLevelSwitchPointValue {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let mut writer = Writer::new(&self.extra, None);
         writer.put("temperatureLevel", self.temperature_level.as_ref());
         writer.serialize(serializer)
     }
@@ -4396,7 +4352,6 @@ impl DisarmingPinConfigResponse {
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
         let mut reader = Reader::from_map(map, "disarmingPinConfigResponse");
-        reader.take_type();
         Self {
             entered_pin: reader.take("enteredPin"),
             state: reader.take("state"),
@@ -4425,7 +4380,7 @@ impl TypeModel for DisarmingPinConfigResponse {
 
 impl Serialize for DisarmingPinConfigResponse {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let mut writer = Writer::new(&self.extra, None);
         writer.put("enteredPin", self.entered_pin.as_ref());
         writer.put("state", self.state.as_ref());
         writer.serialize(serializer)
@@ -4509,7 +4464,6 @@ impl EmergencyCaseData {
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
         let mut reader = Reader::from_map(map, "emergencyCaseData");
-        reader.take_type();
         Self {
             alarm_case_id: reader.take("alarmCaseId"),
             data: reader.take("data"),
@@ -4564,7 +4518,7 @@ impl TypeModel for EmergencyCaseData {
 
 impl Serialize for EmergencyCaseData {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let mut writer = Writer::new(&self.extra, None);
         writer.put("alarmCaseId", self.alarm_case_id.as_ref());
         writer.put("data", self.data.as_ref());
         writer.put("message", self.message.as_ref());
@@ -4625,7 +4579,6 @@ impl EmergencyPlusAccessData {
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
         let mut reader = Reader::from_map(map, "emergencyPlusAccessData");
-        reader.take_type();
         Self {
             access_endpoint: reader.take("accessEndpoint"),
             access_token: reader.take("accessToken"),
@@ -4658,7 +4611,7 @@ impl TypeModel for EmergencyPlusAccessData {
 
 impl Serialize for EmergencyPlusAccessData {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let mut writer = Writer::new(&self.extra, None);
         writer.put("accessEndpoint", self.access_endpoint.as_ref());
         writer.put("accessToken", self.access_token.as_ref());
         writer.put("expirationTime", self.expiration_time.as_ref());
@@ -4710,7 +4663,6 @@ impl EmergencyPlusAlarmCaseStatusData {
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
         let mut reader = Reader::from_map(map, "emergencyPlusAlarmCaseStatusData");
-        reader.take_type();
         Self {
             connectivity_state: reader.take("connectivityState"),
             emergency_case: reader.take("emergencyCase"),
@@ -4739,7 +4691,7 @@ impl TypeModel for EmergencyPlusAlarmCaseStatusData {
 
 impl Serialize for EmergencyPlusAlarmCaseStatusData {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let mut writer = Writer::new(&self.extra, None);
         writer.put("connectivityState", self.connectivity_state.as_ref());
         writer.put("emergencyCase", self.emergency_case.as_ref());
         writer.serialize(serializer)
@@ -4793,7 +4745,6 @@ impl EmergencyPlusServiceState {
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
         let mut reader = Reader::from_map(map, "emergencyPlusServiceState");
-        reader.take_type();
         Self {
             connection_state: reader.take("connectionState"),
             service_state: reader.take("serviceState"),
@@ -4824,7 +4775,7 @@ impl TypeModel for EmergencyPlusServiceState {
 
 impl Serialize for EmergencyPlusServiceState {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let mut writer = Writer::new(&self.extra, None);
         writer.put("connectionState", self.connection_state.as_ref());
         writer.put("serviceState", self.service_state.as_ref());
         writer.serialize(serializer)
@@ -4872,7 +4823,6 @@ impl EmergencyPlusSubscriptionAssignmentData {
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
         let mut reader = Reader::from_map(map, "emergencyPlusSubscriptionAssignmentData");
-        reader.take_type();
         Self {
             assigned_at: reader.take("assignedAt"),
             device_id: reader.take("deviceId"),
@@ -4899,7 +4849,7 @@ impl TypeModel for EmergencyPlusSubscriptionAssignmentData {
 
 impl Serialize for EmergencyPlusSubscriptionAssignmentData {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let mut writer = Writer::new(&self.extra, None);
         writer.put("assignedAt", self.assigned_at.as_ref());
         writer.put("deviceId", self.device_id.as_ref());
         writer.serialize(serializer)
@@ -4958,7 +4908,6 @@ impl EmergencyPlusSubscriptionConfigurationData {
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
         let mut reader = Reader::from_map(map, "emergencyPlusSubscriptionConfigurationData");
-        reader.take_type();
         Self {
             assignments: reader.take("assignments"),
             max_assignments: reader.take_int("maxAssignments"),
@@ -4991,7 +4940,7 @@ impl TypeModel for EmergencyPlusSubscriptionConfigurationData {
 
 impl Serialize for EmergencyPlusSubscriptionConfigurationData {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let mut writer = Writer::new(&self.extra, None);
         writer.put("assignments", self.assignments.as_ref());
         writer.put("maxAssignments", self.max_assignments.as_ref());
         writer.put("version", self.version.as_ref());
@@ -5042,7 +4991,6 @@ impl EmergencyPlusSubscriptionStateAssignmentData {
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
         let mut reader = Reader::from_map(map, "emergencyPlusSubscriptionStateAssignmentData");
-        reader.take_type();
         Self {
             assigned_at_timestamp: reader.take_int("assignedAtTimestamp"),
             shc_mac_address: reader.take("shcMacAddress"),
@@ -5069,7 +5017,7 @@ impl TypeModel for EmergencyPlusSubscriptionStateAssignmentData {
 
 impl Serialize for EmergencyPlusSubscriptionStateAssignmentData {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let mut writer = Writer::new(&self.extra, None);
         writer.put("assignedAtTimestamp", self.assigned_at_timestamp.as_ref());
         writer.put("shcMacAddress", self.shc_mac_address.as_ref());
         writer.serialize(serializer)
@@ -5146,7 +5094,6 @@ impl EmergencyPlusSubscriptionStateData {
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
         let mut reader = Reader::from_map(map, "emergencyPlusSubscriptionStateData");
-        reader.take_type();
         Self {
             current_license_assignment: reader.take("currentLicenseAssignment"),
             license_is_assigned_to_local_shc: reader.take("licenseIsAssignedToLocalShc"),
@@ -5191,7 +5138,7 @@ impl TypeModel for EmergencyPlusSubscriptionStateData {
 
 impl Serialize for EmergencyPlusSubscriptionStateData {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let mut writer = Writer::new(&self.extra, None);
         writer.put(
             "currentLicenseAssignment",
             self.current_license_assignment.as_ref(),
@@ -5287,7 +5234,6 @@ impl EnergySnapshot {
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
         let mut reader = Reader::from_map(map, "energySnapshot");
-        reader.take_type();
         Self {
             end_time: reader.take("endTime"),
             energy_consumption: reader.take("energyConsumption"),
@@ -5338,7 +5284,7 @@ impl TypeModel for EnergySnapshot {
 
 impl Serialize for EnergySnapshot {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let mut writer = Writer::new(&self.extra, None);
         writer.put("endTime", self.end_time.as_ref());
         writer.put("energyConsumption", self.energy_consumption.as_ref());
         writer.put("energyYield", self.energy_yield.as_ref());
@@ -5408,7 +5354,6 @@ impl Fabricinformation {
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
         let mut reader = Reader::from_map(map, "fabricinformation");
-        reader.take_type();
         Self {
             id: reader.take_int("id"),
             label: reader.take("label"),
@@ -5447,7 +5392,7 @@ impl TypeModel for Fabricinformation {
 
 impl Serialize for Fabricinformation {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let mut writer = Writer::new(&self.extra, None);
         writer.put("id", self.id.as_ref());
         writer.put("label", self.label.as_ref());
         writer.put("vendorID", self.vendor_id.as_ref());
@@ -5488,7 +5433,6 @@ impl FeaturesToggles {
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
         let mut reader = Reader::from_map(map, "featuresToggles");
-        reader.take_type();
         Self {
             features: reader.take("features"),
             extra: reader.into_extra(),
@@ -5507,7 +5451,7 @@ impl TypeModel for FeaturesToggles {
 
 impl Serialize for FeaturesToggles {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let mut writer = Writer::new(&self.extra, None);
         writer.put("features", self.features.as_ref());
         writer.serialize(serializer)
     }
@@ -5581,7 +5525,6 @@ impl GeofencingClient {
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
         let mut reader = Reader::from_map(map, "geofencingClient");
-        reader.take_type();
         Self {
             enabled: reader.take("enabled"),
             id: reader.take("id"),
@@ -5628,7 +5571,7 @@ impl TypeModel for GeofencingClient {
 
 impl Serialize for GeofencingClient {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let mut writer = Writer::new(&self.extra, None);
         writer.put("enabled", self.enabled.as_ref());
         writer.put("id", self.id.as_ref());
         writer.put("lastUpdate", self.last_update.as_ref());
@@ -5724,7 +5667,6 @@ impl GeofencingZone {
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
         let mut reader = Reader::from_map(map, "geofencingZone");
-        reader.take_type();
         Self {
             clients: reader.take("clients"),
             enabled: reader.take("enabled"),
@@ -5785,7 +5727,7 @@ impl TypeModel for GeofencingZone {
 
 impl Serialize for GeofencingZone {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let mut writer = Writer::new(&self.extra, None);
         writer.put("clients", self.clients.as_ref());
         writer.put("enabled", self.enabled.as_ref());
         writer.put("id", self.id.as_ref());
@@ -5829,7 +5771,6 @@ impl Green {
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
         let mut reader = Reader::from_map(map, "green");
-        reader.take_type();
         Self {
             lights: reader.take("lights"),
             extra: reader.into_extra(),
@@ -5848,7 +5789,7 @@ impl TypeModel for Green {
 
 impl Serialize for Green {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let mut writer = Writer::new(&self.extra, None);
         writer.put("lights", self.lights.as_ref());
         writer.serialize(serializer)
     }
@@ -5893,7 +5834,6 @@ impl Group {
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
         let mut reader = Reader::from_map(map, "group");
-        reader.take_type();
         Self {
             kpis: reader.take("kpis"),
             name: reader.take("name"),
@@ -5920,7 +5860,7 @@ impl TypeModel for Group {
 
 impl Serialize for Group {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let mut writer = Writer::new(&self.extra, None);
         writer.put("kpis", self.kpis.as_ref());
         writer.put("name", self.name.as_ref());
         writer.serialize(serializer)
@@ -5957,7 +5897,6 @@ impl HeatSurplusRoomConfigurations {
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
         let mut reader = Reader::from_map(map, "heatSurplusRoomConfigurations");
-        reader.take_type();
         Self {
             heat_surplus_room_configuration_list: reader.take("heatSurplusRoomConfigurationList"),
             extra: reader.into_extra(),
@@ -5976,7 +5915,7 @@ impl TypeModel for HeatSurplusRoomConfigurations {
 
 impl Serialize for HeatSurplusRoomConfigurations {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let mut writer = Writer::new(&self.extra, None);
         writer.put(
             "heatSurplusRoomConfigurationList",
             self.heat_surplus_room_configuration_list.as_ref(),
@@ -6026,7 +5965,6 @@ impl HeatSurplusRoomOffsetConfiguration {
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
         let mut reader = Reader::from_map(map, "heatSurplusRoomOffsetConfiguration");
-        reader.take_type();
         Self {
             room_id: reader.take("roomId"),
             temperature_off_set: reader.take("temperatureOffSet"),
@@ -6053,7 +5991,7 @@ impl TypeModel for HeatSurplusRoomOffsetConfiguration {
 
 impl Serialize for HeatSurplusRoomOffsetConfiguration {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let mut writer = Writer::new(&self.extra, None);
         writer.put("roomId", self.room_id.as_ref());
         writer.put("temperatureOffSet", self.temperature_off_set.as_ref());
         writer.serialize(serializer)
@@ -6092,7 +6030,6 @@ impl HeatSurplusServiceStatus {
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
         let mut reader = Reader::from_map(map, "heatSurplusServiceStatus");
-        reader.take_type();
         Self {
             active: reader.take("active"),
             extra: reader.into_extra(),
@@ -6111,7 +6048,7 @@ impl TypeModel for HeatSurplusServiceStatus {
 
 impl Serialize for HeatSurplusServiceStatus {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let mut writer = Writer::new(&self.extra, None);
         writer.put("active", self.active.as_ref());
         writer.serialize(serializer)
     }
@@ -6158,7 +6095,6 @@ impl HeatingZoneConfiguration {
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
         let mut reader = Reader::from_map(map, "heatingZoneConfiguration");
-        reader.take_type();
         Self {
             rcc_ids: reader.take("rccIds"),
             setpoint_temperature: reader.take("setpointTemperature"),
@@ -6185,7 +6121,7 @@ impl TypeModel for HeatingZoneConfiguration {
 
 impl Serialize for HeatingZoneConfiguration {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let mut writer = Writer::new(&self.extra, None);
         writer.put("rccIds", self.rcc_ids.as_ref());
         writer.put("setpointTemperature", self.setpoint_temperature.as_ref());
         writer.serialize(serializer)
@@ -6224,7 +6160,6 @@ impl HighPriorityAlarmIncidentMetaData {
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
         let mut reader = Reader::from_map(map, "highPriorityAlarmIncidentMetaData");
-        reader.take_type();
         Self {
             device_id: reader.take("deviceId"),
             extra: reader.into_extra(),
@@ -6243,7 +6178,7 @@ impl TypeModel for HighPriorityAlarmIncidentMetaData {
 
 impl Serialize for HighPriorityAlarmIncidentMetaData {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let mut writer = Writer::new(&self.extra, None);
         writer.put("deviceId", self.device_id.as_ref());
         writer.serialize(serializer)
     }
@@ -6302,7 +6237,6 @@ impl HueBridgeSearchResult {
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
         let mut reader = Reader::from_map(map, "hueBridgeSearchResult");
-        reader.take_type();
         Self {
             connection_state: reader.take("connectionState"),
             ip: reader.take("ip"),
@@ -6337,7 +6271,7 @@ impl TypeModel for HueBridgeSearchResult {
 
 impl Serialize for HueBridgeSearchResult {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let mut writer = Writer::new(&self.extra, None);
         writer.put("connectionState", self.connection_state.as_ref());
         writer.put("ip", self.ip.as_ref());
         writer.put("mac", self.mac.as_ref());
@@ -6431,7 +6365,6 @@ impl Incident {
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
         let mut reader = Reader::from_map(map, "incident");
-        reader.take_type();
         Self {
             id: reader.take("id"),
             location: reader.take("location"),
@@ -6490,7 +6423,7 @@ impl TypeModel for Incident {
 
 impl Serialize for Incident {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let mut writer = Writer::new(&self.extra, None);
         writer.put("id", self.id.as_ref());
         writer.put("location", self.location.as_ref());
         writer.put("locationId", self.location_id.as_ref());
@@ -6522,8 +6455,7 @@ impl IncidentType {
     pub const TYPE_NAME: &'static str = "incidentType";
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
-        let mut reader = Reader::from_map(map, "incidentType");
-        reader.take_type();
+        let reader = Reader::from_map(map, "incidentType");
         Self {
             extra: reader.into_extra(),
         }
@@ -6537,7 +6469,7 @@ impl TypeModel for IncidentType {
 
 impl Serialize for IncidentType {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let writer = Writer::new(&self.extra, None);
         writer.serialize(serializer)
     }
 }
@@ -6725,7 +6657,6 @@ impl Information {
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
         let mut reader = Reader::from_map(map, "information");
-        reader.take_type();
         Self {
             analytics_id: reader.take("analyticsId"),
             api_versions: reader.take("apiVersions"),
@@ -6850,7 +6781,7 @@ impl TypeModel for Information {
 
 impl Serialize for Information {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let mut writer = Writer::new(&self.extra, None);
         writer.put("analyticsId", self.analytics_id.as_ref());
         writer.put("apiVersions", self.api_versions.as_ref());
         writer.put(
@@ -6951,7 +6882,6 @@ impl Initialization {
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
         let mut reader = Reader::from_map(map, "initialization");
-        reader.take_type();
         Self {
             alarm_actuator_data_list: reader.take("alarmActuatorDataList"),
             alarm_trigger_data_list: reader.take("alarmTriggerDataList"),
@@ -7002,7 +6932,7 @@ impl TypeModel for Initialization {
 
 impl Serialize for Initialization {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let mut writer = Writer::new(&self.extra, None);
         writer.put(
             "alarmActuatorDataList",
             self.alarm_actuator_data_list.as_ref(),
@@ -7069,7 +6999,6 @@ impl InitializationStatus {
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
         let mut reader = Reader::from_map(map, "initializationStatus");
-        reader.take_type();
         Self {
             initialized: reader.take("initialized"),
             retry_interval_in_seconds: reader.take_int("retryIntervalInSeconds"),
@@ -7096,7 +7025,7 @@ impl TypeModel for InitializationStatus {
 
 impl Serialize for InitializationStatus {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let mut writer = Writer::new(&self.extra, None);
         writer.put("initialized", self.initialized.as_ref());
         writer.put(
             "retryIntervalInSeconds",
@@ -7138,7 +7067,6 @@ impl IntrusionIncidentMetaData {
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
         let mut reader = Reader::from_map(map, "intrusionIncidentMetaData");
-        reader.take_type();
         Self {
             alarm_trigger: reader.take("alarmTrigger"),
             extra: reader.into_extra(),
@@ -7159,7 +7087,7 @@ impl TypeModel for IntrusionIncidentMetaData {
 
 impl Serialize for IntrusionIncidentMetaData {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let mut writer = Writer::new(&self.extra, None);
         writer.put("alarmTrigger", self.alarm_trigger.as_ref());
         writer.serialize(serializer)
     }
@@ -7206,7 +7134,6 @@ impl KeyStroke {
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
         let mut reader = Reader::from_map(map, "keyStroke");
-        reader.take_type();
         Self {
             id: reader.take("id"),
             key_strokes: reader.take("keyStrokes"),
@@ -7233,7 +7160,7 @@ impl TypeModel for KeyStroke {
 
 impl Serialize for KeyStroke {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let mut writer = Writer::new(&self.extra, None);
         writer.put("id", self.id.as_ref());
         writer.put("keyStrokes", self.key_strokes.as_ref());
         writer.serialize(serializer)
@@ -7270,7 +7197,6 @@ impl Kpis {
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
         let mut reader = Reader::from_map(map, "kpis");
-        reader.take_type();
         Self {
             kpis: reader.take("kpis"),
             extra: reader.into_extra(),
@@ -7289,7 +7215,7 @@ impl TypeModel for Kpis {
 
 impl Serialize for Kpis {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let mut writer = Writer::new(&self.extra, None);
         writer.put("kpis", self.kpis.as_ref());
         writer.serialize(serializer)
     }
@@ -7352,7 +7278,6 @@ impl LinkDeviceData {
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
         let mut reader = Reader::from_map(map, "linkDeviceData");
-        reader.take_type();
         Self {
             device_icons: reader.take("deviceIcons"),
             device_ids: reader.take("deviceIds"),
@@ -7391,7 +7316,7 @@ impl TypeModel for LinkDeviceData {
 
 impl Serialize for LinkDeviceData {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let mut writer = Writer::new(&self.extra, None);
         writer.put("deviceIcons", self.device_icons.as_ref());
         writer.put("deviceIds", self.device_ids.as_ref());
         writer.put("localizedDeviceNames", self.localized_device_names.as_ref());
@@ -7513,7 +7438,6 @@ impl LinkManifest {
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
         let mut reader = Reader::from_map(map, "linkManifest");
-        reader.take_type();
         Self {
             default_icon: reader.take("defaultIcon"),
             device_data: reader.take("deviceData"),
@@ -7588,7 +7512,7 @@ impl TypeModel for LinkManifest {
 
 impl Serialize for LinkManifest {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let mut writer = Writer::new(&self.extra, None);
         writer.put("defaultIcon", self.default_icon.as_ref());
         writer.put("deviceData", self.device_data.as_ref());
         writer.put("iconFolder", self.icon_folder.as_ref());
@@ -7642,7 +7566,6 @@ impl Location {
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
         let mut reader = Reader::from_map(map, "location");
-        reader.take_type();
         Self {
             latitude: reader.take("latitude"),
             longitude: reader.take("longitude"),
@@ -7669,7 +7592,7 @@ impl TypeModel for Location {
 
 impl Serialize for Location {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let mut writer = Writer::new(&self.extra, None);
         writer.put("latitude", self.latitude.as_ref());
         writer.put("longitude", self.longitude.as_ref());
         writer.serialize(serializer)
@@ -7751,7 +7674,6 @@ impl MeasurementsPage {
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
         let mut reader = Reader::from_map(map, "measurementsPage");
-        reader.take_type();
         Self {
             history: reader.take("history"),
             interval: reader.take_int("interval"),
@@ -7802,7 +7724,7 @@ impl TypeModel for MeasurementsPage {
 
 impl Serialize for MeasurementsPage {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let mut writer = Writer::new(&self.extra, None);
         writer.put("history", self.history.as_ref());
         writer.put("interval", self.interval.as_ref());
         writer.put("intervalRounding", self.interval_rounding.as_ref());
@@ -7835,8 +7757,7 @@ impl MessageSourceType {
     pub const TYPE_NAME: &'static str = "messageSourceType";
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
-        let mut reader = Reader::from_map(map, "messageSourceType");
-        reader.take_type();
+        let reader = Reader::from_map(map, "messageSourceType");
         Self {
             extra: reader.into_extra(),
         }
@@ -7850,7 +7771,7 @@ impl TypeModel for MessageSourceType {
 
 impl Serialize for MessageSourceType {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let writer = Writer::new(&self.extra, None);
         writer.serialize(serializer)
     }
 }
@@ -7968,7 +7889,6 @@ impl MigrationData {
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
         let mut reader = Reader::from_map(map, "migrationData");
-        reader.take_type();
         Self {
             source_device_not_up_to_date: reader.take("sourceDeviceNotUpToDate"),
             target_device_already_claimed: reader.take("targetDeviceAlreadyClaimed"),
@@ -8043,7 +7963,7 @@ impl TypeModel for MigrationData {
 
 impl Serialize for MigrationData {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let mut writer = Writer::new(&self.extra, None);
         writer.put(
             "sourceDeviceNotUpToDate",
             self.source_device_not_up_to_date.as_ref(),
@@ -8175,7 +8095,6 @@ impl Motionlight {
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
         let mut reader = Reader::from_map(map, "motionlight");
-        reader.take_type();
         Self {
             brightness: reader.take_int("brightness"),
             darkness_threshold_lux: reader.take("darknessThresholdLux"),
@@ -8238,7 +8157,7 @@ impl TypeModel for Motionlight {
 
 impl Serialize for Motionlight {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let mut writer = Writer::new(&self.extra, None);
         writer.put("brightness", self.brightness.as_ref());
         writer.put("darknessThresholdLux", self.darkness_threshold_lux.as_ref());
         writer.put("deleted", self.deleted.as_ref());
@@ -8290,7 +8209,6 @@ impl MultiswitchPinServiceData {
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
         let mut reader = Reader::from_map(map, "multiswitchPinServiceData");
-        reader.take_type();
         Self {
             id: reader.take("id"),
             key_strokes: reader.take("keyStrokes"),
@@ -8317,7 +8235,7 @@ impl TypeModel for MultiswitchPinServiceData {
 
 impl Serialize for MultiswitchPinServiceData {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let mut writer = Writer::new(&self.extra, None);
         writer.put("id", self.id.as_ref());
         writer.put("keyStrokes", self.key_strokes.as_ref());
         writer.serialize(serializer)
@@ -8482,7 +8400,6 @@ impl OauthConfigData {
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
         let mut reader = Reader::from_map(map, "oauthConfigData");
-        reader.take_type();
         Self {
             access_token_verb: reader.take("accessTokenVerb"),
             authorization_endpoint_url: reader.take("authorizationEndpointURL"),
@@ -8587,7 +8504,7 @@ impl TypeModel for OauthConfigData {
 
 impl Serialize for OauthConfigData {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let mut writer = Writer::new(&self.extra, None);
         writer.put("accessTokenVerb", self.access_token_verb.as_ref());
         writer.put(
             "authorizationEndpointURL",
@@ -8672,7 +8589,6 @@ impl OnvifPairingInformationData {
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
         let mut reader = Reader::from_map(map, "onvifPairingInformationData");
-        reader.take_type();
         Self {
             deleted: reader.take("deleted"),
             id: reader.take("id"),
@@ -8707,7 +8623,7 @@ impl TypeModel for OnvifPairingInformationData {
 
 impl Serialize for OnvifPairingInformationData {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let mut writer = Writer::new(&self.extra, None);
         writer.put("deleted", self.deleted.as_ref());
         writer.put("id", self.id.as_ref());
         writer.put("pairingStatus", self.pairing_status.as_ref());
@@ -8765,7 +8681,6 @@ impl OperatingHours {
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
         let mut reader = Reader::from_map(map, "operatingHours");
-        reader.take_type();
         Self {
             always_on: reader.take("alwaysOn"),
             end_time: reader.take("endTime"),
@@ -8798,7 +8713,7 @@ impl TypeModel for OperatingHours {
 
 impl Serialize for OperatingHours {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let mut writer = Writer::new(&self.extra, None);
         writer.put("alwaysOn", self.always_on.as_ref());
         writer.put("endTime", self.end_time.as_ref());
         writer.put("startTime", self.start_time.as_ref());
@@ -8877,7 +8792,6 @@ impl OutdoorSirenConfiguration {
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
         let mut reader = Reader::from_map(map, "outdoorSirenConfiguration");
-        reader.take_type();
         Self {
             alarm_delay: reader.take_int("alarmDelay"),
             alarm_duration: reader.take_int("alarmDuration"),
@@ -8924,7 +8838,7 @@ impl TypeModel for OutdoorSirenConfiguration {
 
 impl Serialize for OutdoorSirenConfiguration {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let mut writer = Writer::new(&self.extra, None);
         writer.put("alarmDelay", self.alarm_delay.as_ref());
         writer.put("alarmDuration", self.alarm_duration.as_ref());
         writer.put("flashDelay", self.flash_delay.as_ref());
@@ -8975,7 +8889,6 @@ impl Pairing {
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
         let mut reader = Reader::from_map(map, "pairing");
-        reader.take_type();
         Self {
             id: reader.take("id"),
             nonce: reader.take("nonce"),
@@ -9002,7 +8915,7 @@ impl TypeModel for Pairing {
 
 impl Serialize for Pairing {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let mut writer = Writer::new(&self.extra, None);
         writer.put("id", self.id.as_ref());
         writer.put("nonce", self.nonce.as_ref());
         writer.serialize(serializer)
@@ -9048,7 +8961,6 @@ impl Pairinginformation {
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
         let mut reader = Reader::from_map(map, "pairinginformation");
-        reader.take_type();
         Self {
             manual_pairing_code: reader.take("manualPairingCode"),
             pairing_qr_code: reader.take("pairingQrCode"),
@@ -9075,7 +8987,7 @@ impl TypeModel for Pairinginformation {
 
 impl Serialize for Pairinginformation {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let mut writer = Writer::new(&self.extra, None);
         writer.put("manualPairingCode", self.manual_pairing_code.as_ref());
         writer.put("pairingQrCode", self.pairing_qr_code.as_ref());
         writer.serialize(serializer)
@@ -9114,7 +9026,6 @@ impl Pairinginitializationdata {
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
         let mut reader = Reader::from_map(map, "pairinginitializationdata");
-        reader.take_type();
         Self {
             role: reader.take("role"),
             extra: reader.into_extra(),
@@ -9133,7 +9044,7 @@ impl TypeModel for Pairinginitializationdata {
 
 impl Serialize for Pairinginitializationdata {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let mut writer = Writer::new(&self.extra, None);
         writer.put("role", self.role.as_ref());
         writer.serialize(serializer)
     }
@@ -9180,7 +9091,6 @@ impl Payload {
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
         let mut reader = Reader::from_map(map, "payload");
-        reader.take_type();
         Self {
             payload_data: reader.take("payloadData"),
             setup_code: reader.take("setupCode"),
@@ -9207,7 +9117,7 @@ impl TypeModel for Payload {
 
 impl Serialize for Payload {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let mut writer = Writer::new(&self.extra, None);
         writer.put("payloadData", self.payload_data.as_ref());
         writer.put("setupCode", self.setup_code.as_ref());
         writer.serialize(serializer)
@@ -9262,7 +9172,6 @@ impl PresenceSimulationSchedulingSlot {
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
         let mut reader = Reader::from_map(map, "presenceSimulationSchedulingSlot");
-        reader.take_type();
         Self {
             device_id: reader.take("deviceId"),
             end_time: reader.take("endTime"),
@@ -9295,7 +9204,7 @@ impl TypeModel for PresenceSimulationSchedulingSlot {
 
 impl Serialize for PresenceSimulationSchedulingSlot {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let mut writer = Writer::new(&self.extra, None);
         writer.put("deviceId", self.device_id.as_ref());
         writer.put("endTime", self.end_time.as_ref());
         writer.put("startTime", self.start_time.as_ref());
@@ -9335,7 +9244,6 @@ impl PsapCaseData {
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
         let mut reader = Reader::from_map(map, "psapCaseData");
-        reader.take_type();
         Self {
             psap_type: reader.take("psapType"),
             extra: reader.into_extra(),
@@ -9356,7 +9264,7 @@ impl TypeModel for PsapCaseData {
 
 impl Serialize for PsapCaseData {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let mut writer = Writer::new(&self.extra, None);
         writer.put("psapType", self.psap_type.as_ref());
         writer.serialize(serializer)
     }
@@ -9401,7 +9309,6 @@ impl Red {
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
         let mut reader = Reader::from_map(map, "red");
-        reader.take_type();
         Self {
             lights: reader.take("lights"),
             mode: reader.take("mode"),
@@ -9430,7 +9337,7 @@ impl TypeModel for Red {
 
 impl Serialize for Red {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let mut writer = Writer::new(&self.extra, None);
         writer.put("lights", self.lights.as_ref());
         writer.put("mode", self.mode.as_ref());
         writer.serialize(serializer)
@@ -9485,7 +9392,6 @@ impl ReminderActuator {
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
         let mut reader = Reader::from_map(map, "reminderActuator");
-        reader.take_type();
         Self {
             deleted: reader.take("deleted"),
             group_id: reader.take("groupId"),
@@ -9518,7 +9424,7 @@ impl TypeModel for ReminderActuator {
 
 impl Serialize for ReminderActuator {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let mut writer = Writer::new(&self.extra, None);
         writer.put("deleted", self.deleted.as_ref());
         writer.put("groupId", self.group_id.as_ref());
         writer.put("id", self.id.as_ref());
@@ -9576,7 +9482,6 @@ impl ReminderSettings {
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
         let mut reader = Reader::from_map(map, "reminderSettings");
-        reader.take_type();
         Self {
             enabled: reader.take("enabled"),
             reminder_actuators: reader.take("reminderActuators"),
@@ -9609,7 +9514,7 @@ impl TypeModel for ReminderSettings {
 
 impl Serialize for ReminderSettings {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let mut writer = Writer::new(&self.extra, None);
         writer.put("enabled", self.enabled.as_ref());
         writer.put("reminderActuators", self.reminder_actuators.as_ref());
         writer.put("statePath", self.state_path.as_ref());
@@ -9667,7 +9572,6 @@ impl RemoteAccess {
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
         let mut reader = Reader::from_map(map, "remoteAccess");
-        reader.take_type();
         Self {
             mprm_server_url: reader.take("mprmServerUrl"),
             token: reader.take("token"),
@@ -9700,7 +9604,7 @@ impl TypeModel for RemoteAccess {
 
 impl Serialize for RemoteAccess {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let mut writer = Writer::new(&self.extra, None);
         writer.put("mprmServerUrl", self.mprm_server_url.as_ref());
         writer.put("token", self.token.as_ref());
         writer.put("url", self.url.as_ref());
@@ -9783,7 +9687,6 @@ impl Room {
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
         let mut reader = Reader::from_map(map, "room");
-        reader.take_type();
         Self {
             deleted: reader.take("deleted"),
             ext_properties: reader.take("extProperties"),
@@ -9834,7 +9737,7 @@ impl TypeModel for Room {
 
 impl Serialize for Room {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let mut writer = Writer::new(&self.extra, None);
         writer.put("deleted", self.deleted.as_ref());
         writer.put("extProperties", self.ext_properties.as_ref());
         writer.put("iconId", self.icon_id.as_ref());
@@ -9887,7 +9790,6 @@ impl RoomControlModeState {
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
         let mut reader = Reader::from_map(map, "roomControlModeState");
-        reader.take_type();
         Self {
             room_control_mode: reader.take("roomControlMode"),
             supported_modes: reader.take("supportedModes"),
@@ -9916,7 +9818,7 @@ impl TypeModel for RoomControlModeState {
 
 impl Serialize for RoomControlModeState {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let mut writer = Writer::new(&self.extra, None);
         writer.put("roomControlMode", self.room_control_mode.as_ref());
         writer.put("supportedModes", self.supported_modes.as_ref());
         writer.serialize(serializer)
@@ -10045,7 +9947,6 @@ impl RoomTemperatureDropService {
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
         let mut reader = Reader::from_map(map, "roomTemperatureDropService");
-        reader.take_type();
         Self {
             configuration: reader.take("configuration"),
             drop_interval_minutes: reader.take_int("dropIntervalMinutes"),
@@ -10126,7 +10027,7 @@ impl TypeModel for RoomTemperatureDropService {
 
 impl Serialize for RoomTemperatureDropService {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let mut writer = Writer::new(&self.extra, None);
         writer.put("configuration", self.configuration.as_ref());
         writer.put("dropIntervalMinutes", self.drop_interval_minutes.as_ref());
         writer.put("dropTemperature", self.drop_temperature.as_ref());
@@ -10183,7 +10084,6 @@ impl SabotageIncidentMetaData {
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
         let mut reader = Reader::from_map(map, "sabotageIncidentMetaData");
-        reader.take_type();
         Self {
             tampered_device_id: reader.take("tamperedDeviceId"),
             extra: reader.into_extra(),
@@ -10202,7 +10102,7 @@ impl TypeModel for SabotageIncidentMetaData {
 
 impl Serialize for SabotageIncidentMetaData {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let mut writer = Writer::new(&self.extra, None);
         writer.put("tamperedDeviceId", self.tampered_device_id.as_ref());
         writer.serialize(serializer)
     }
@@ -10258,7 +10158,6 @@ impl ScenarioTriggered {
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
         let mut reader = Reader::from_map(map, "scenarioTriggered");
-        reader.take_type();
         Self {
             id: reader.take("id"),
             last_time_triggered: reader.take("lastTimeTriggered"),
@@ -10291,7 +10190,7 @@ impl TypeModel for ScenarioTriggered {
 
 impl Serialize for ScenarioTriggered {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let mut writer = Writer::new(&self.extra, None);
         writer.put("id", self.id.as_ref());
         writer.put("lastTimeTriggered", self.last_time_triggered.as_ref());
         writer.put("name", self.name.as_ref());
@@ -10367,7 +10266,6 @@ impl ScheduleBaseData {
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
         let mut reader = Reader::from_map(map, "scheduleBaseData");
-        reader.take_type();
         Self {
             attribute_extension: reader.take("attributeExtension"),
             attribute_extension_map: reader.take("attributeExtensionMap"),
@@ -10412,7 +10310,7 @@ impl TypeModel for ScheduleBaseData {
 
 impl Serialize for ScheduleBaseData {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let mut writer = Writer::new(&self.extra, None);
         writer.put("attributeExtension", self.attribute_extension.as_ref());
         writer.put(
             "attributeExtensionMap",
@@ -10475,7 +10373,6 @@ impl ScheduleDataList {
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
         let mut reader = Reader::from_map(map, "scheduleDataList");
-        reader.take_type();
         Self {
             active_schedule_id: reader.take("activeScheduleId"),
             has_free_schedule_slots: reader.take("hasFreeScheduleSlots"),
@@ -10508,7 +10405,7 @@ impl TypeModel for ScheduleDataList {
 
 impl Serialize for ScheduleDataList {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let mut writer = Writer::new(&self.extra, None);
         writer.put("activeScheduleId", self.active_schedule_id.as_ref());
         writer.put(
             "hasFreeScheduleSlots",
@@ -10578,7 +10475,6 @@ impl ScheduleTemplate {
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
         let mut reader = Reader::from_map(map, "scheduleTemplate");
-        reader.take_type();
         Self {
             id: reader.take("id"),
             name: reader.take("name"),
@@ -10619,7 +10515,7 @@ impl TypeModel for ScheduleTemplate {
 
 impl Serialize for ScheduleTemplate {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let mut writer = Writer::new(&self.extra, None);
         writer.put("id", self.id.as_ref());
         writer.put("name", self.name.as_ref());
         writer.put("scheduleData", self.schedule_data.as_ref());
@@ -10669,7 +10565,6 @@ impl SecurityGap {
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
         let mut reader = Reader::from_map(map, "securityGap");
-        reader.take_type();
         Self {
             device_id: reader.take("deviceId"),
             security_gap_type: reader.take("securityGapType"),
@@ -10698,7 +10593,7 @@ impl TypeModel for SecurityGap {
 
 impl Serialize for SecurityGap {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let mut writer = Writer::new(&self.extra, None);
         writer.put("deviceId", self.device_id.as_ref());
         writer.put("securityGapType", self.security_gap_type.as_ref());
         writer.serialize(serializer)
@@ -10735,7 +10630,6 @@ impl SecurityGapState {
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
         let mut reader = Reader::from_map(map, "securityGapState");
-        reader.take_type();
         Self {
             security_gaps: reader.take("securityGaps"),
             extra: reader.into_extra(),
@@ -10754,7 +10648,7 @@ impl TypeModel for SecurityGapState {
 
 impl Serialize for SecurityGapState {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let mut writer = Writer::new(&self.extra, None);
         writer.put("securityGaps", self.security_gaps.as_ref());
         writer.serialize(serializer)
     }
@@ -10782,8 +10676,7 @@ impl SecurityGapType {
     pub const TYPE_NAME: &'static str = "securityGapType";
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
-        let mut reader = Reader::from_map(map, "securityGapType");
-        reader.take_type();
+        let reader = Reader::from_map(map, "securityGapType");
         Self {
             extra: reader.into_extra(),
         }
@@ -10797,7 +10690,7 @@ impl TypeModel for SecurityGapType {
 
 impl Serialize for SecurityGapType {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let writer = Writer::new(&self.extra, None);
         writer.serialize(serializer)
     }
 }
@@ -10824,8 +10717,7 @@ impl Sensitivity {
     pub const TYPE_NAME: &'static str = "sensitivity";
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
-        let mut reader = Reader::from_map(map, "sensitivity");
-        reader.take_type();
+        let reader = Reader::from_map(map, "sensitivity");
         Self {
             extra: reader.into_extra(),
         }
@@ -10839,7 +10731,7 @@ impl TypeModel for Sensitivity {
 
 impl Serialize for Sensitivity {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let writer = Writer::new(&self.extra, None);
         writer.serialize(serializer)
     }
 }
@@ -10901,7 +10793,6 @@ impl SmartLockPairingData {
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
         let mut reader = Reader::from_map(map, "smartLockPairingData");
-        reader.take_type();
         Self {
             device_id: reader.take("deviceId"),
             device_name: reader.take("deviceName"),
@@ -10940,7 +10831,7 @@ impl TypeModel for SmartLockPairingData {
 
 impl Serialize for SmartLockPairingData {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let mut writer = Writer::new(&self.extra, None);
         writer.put("deviceId", self.device_id.as_ref());
         writer.put("deviceName", self.device_name.as_ref());
         writer.put("hdmDeviceId", self.hdm_device_id.as_ref());
@@ -10990,7 +10881,6 @@ impl SmokeActuatorGroup {
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
         let mut reader = Reader::from_map(map, "smoke:ActuatorGroup");
-        reader.take_type();
         Self {
             deleted: reader.take("deleted"),
             id: reader.take("id"),
@@ -11017,7 +10907,7 @@ impl TypeModel for SmokeActuatorGroup {
 
 impl Serialize for SmokeActuatorGroup {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let mut writer = Writer::new(&self.extra, None);
         writer.put("deleted", self.deleted.as_ref());
         writer.put("id", self.id.as_ref());
         writer.serialize(serializer)
@@ -11056,7 +10946,6 @@ impl SmokeConfiguration {
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
         let mut reader = Reader::from_map(map, "smoke:Configuration");
-        reader.take_type();
         Self {
             alarm_actuator_groups: reader.take("alarmActuatorGroups"),
             extra: reader.into_extra(),
@@ -11075,7 +10964,7 @@ impl TypeModel for SmokeConfiguration {
 
 impl Serialize for SmokeConfiguration {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let mut writer = Writer::new(&self.extra, None);
         writer.put("alarmActuatorGroups", self.alarm_actuator_groups.as_ref());
         writer.serialize(serializer)
     }
@@ -11113,7 +11002,6 @@ impl SmokeSystemAvailabilityState {
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
         let mut reader = Reader::from_map(map, "smoke:SystemAvailabilityState");
-        reader.take_type();
         Self {
             available: reader.take("available"),
             extra: reader.into_extra(),
@@ -11132,7 +11020,7 @@ impl TypeModel for SmokeSystemAvailabilityState {
 
 impl Serialize for SmokeSystemAvailabilityState {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let mut writer = Writer::new(&self.extra, None);
         writer.put("available", self.available.as_ref());
         writer.serialize(serializer)
     }
@@ -11170,7 +11058,6 @@ impl SmokeSystemState {
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
         let mut reader = Reader::from_map(map, "smoke:SystemState");
-        reader.take_type();
         Self {
             system_availability: reader.take("systemAvailability"),
             extra: reader.into_extra(),
@@ -11189,7 +11076,7 @@ impl TypeModel for SmokeSystemState {
 
 impl Serialize for SmokeSystemState {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let mut writer = Writer::new(&self.extra, None);
         writer.put("systemAvailability", self.system_availability.as_ref());
         writer.serialize(serializer)
     }
@@ -11254,7 +11141,6 @@ impl SoftwareActivationDate {
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
         let mut reader = Reader::from_map(map, "softwareActivationDate");
-        reader.take_type();
         Self {
             activation_date: reader.take("activationDate"),
             latest_activation_date: reader.take("latestActivationDate"),
@@ -11293,7 +11179,7 @@ impl TypeModel for SoftwareActivationDate {
 
 impl Serialize for SoftwareActivationDate {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let mut writer = Writer::new(&self.extra, None);
         writer.put("activationDate", self.activation_date.as_ref());
         writer.put("latestActivationDate", self.latest_activation_date.as_ref());
         writer.put("timeout", self.timeout.as_ref());
@@ -11361,7 +11247,6 @@ impl Startup {
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
         let mut reader = Reader::from_map(map, "startup");
-        reader.take_type();
         Self {
             devices: reader.take("devices"),
             rooms: reader.take("rooms"),
@@ -11400,7 +11285,7 @@ impl TypeModel for Startup {
 
 impl Serialize for Startup {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let mut writer = Writer::new(&self.extra, None);
         writer.put("devices", self.devices.as_ref());
         writer.put("rooms", self.rooms.as_ref());
         writer.put("scenarios", self.scenarios.as_ref());
@@ -11457,7 +11342,6 @@ impl StaticSensitivityLevels {
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
         let mut reader = Reader::from_map(map, "staticSensitivityLevels");
-        reader.take_type();
         Self {
             high: reader.take("high"),
             low: reader.take("low"),
@@ -11490,7 +11374,7 @@ impl TypeModel for StaticSensitivityLevels {
 
 impl Serialize for StaticSensitivityLevels {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let mut writer = Writer::new(&self.extra, None);
         writer.put("high", self.high.as_ref());
         writer.put("low", self.low.as_ref());
         writer.put("medium", self.medium.as_ref());
@@ -11530,7 +11414,6 @@ impl SuppressedMessagesData {
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
         let mut reader = Reader::from_map(map, "suppressedMessagesData");
-        reader.take_type();
         Self {
             message_codes: reader.take("messageCodes"),
             extra: reader.into_extra(),
@@ -11549,7 +11432,7 @@ impl TypeModel for SuppressedMessagesData {
 
 impl Serialize for SuppressedMessagesData {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let mut writer = Writer::new(&self.extra, None);
         writer.put("messageCodes", self.message_codes.as_ref());
         writer.serialize(serializer)
     }
@@ -11632,7 +11515,6 @@ impl SurveillanceEvent {
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
         let mut reader = Reader::from_map(map, "surveillanceEvent");
-        reader.take_type();
         Self {
             device: reader.take("device"),
             device_name: reader.take("deviceName"),
@@ -11685,7 +11567,7 @@ impl TypeModel for SurveillanceEvent {
 
 impl Serialize for SurveillanceEvent {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let mut writer = Writer::new(&self.extra, None);
         writer.put("device", self.device.as_ref());
         writer.put("deviceName", self.device_name.as_ref());
         writer.put("location", self.location.as_ref());
@@ -11773,7 +11655,6 @@ impl SurveillanceIncident {
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
         let mut reader = Reader::from_map(map, "surveillanceIncident");
-        reader.take_type();
         Self {
             id: reader.take("id"),
             location: reader.take("location"),
@@ -11824,7 +11705,7 @@ impl TypeModel for SurveillanceIncident {
 
 impl Serialize for SurveillanceIncident {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let mut writer = Writer::new(&self.extra, None);
         writer.put("id", self.id.as_ref());
         writer.put("location", self.location.as_ref());
         writer.put("locationId", self.location_id.as_ref());
@@ -11870,7 +11751,6 @@ impl SwitchStateSwitchPointValue {
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
         let mut reader = Reader::from_map(map, "switchStateSwitchPointValue");
-        reader.take_type();
         Self {
             switch_state: reader.take("switchState"),
             extra: reader.into_extra(),
@@ -11891,7 +11771,7 @@ impl TypeModel for SwitchStateSwitchPointValue {
 
 impl Serialize for SwitchStateSwitchPointValue {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let mut writer = Writer::new(&self.extra, None);
         writer.put("switchState", self.switch_state.as_ref());
         writer.serialize(serializer)
     }
@@ -11929,7 +11809,6 @@ impl SystemAvailabilityState {
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
         let mut reader = Reader::from_map(map, "systemAvailabilityState");
-        reader.take_type();
         Self {
             available: reader.take("available"),
             extra: reader.into_extra(),
@@ -11948,7 +11827,7 @@ impl TypeModel for SystemAvailabilityState {
 
 impl Serialize for SystemAvailabilityState {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let mut writer = Writer::new(&self.extra, None);
         writer.put("available", self.available.as_ref());
         writer.serialize(serializer)
     }
@@ -12022,7 +11901,6 @@ impl SystemState {
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
         let mut reader = Reader::from_map(map, "systemState");
-        reader.take_type();
         Self {
             active_configuration_profile: reader.take("activeConfigurationProfile"),
             alarm_state: reader.take("alarmState"),
@@ -12075,7 +11953,7 @@ impl TypeModel for SystemState {
 
 impl Serialize for SystemState {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let mut writer = Writer::new(&self.extra, None);
         writer.put(
             "activeConfigurationProfile",
             self.active_configuration_profile.as_ref(),
@@ -12118,7 +11996,6 @@ impl Systempassword {
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
         let mut reader = Reader::from_map(map, "systempassword");
-        reader.take_type();
         Self {
             password: reader.take("password"),
             extra: reader.into_extra(),
@@ -12137,7 +12014,7 @@ impl TypeModel for Systempassword {
 
 impl Serialize for Systempassword {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let mut writer = Writer::new(&self.extra, None);
         writer.put("password", self.password.as_ref());
         writer.serialize(serializer)
     }
@@ -12178,7 +12055,6 @@ impl TemperatureLevelSwitchPointValue {
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
         let mut reader = Reader::from_map(map, "temperatureLevelSwitchPointValue");
-        reader.take_type();
         Self {
             temperature_level: reader.take("temperatureLevel"),
             extra: reader.into_extra(),
@@ -12199,7 +12075,7 @@ impl TypeModel for TemperatureLevelSwitchPointValue {
 
 impl Serialize for TemperatureLevelSwitchPointValue {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let mut writer = Writer::new(&self.extra, None);
         writer.put("temperatureLevel", self.temperature_level.as_ref());
         writer.serialize(serializer)
     }
@@ -12237,7 +12113,6 @@ impl TemperatureSwitchPointValue {
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
         let mut reader = Reader::from_map(map, "temperatureSwitchPointValue");
-        reader.take_type();
         Self {
             temperature: reader.take("temperature"),
             extra: reader.into_extra(),
@@ -12256,7 +12131,7 @@ impl TypeModel for TemperatureSwitchPointValue {
 
 impl Serialize for TemperatureSwitchPointValue {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let mut writer = Writer::new(&self.extra, None);
         writer.put("temperature", self.temperature.as_ref());
         writer.serialize(serializer)
     }
@@ -12330,7 +12205,6 @@ impl UnifiedId {
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
         let mut reader = Reader::from_map(map, "unifiedId");
-        reader.take_type();
         Self {
             icon_id: reader.take("iconId"),
             id: reader.take("id"),
@@ -12379,7 +12253,7 @@ impl TypeModel for UnifiedId {
 
 impl Serialize for UnifiedId {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let mut writer = Writer::new(&self.extra, None);
         writer.put("iconId", self.icon_id.as_ref());
         writer.put("id", self.id.as_ref());
         writer.put("name", self.name.as_ref());
@@ -12446,7 +12320,6 @@ impl UserDefinedState {
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
         let mut reader = Reader::from_map(map, "userDefinedState");
-        reader.take_type();
         Self {
             deleted: reader.take("deleted"),
             id: reader.take("id"),
@@ -12485,7 +12358,7 @@ impl TypeModel for UserDefinedState {
 
 impl Serialize for UserDefinedState {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let mut writer = Writer::new(&self.extra, None);
         writer.put("deleted", self.deleted.as_ref());
         writer.put("id", self.id.as_ref());
         writer.put("name", self.name.as_ref());
@@ -12535,7 +12408,6 @@ impl VentilationDevice {
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
         let mut reader = Reader::from_map(map, "ventilationDevice");
-        reader.take_type();
         Self {
             active: reader.take("active"),
             device_id: reader.take("deviceId"),
@@ -12562,7 +12434,7 @@ impl TypeModel for VentilationDevice {
 
 impl Serialize for VentilationDevice {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let mut writer = Writer::new(&self.extra, None);
         writer.put("active", self.active.as_ref());
         writer.put("deviceId", self.device_id.as_ref());
         writer.serialize(serializer)
@@ -12619,7 +12491,6 @@ impl WaterAlarmIncident {
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
         let mut reader = Reader::from_map(map, "waterAlarmIncident");
-        reader.take_type();
         Self {
             device_id: reader.take("deviceId"),
             room_name: reader.take("roomName"),
@@ -12652,7 +12523,7 @@ impl TypeModel for WaterAlarmIncident {
 
 impl Serialize for WaterAlarmIncident {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let mut writer = Writer::new(&self.extra, None);
         writer.put("deviceId", self.device_id.as_ref());
         writer.put("roomName", self.room_name.as_ref());
         writer.put("timestamp", self.timestamp.as_ref());
@@ -12701,7 +12572,6 @@ impl WaterAlarmSystemConfiguration {
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
         let mut reader = Reader::from_map(map, "waterAlarmSystemConfiguration");
-        reader.take_type();
         Self {
             video_actuators_active: reader.take("videoActuatorsActive"),
             visual_actuators_active: reader.take("visualActuatorsActive"),
@@ -12728,7 +12598,7 @@ impl TypeModel for WaterAlarmSystemConfiguration {
 
 impl Serialize for WaterAlarmSystemConfiguration {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let mut writer = Writer::new(&self.extra, None);
         writer.put("videoActuatorsActive", self.video_actuators_active.as_ref());
         writer.put(
             "visualActuatorsActive",
@@ -12801,7 +12671,6 @@ impl WaterAlarmSystemState {
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
         let mut reader = Reader::from_map(map, "waterAlarmSystemState");
-        reader.take_type();
         Self {
             alarm_case_id: reader.take("alarmCaseId"),
             available: reader.take("available"),
@@ -12854,7 +12723,7 @@ impl TypeModel for WaterAlarmSystemState {
 
 impl Serialize for WaterAlarmSystemState {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let mut writer = Writer::new(&self.extra, None);
         writer.put("alarmCaseId", self.alarm_case_id.as_ref());
         writer.put("available", self.available.as_ref());
         writer.put("firstIncident", self.first_incident.as_ref());
@@ -12893,8 +12762,7 @@ impl WizardEvent {
     pub const TYPE_NAME: &'static str = "wizardEvent";
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
-        let mut reader = Reader::from_map(map, "wizardEvent");
-        reader.take_type();
+        let reader = Reader::from_map(map, "wizardEvent");
         Self {
             extra: reader.into_extra(),
         }
@@ -12908,7 +12776,7 @@ impl TypeModel for WizardEvent {
 
 impl Serialize for WizardEvent {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let writer = Writer::new(&self.extra, None);
         writer.serialize(serializer)
     }
 }
@@ -12943,7 +12811,6 @@ impl Yellow {
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
         let mut reader = Reader::from_map(map, "yellow");
-        reader.take_type();
         Self {
             lights: reader.take("lights"),
             extra: reader.into_extra(),
@@ -12962,7 +12829,7 @@ impl TypeModel for Yellow {
 
 impl Serialize for Yellow {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let mut writer = Writer::new(&self.extra, None);
         writer.put("lights", self.lights.as_ref());
         writer.serialize(serializer)
     }
@@ -13007,7 +12874,6 @@ impl ZigbeeChannelInformation {
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
         let mut reader = Reader::from_map(map, "zigbeeChannelInformation");
-        reader.take_type();
         Self {
             active_channel: reader.take("activeChannel"),
             supported_channels: reader.take("supportedChannels"),
@@ -13034,7 +12900,7 @@ impl TypeModel for ZigbeeChannelInformation {
 
 impl Serialize for ZigbeeChannelInformation {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let mut writer = Writer::new(&self.extra, None);
         writer.put("activeChannel", self.active_channel.as_ref());
         writer.put("supportedChannels", self.supported_channels.as_ref());
         writer.serialize(serializer)
@@ -13112,7 +12978,6 @@ impl ZigbeeRoutingInformation {
 
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
         let mut reader = Reader::from_map(map, "zigbeeRoutingInformation");
-        reader.take_type();
         Self {
             aggregated_quality: reader.take("aggregatedQuality"),
             device: reader.take("device"),
@@ -13161,7 +13026,7 @@ impl TypeModel for ZigbeeRoutingInformation {
 
 impl Serialize for ZigbeeRoutingInformation {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut writer = Writer::new(&self.extra, Some(Self::TYPE_NAME));
+        let mut writer = Writer::new(&self.extra, None);
         writer.put("aggregatedQuality", self.aggregated_quality.as_ref());
         writer.put("device", self.device.as_ref());
         writer.put("deviceId", self.device_id.as_ref());

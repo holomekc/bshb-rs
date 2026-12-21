@@ -1,0 +1,521 @@
+[
+  {
+    "@type": "device",
+    "rootDeviceId": "00-00-5e-00-53-01",
+    "id": "hdm:ZigBee:0000000000000001",
+    "deviceServiceIds": [
+      "CommunicationQuality",
+      "ShutterContact",
+      "BatteryLevel",
+      "Bypass"
+    ],
+    "manufacturer": "BOSCH",
+    "roomId": "hz_3",
+    "deviceModel": "SWD2",
+    "serial": "0000000000000001",
+    "profile": "REGULAR_WINDOW",
+    "name": "Device 1",
+    "status": "AVAILABLE",
+    "childDeviceIds": [],
+    "supportedProfiles": [],
+    "installationTimestamp": 1735925515879
+  },
+  {
+    "@type": "device",
+    "rootDeviceId": "00-00-5e-00-53-01",
+    "id": "hdm:ZigBee:0000000000000002",
+    "deviceServiceIds": [
+      "CommunicationQuality",
+      "Thermostat",
+      "BatteryLevel",
+      "ValveTappet",
+      "DisplayedTemperatureConfiguration",
+      "DisplayConfiguration",
+      "DisplayDirection",
+      "TemperatureLevel",
+      "Linking",
+      "TemperatureOffset"
+    ],
+    "manufacturer": "BOSCH",
+    "roomId": "hz_1",
+    "deviceModel": "TRV_GEN2",
+    "serial": "0000000000000002",
+    "profile": "GENERIC",
+    "properties": {
+      "supportsCustomRegulation": "true"
+    },
+    "name": "Device 2",
+    "status": "AVAILABLE",
+    "parentDeviceId": "roomClimateControl_hz_1",
+    "childDeviceIds": [],
+    "supportedProfiles": [],
+    "installationTimestamp": 1735922966642
+  },
+  {
+    "@type": "device",
+    "rootDeviceId": "00-00-5e-00-53-01",
+    "id": "presenceSimulationService",
+    "deviceServiceIds": [
+      "PresenceSimulationScheduling",
+      "PresenceSimulationConfiguration"
+    ],
+    "manufacturer": "BOSCH",
+    "deviceModel": "PRESENCE_SIMULATION_SERVICE",
+    "serial": "presenceSimulationService",
+    "iconId": "icon_service_presence_simulation",
+    "name": "-PresenceSimulationService-",
+    "status": "AVAILABLE",
+    "childDeviceIds": [],
+    "supportedProfiles": [],
+    "installationTimestamp": 0
+  },
+  {
+    "@type": "device",
+    "rootDeviceId": "00-00-5e-00-53-01",
+    "id": "hdm:ZigBee:0000000000000003",
+    "deviceServiceIds": [
+      "CommunicationQuality",
+      "Thermostat",
+      "BatteryLevel",
+      "ValveTappet",
+      "DisplayedTemperatureConfiguration",
+      "DisplayConfiguration",
+      "DisplayDirection",
+      "TemperatureLevel",
+      "Linking",
+      "TemperatureOffset"
+    ],
+    "manufacturer": "BOSCH",
+    "roomId": "hz_3",
+    "deviceModel": "TRV_GEN2",
+    "serial": "0000000000000003",
+    "profile": "GENERIC",
+    "properties": {
+      "supportsCustomRegulation": "true"
+    },
+    "name": "Device 3",
+    "status": "AVAILABLE",
+    "parentDeviceId": "roomClimateControl_hz_3",
+    "childDeviceIds": [],
+    "supportedProfiles": [],
+    "installationTimestamp": 1735924263049
+  },
+  {
+    "@type": "device",
+    "rootDeviceId": "00-00-5e-00-53-01",
+    "id": "hdm:ZigBee:0000000000000004",
+    "deviceServiceIds": [
+      "CommunicationQuality",
+      "ShutterContact",
+      "BatteryLevel",
+      "Bypass"
+    ],
+    "manufacturer": "BOSCH",
+    "roomId": "hz_1",
+    "deviceModel": "SWD2",
+    "serial": "0000000000000004",
+    "profile": "GENERIC",
+    "name": "Device 4",
+    "status": "AVAILABLE",
+    "childDeviceIds": [],
+    "supportedProfiles": [],
+    "installationTimestamp": 1760619681688
+  },
+  {
+    "@type": "device",
+    "rootDeviceId": "00-00-5e-00-53-01",
+    "id": "hdm:ZigBee:0000000000000005",
+    "deviceServiceIds": [
+      "CommunicationQuality",
+      "PowerMeter",
+      "PowerSwitch",
+      "PowerSwitchConfiguration",
+      "PowerSwitchProgram"
+    ],
+    "manufacturer": "BOSCH",
+    "roomId": "hz_1",
+    "deviceModel": "PLUG_COMPACT",
+    "serial": "0000000000000005",
+    "profile": "GENERIC",
+    "iconId": "icon_plug_default",
+    "name": "Device 5",
+    "status": "UNAVAILABLE",
+    "childDeviceIds": [],
+    "supportedProfiles": [
+      "GENERIC",
+      "HEATING_RCC",
+      "LIGHT"
+    ],
+    "installationTimestamp": 1736759500268
+  },
+  {
+    "@type": "device",
+    "rootDeviceId": "00-00-5e-00-53-01",
+    "id": "hdm:Cameras:00000000-0000-4000-8000-000000000001",
+    "deviceServiceIds": [],
+    "manufacturer": "BOSCH",
+    "roomId": "hz_1",
+    "deviceModel": "CAMERA_360",
+    "serial": "00000000-0000-4000-8000-000000000002",
+    "profile": "GENERIC",
+    "name": "Device 6",
+    "status": "UNAVAILABLE",
+    "childDeviceIds": [],
+    "supportedProfiles": [],
+    "installationTimestamp": 1735998489186
+  },
+  {
+    "@type": "device",
+    "rootDeviceId": "00-00-5e-00-53-01",
+    "id": "intrusionDetectionSystem",
+    "deviceServiceIds": [
+      "SurveillanceAlarm",
+      "IntrusionDetectionControl"
+    ],
+    "manufacturer": "BOSCH",
+    "deviceModel": "INTRUSION_DETECTION_SYSTEM",
+    "serial": "intrusionDetectionSystem",
+    "name": "-IntrusionDetectionSystem-",
+    "status": "AVAILABLE",
+    "childDeviceIds": [],
+    "supportedProfiles": [],
+    "installationTimestamp": 0
+  },
+  {
+    "@type": "device",
+    "rootDeviceId": "00-00-5e-00-53-01",
+    "id": "hdm:ZigBee:0000000000000006",
+    "deviceServiceIds": [
+      "CommunicationQuality",
+      "ShutterContact",
+      "BatteryLevel",
+      "Bypass"
+    ],
+    "manufacturer": "BOSCH",
+    "roomId": "hz_1",
+    "deviceModel": "SWD2",
+    "serial": "0000000000000006",
+    "profile": "GENERIC",
+    "name": "Device 7",
+    "status": "AVAILABLE",
+    "childDeviceIds": [],
+    "supportedProfiles": [],
+    "installationTimestamp": 1735928263463
+  },
+  {
+    "@type": "device",
+    "rootDeviceId": "00-00-5e-00-53-01",
+    "id": "roomClimateControl_hz_3",
+    "deviceServiceIds": [
+      "ThermostatSupportedControlMode",
+      "TemperatureLevelConfiguration",
+      "RoomClimateControl",
+      "TemperatureLevel"
+    ],
+    "manufacturer": "BOSCH",
+    "roomId": "hz_3",
+    "deviceModel": "ROOM_CLIMATE_CONTROL",
+    "serial": "roomClimateControl_hz_3",
+    "iconId": "icon_room_bedroom_rcc",
+    "name": "-RoomClimateControl-",
+    "status": "AVAILABLE",
+    "childDeviceIds": [
+      "hdm:ZigBee:0000000000000007",
+      "hdm:ZigBee:0000000000000003"
+    ],
+    "supportedProfiles": [],
+    "installationTimestamp": 0
+  },
+  {
+    "@type": "device",
+    "rootDeviceId": "00-00-5e-00-53-01",
+    "id": "hdm:ZigBee:0000000000000008",
+    "deviceServiceIds": [
+      "CommunicationQuality",
+      "ShutterContact",
+      "BatteryLevel",
+      "Bypass",
+      "VibrationSensor"
+    ],
+    "manufacturer": "BOSCH",
+    "roomId": "hz_4",
+    "deviceModel": "SWD2_PLUS",
+    "serial": "0000000000000008",
+    "profile": "ENTRANCE_DOOR",
+    "name": "Device 8",
+    "status": "AVAILABLE",
+    "childDeviceIds": [],
+    "supportedProfiles": [],
+    "installationTimestamp": 1735926268635
+  },
+  {
+    "@type": "device",
+    "rootDeviceId": "00-00-5e-00-53-01",
+    "id": "hdm:ZigBee:0000000000000009",
+    "deviceServiceIds": [
+      "CommunicationQuality",
+      "Thermostat",
+      "BatteryLevel",
+      "DisplayConfiguration",
+      "TemperatureLevel",
+      "TerminalConfiguration",
+      "HumidityLevel",
+      "Linking",
+      "TemperatureOffset"
+    ],
+    "manufacturer": "BOSCH",
+    "roomId": "hz_1",
+    "deviceModel": "RTH2_BAT",
+    "serial": "0000000000000009",
+    "profile": "GENERIC",
+    "name": "Device 9",
+    "status": "AVAILABLE",
+    "parentDeviceId": "roomClimateControl_hz_1",
+    "childDeviceIds": [],
+    "supportedProfiles": [],
+    "installationTimestamp": 1735923147120
+  },
+  {
+    "@type": "device",
+    "rootDeviceId": "00-00-5e-00-53-01",
+    "id": "roomClimateControl_hz_2",
+    "deviceServiceIds": [
+      "ThermostatSupportedControlMode",
+      "TemperatureLevelConfiguration",
+      "RoomClimateControl",
+      "TemperatureLevel"
+    ],
+    "manufacturer": "BOSCH",
+    "roomId": "hz_2",
+    "deviceModel": "ROOM_CLIMATE_CONTROL",
+    "serial": "roomClimateControl_hz_2",
+    "iconId": "icon_room_bathroom_rcc",
+    "name": "-RoomClimateControl-",
+    "status": "AVAILABLE",
+    "childDeviceIds": [
+      "hdm:ZigBee:000000000000000a"
+    ],
+    "supportedProfiles": [],
+    "installationTimestamp": 0
+  },
+  {
+    "@type": "device",
+    "rootDeviceId": "00-00-5e-00-53-01",
+    "id": "hdm:ZigBee:000000000000000b",
+    "deviceServiceIds": [
+      "CommunicationQuality",
+      "BatteryLevel",
+      "AirQualityLevel",
+      "SmokeSensitivity",
+      "TwinguardNightlyPromise",
+      "SmokeDetectorCheck"
+    ],
+    "manufacturer": "BOSCH",
+    "roomId": "hz_1",
+    "deviceModel": "TWINGUARD",
+    "serial": "000000000000000B",
+    "profile": "GENERIC",
+    "name": "Device 10",
+    "status": "AVAILABLE",
+    "childDeviceIds": [],
+    "supportedProfiles": [],
+    "installationTimestamp": 1735928839294
+  },
+  {
+    "@type": "device",
+    "rootDeviceId": "00-00-5e-00-53-01",
+    "id": "hdm:ZigBee:000000000000000c",
+    "deviceServiceIds": [
+      "CommunicationQuality",
+      "ShutterContact",
+      "BatteryLevel",
+      "Bypass"
+    ],
+    "manufacturer": "BOSCH",
+    "roomId": "hz_1",
+    "deviceModel": "SWD2",
+    "serial": "000000000000000C",
+    "profile": "REGULAR_WINDOW",
+    "name": "Device 11",
+    "status": "AVAILABLE",
+    "childDeviceIds": [],
+    "supportedProfiles": [],
+    "installationTimestamp": 1735926054851
+  },
+  {
+    "@type": "device",
+    "rootDeviceId": "00-00-5e-00-53-01",
+    "id": "hdm:ZigBee:000000000000000a",
+    "deviceServiceIds": [
+      "CommunicationQuality",
+      "Thermostat",
+      "BatteryLevel",
+      "ValveTappet",
+      "DisplayedTemperatureConfiguration",
+      "DisplayConfiguration",
+      "DisplayDirection",
+      "TemperatureLevel",
+      "Linking",
+      "TemperatureOffset"
+    ],
+    "manufacturer": "BOSCH",
+    "roomId": "hz_2",
+    "deviceModel": "TRV_GEN2",
+    "serial": "000000000000000A",
+    "profile": "GENERIC",
+    "properties": {
+      "supportsCustomRegulation": "true"
+    },
+    "name": "Device 12",
+    "status": "AVAILABLE",
+    "parentDeviceId": "roomClimateControl_hz_2",
+    "childDeviceIds": [],
+    "supportedProfiles": [],
+    "installationTimestamp": 1735923849253
+  },
+  {
+    "@type": "device",
+    "rootDeviceId": "00-00-5e-00-53-01",
+    "id": "hdm:ZigBee:000000000000000d",
+    "deviceServiceIds": [
+      "CommunicationQuality",
+      "ShutterContact",
+      "BatteryLevel",
+      "Bypass"
+    ],
+    "manufacturer": "BOSCH",
+    "roomId": "hz_1",
+    "deviceModel": "SWD2",
+    "serial": "000000000000000D",
+    "profile": "GENERIC",
+    "name": "Device 13",
+    "status": "AVAILABLE",
+    "childDeviceIds": [],
+    "supportedProfiles": [],
+    "installationTimestamp": 1735927116183
+  },
+  {
+    "@type": "device",
+    "rootDeviceId": "00-00-5e-00-53-01",
+    "id": "smokeDetectionSystem",
+    "deviceServiceIds": [
+      "SurveillanceAlarm",
+      "SmokeDetectionControl"
+    ],
+    "manufacturer": "BOSCH",
+    "deviceModel": "SMOKE_DETECTION_SYSTEM",
+    "serial": "smokeDetectionSystem",
+    "name": "-SmokeDetectionSystem-",
+    "status": "AVAILABLE",
+    "childDeviceIds": [],
+    "supportedProfiles": [],
+    "installationTimestamp": 0
+  },
+  {
+    "@type": "device",
+    "rootDeviceId": "00-00-5e-00-53-01",
+    "id": "hdm:ZigBee:000000000000000e",
+    "deviceServiceIds": [
+      "LatestMotion",
+      "CommunicationQuality",
+      "WalkTest",
+      "BatteryLevel",
+      "DeviceDefect",
+      "MultiLevelSensor"
+    ],
+    "manufacturer": "BOSCH",
+    "roomId": "hz_1",
+    "deviceModel": "MD",
+    "serial": "000000000000000E",
+    "profile": "GENERIC",
+    "name": "Device 14",
+    "status": "AVAILABLE",
+    "childDeviceIds": [],
+    "supportedProfiles": [],
+    "installationTimestamp": 1735928622191
+  },
+  {
+    "@type": "device",
+    "rootDeviceId": "00-00-5e-00-53-01",
+    "id": "hdm:PhilipsHueBridge:PhilipsHueBridgeManager",
+    "deviceServiceIds": [
+      "HueBridgeConnector",
+      "HueBridgeSearcher"
+    ],
+    "manufacturer": "PHILIPS",
+    "deviceModel": "HUE_BRIDGE_MANAGER",
+    "profile": "GENERIC",
+    "name": "Device 15",
+    "status": "AVAILABLE",
+    "childDeviceIds": [],
+    "supportedProfiles": [],
+    "installationTimestamp": 1735921010323
+  },
+  {
+    "@type": "device",
+    "rootDeviceId": "00-00-5e-00-53-01",
+    "id": "ventilationService",
+    "deviceServiceIds": [
+      "VentilationDelay"
+    ],
+    "manufacturer": "BOSCH",
+    "deviceModel": "VENTILATION_SERVICE",
+    "serial": "ventilationService",
+    "name": "-VentilationService-",
+    "status": "AVAILABLE",
+    "childDeviceIds": [],
+    "supportedProfiles": [],
+    "installationTimestamp": 0
+  },
+  {
+    "@type": "device",
+    "rootDeviceId": "00-00-5e-00-53-01",
+    "id": "hdm:ZigBee:0000000000000007",
+    "deviceServiceIds": [
+      "CommunicationQuality",
+      "Thermostat",
+      "BatteryLevel",
+      "DisplayConfiguration",
+      "TemperatureLevel",
+      "HumidityLevel",
+      "TerminalConfiguration",
+      "Linking",
+      "TemperatureOffset"
+    ],
+    "manufacturer": "BOSCH",
+    "roomId": "hz_3",
+    "deviceModel": "RTH2_BAT",
+    "serial": "0000000000000007",
+    "profile": "GENERIC",
+    "name": "Device 16",
+    "status": "AVAILABLE",
+    "parentDeviceId": "roomClimateControl_hz_3",
+    "childDeviceIds": [],
+    "supportedProfiles": [],
+    "installationTimestamp": 1735924160024
+  },
+  {
+    "@type": "device",
+    "rootDeviceId": "00-00-5e-00-53-01",
+    "id": "roomClimateControl_hz_1",
+    "deviceServiceIds": [
+      "ThermostatSupportedControlMode",
+      "TemperatureLevelConfiguration",
+      "RoomClimateControl",
+      "TemperatureLevel"
+    ],
+    "manufacturer": "BOSCH",
+    "roomId": "hz_1",
+    "deviceModel": "ROOM_CLIMATE_CONTROL",
+    "serial": "roomClimateControl_hz_1",
+    "iconId": "icon_room_living_room_rcc",
+    "name": "-RoomClimateControl-",
+    "status": "AVAILABLE",
+    "childDeviceIds": [
+      "hdm:ZigBee:0000000000000009",
+      "hdm:ZigBee:0000000000000002"
+    ],
+    "supportedProfiles": [],
+    "installationTimestamp": 0
+  }
+]

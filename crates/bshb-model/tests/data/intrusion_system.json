@@ -1,0 +1,49 @@
+{
+  "@type": "systemState",
+  "systemAvailability": {
+    "@type": "systemAvailabilityState",
+    "available": true,
+    "deleted": false
+  },
+  "armingState": {
+    "@type": "armingState",
+    "state": "SYSTEM_ARMED",
+    "deleted": false
+  },
+  "alarmState": {
+    "@type": "alarmState",
+    "alarmCaseId": "00000000-0000-4000-8000-000000000003",
+    "value": "ALARM_OFF",
+    "incidents": [
+      {
+        "@type": "incident",
+        "id": "0",
+        "type": "SYSTEM_ARMED",
+        "time": 1797163261924,
+        "metaData": {
+          "@type": "armingControlIncidentMetaData",
+          "profileId": "0"
+        }
+      }
+    ],
+    "deleted": false
+  },
+  "activeConfigurationProfile": {
+    "@type": "activeConfigurationProfile",
+    "profileId": "0",
+    "deleted": false
+  },
+  "securityGapState": {
+    "@type": "securityGapState",
+    "securityGaps": [
+      {
+        "@type": "securityGap",
+        "securityGapType": "DEVICE_NOT_REACHABLE",
+        "deviceId": "hdm:Cameras:00000000-0000-4000-8000-000000000001",
+        "deleted": false
+      }
+    ],
+    "deleted": false
+  },
+  "deleted": false
+}

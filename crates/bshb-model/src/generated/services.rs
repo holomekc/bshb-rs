@@ -4909,14 +4909,14 @@ impl From<HumidityLevelState> for ServiceState {
 /// `Default::default()` with the `with_…` methods.
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct ImpulseSwitchState {
-    /// Wire field `instantOfLastImpulse`.
-    pub instant_of_last_impulse: Option<String>,
+    /// Wire field `" instantOfLastImpulse"` (sic, with whitespace).
+    pub instant_of_last_impulse_2: Option<String>,
     /// Wire field `impulseLength` (read/write).
     pub impulse_length: Option<i64>,
     /// Wire field `impulseState` (read/write).
     pub impulse_state: Option<bool>,
     /// Wire field `instantOfLastImpulse` (read-only).
-    pub instant_of_last_impulse_2: Option<String>,
+    pub instant_of_last_impulse: Option<String>,
     /// Fields the schema does not describe, or whose value did not fit, kept verbatim.
     pub extra: Map<String, Value>,
 }
@@ -4933,8 +4933,8 @@ impl ImpulseSwitchState {
 
     /// Sets `instantOfLastImpulse`.
     #[must_use]
-    pub fn with_instant_of_last_impulse(mut self, value: impl Into<String>) -> Self {
-        self.instant_of_last_impulse = Some(value.into());
+    pub fn with_instant_of_last_impulse_2(mut self, value: impl Into<String>) -> Self {
+        self.instant_of_last_impulse_2 = Some(value.into());
         self
     }
 
@@ -4955,10 +4955,10 @@ impl ImpulseSwitchState {
     pub(crate) fn from_map(map: Map<String, Value>) -> Self {
         let mut reader = Reader::from_map(map, "ImpulseSwitch");
         Self {
-            instant_of_last_impulse: reader.take(" instantOfLastImpulse"),
+            instant_of_last_impulse_2: reader.take(" instantOfLastImpulse"),
             impulse_length: reader.take_int("impulseLength"),
             impulse_state: reader.take("impulseState"),
-            instant_of_last_impulse_2: reader.take("instantOfLastImpulse"),
+            instant_of_last_impulse: reader.take("instantOfLastImpulse"),
             extra: reader.into_extra(),
         }
     }
@@ -5008,13 +5008,13 @@ impl Serialize for ImpulseSwitchState {
         let mut writer = Writer::new(&self.extra, Self::STATE_TYPE);
         writer.put(
             " instantOfLastImpulse",
-            self.instant_of_last_impulse.as_ref(),
+            self.instant_of_last_impulse_2.as_ref(),
         );
         writer.put("impulseLength", self.impulse_length.as_ref());
         writer.put("impulseState", self.impulse_state.as_ref());
         writer.put(
             "instantOfLastImpulse",
-            self.instant_of_last_impulse_2.as_ref(),
+            self.instant_of_last_impulse.as_ref(),
         );
         writer.serialize(serializer)
     }
@@ -13800,6 +13800,115 @@ impl ServiceState {
             Self::WaterLeakageSensor(_) => WaterLeakageSensorState::META,
             Self::WaterLeakageSensorCheck(_) => WaterLeakageSensorCheckState::META,
             Self::WaterLeakageSensorTilt(_) => WaterLeakageSensorTiltState::META,
+            Self::Unknown { .. } => return None,
+        })
+    }
+
+    /// Fields of a known state that the schema does not describe or whose value did not fit
+    /// (`None` for `Unknown`).
+    pub fn extra(&self) -> Option<&Map<String, Value>> {
+        Some(match self {
+            Self::AirQualityLevel(value) => &value.extra,
+            Self::Alarm(value) => &value.extra,
+            Self::ArmDisarmPushNotification(value) => &value.extra,
+            Self::BatteryLevel(value) => &value.extra,
+            Self::BinarySwitch(value) => &value.extra,
+            Self::BlindsControl(value) => &value.extra,
+            Self::BlindsSceneControl(value) => &value.extra,
+            Self::BoilerHeating(value) => &value.extra,
+            Self::Bypass(value) => &value.extra,
+            Self::CameraAmbientLight(value) => &value.extra,
+            Self::CameraFrontLight(value) => &value.extra,
+            Self::CameraLight(value) => &value.extra,
+            Self::CameraNotification(value) => &value.extra,
+            Self::ChildProtection(value) => &value.extra,
+            Self::CommunicationQuality(value) => &value.extra,
+            Self::DetectionTest(value) => &value.extra,
+            Self::DeviceDefect(value) => &value.extra,
+            Self::DimmerConfiguration(value) => &value.extra,
+            Self::DisplayConfiguration(value) => &value.extra,
+            Self::DisplayDirection(value) => &value.extra,
+            Self::DisplayedTemperatureConfiguration(value) => &value.extra,
+            Self::DomesticHotWater(value) => &value.extra,
+            Self::DoorSensor(value) => &value.extra,
+            Self::ElectricalFaults(value) => &value.extra,
+            Self::EnergySavingMode(value) => &value.extra,
+            Self::HcCoffeeMaker(value) => &value.extra,
+            Self::HcDishwasher(value) => &value.extra,
+            Self::HcDryer(value) => &value.extra,
+            Self::HcFridgeFreezer(value) => &value.extra,
+            Self::HcOven(value) => &value.extra,
+            Self::HcWasher(value) => &value.extra,
+            Self::HsbColorActuator(value) => &value.extra,
+            Self::HeatSourceCompressor(value) => &value.extra,
+            Self::HeatingCircuit(value) => &value.extra,
+            Self::HeatingSystemInformation(value) => &value.extra,
+            Self::HueBlinkingActuator(value) => &value.extra,
+            Self::HueBridge(value) => &value.extra,
+            Self::HueBridgeConnector(value) => &value.extra,
+            Self::HueBridgeSearcher(value) => &value.extra,
+            Self::HueColorTemperature(value) => &value.extra,
+            Self::HueLight(value) => &value.extra,
+            Self::HueSlowDynamics(value) => &value.extra,
+            Self::HumidityLevel(value) => &value.extra,
+            Self::ImpulseSwitch(value) => &value.extra,
+            Self::IntrusionDetectionControl(value) => &value.extra,
+            Self::Keypad(value) => &value.extra,
+            Self::KeypadTrigger(value) => &value.extra,
+            Self::LatestMotion(value) => &value.extra,
+            Self::LatestTamper(value) => &value.extra,
+            Self::LedBrightnessConfiguration(value) => &value.extra,
+            Self::LegacyAlarmConfiguration(value) => &value.extra,
+            Self::Linking(value) => &value.extra,
+            Self::LockActuator(value) => &value.extra,
+            Self::MultiLevelSensor(value) => &value.extra,
+            Self::MultiLevelSwitch(value) => &value.extra,
+            Self::MultiswitchConfiguration(value) => &value.extra,
+            Self::MultiswitchDebug(value) => &value.extra,
+            Self::OccupancyDetection(value) => &value.extra,
+            Self::OutdoorSiren(value) => &value.extra,
+            Self::OutdoorSirenPowerSupply(value) => &value.extra,
+            Self::PetImmunity(value) => &value.extra,
+            Self::PirSensorConfiguration(value) => &value.extra,
+            Self::PollControl(value) => &value.extra,
+            Self::PowerMeter(value) => &value.extra,
+            Self::PowerSwitch(value) => &value.extra,
+            Self::PowerSwitchConfiguration(value) => &value.extra,
+            Self::PowerSwitchProgram(value) => &value.extra,
+            Self::PresenceSimulationConfiguration(value) => &value.extra,
+            Self::PresenceSimulationScheduling(value) => &value.extra,
+            Self::PrivacyMode(value) => &value.extra,
+            Self::RemoteAccess(value) => &value.extra,
+            Self::RemotePushNotification(value) => &value.extra,
+            Self::RoomClimateControl(value) => &value.extra,
+            Self::Routing(value) => &value.extra,
+            Self::ScheduleInformation(value) => &value.extra,
+            Self::ShutterContact(value) => &value.extra,
+            Self::ShutterControl(value) => &value.extra,
+            Self::SilentMode(value) => &value.extra,
+            Self::SmartSensitivityControl(value) => &value.extra,
+            Self::SmokeDetectionControl(value) => &value.extra,
+            Self::SmokeDetectorCheck(value) => &value.extra,
+            Self::SmokeSensitivity(value) => &value.extra,
+            Self::SoftwareUpdate(value) => &value.extra,
+            Self::SurveillanceAlarm(value) => &value.extra,
+            Self::SwitchConfiguration(value) => &value.extra,
+            Self::TemperatureLevel(value) => &value.extra,
+            Self::TemperatureLevelConfiguration(value) => &value.extra,
+            Self::TemperatureOffset(value) => &value.extra,
+            Self::TerminalConfiguration(value) => &value.extra,
+            Self::Thermostat(value) => &value.extra,
+            Self::ThermostatSupportedControlMode(value) => &value.extra,
+            Self::TwinguardNightlyPromise(value) => &value.extra,
+            Self::UniversalSwitchCodeMode(value) => &value.extra,
+            Self::ValveTappet(value) => &value.extra,
+            Self::VentilationDelay(value) => &value.extra,
+            Self::VibrationSensor(value) => &value.extra,
+            Self::WalkTest(value) => &value.extra,
+            Self::WallThermostatConfiguration(value) => &value.extra,
+            Self::WaterLeakageSensor(value) => &value.extra,
+            Self::WaterLeakageSensorCheck(value) => &value.extra,
+            Self::WaterLeakageSensorTilt(value) => &value.extra,
             Self::Unknown { .. } => return None,
         })
     }

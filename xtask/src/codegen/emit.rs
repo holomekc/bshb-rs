@@ -264,7 +264,15 @@ fn plan_fields(
     enums: &mut Enums,
     object_type: &dyn Fn(&str) -> Option<(String, String)>,
 ) -> Vec<FieldDef> {
+    // Clean wire names claim their identifier first, so that an odd duplicate such as
+    // `" instantOfLastImpulse"` gets the suffix, not `instantOfLastImpulse`.
     let mut idents = Names::default();
+    let mut ident_of: BTreeMap<&str, String> = BTreeMap::new();
+    let (clean, odd): (Vec<&String>, Vec<&String>) =
+        fields.keys().partition(|wire| wire.trim() == wire.as_str());
+    for wire in clean.into_iter().chain(odd) {
+        ident_of.insert(wire, idents.claim_field(&naming::field_name(wire)));
+    }
     fields
         .iter()
         .map(|(wire, field)| {
@@ -291,7 +299,7 @@ fn plan_fields(
             };
             FieldDef {
                 wire: wire.clone(),
-                ident: idents.claim_field(&naming::field_name(wire)),
+                ident: ident_of.remove(wire.as_str()).unwrap_or_default(),
                 ty,
                 access: field.access,
             }
@@ -305,11 +313,12 @@ impl StructDef {
         out.line("#[derive(Debug, Clone, PartialEq, Default)]");
         out.line(format!("pub struct {} {{", self.name));
         for field in &self.fields {
-            out.doc(format!(
-                "Wire field `{}`{}.",
-                field.wire.trim(),
-                field.access_doc()
-            ));
+            let wire = if field.wire.trim() == field.wire {
+                format!("`{}`", field.wire)
+            } else {
+                format!("`{:?}` (sic, with whitespace)", field.wire)
+            };
+            out.doc(format!("Wire field {wire}{}.", field.access_doc()));
             out.line(format!("pub {}: Option<{}>,", field.ident, field.ty.rust()));
         }
         out.doc("Fields the schema does not describe, or whose value did not fit, kept verbatim.");
@@ -341,8 +350,13 @@ impl StructDef {
             out.line("");
         }
         out.line("pub(crate) fn from_map(map: Map<String, Value>) -> Self {");
+        let binding = if self.fields.is_empty() && self.wire_type.is_none() {
+            "reader"
+        } else {
+            "mut reader"
+        };
         out.line(format!(
-            "let mut reader = Reader::from_map(map, {});",
+            "let {binding} = Reader::from_map(map, {});",
             lit(model)
         ));
         if self.wire_type.is_some() {
@@ -505,7 +519,9 @@ impl TypesModule {
             let fields = plan_fields(name, key, &def.fields, &mut names, &mut enums, &object_type);
             structs.push(StructDef {
                 name: name.clone(),
-                wire_type: Some(key.clone()),
+                // Nested objects usually come without `@type`: it is neither required nor
+                // added, but kept in `extra` when present.
+                wire_type: None,
                 fields,
             });
         }
@@ -543,8 +559,7 @@ impl TypesModule {
         out.line("use crate::meta::{Access, FieldKind, FieldMeta, TypeModel};");
         out.line("use crate::wire::{self, Reader, Writer};");
         out.line("");
-        for def in &self.structs {
-            let type_name = def.wire_type.as_deref().unwrap_or_default();
+        for (def, (type_name, _, _)) in self.structs.iter().zip(&self.variants) {
             def.emit_struct(
                 &mut out,
                 &format!(
@@ -568,7 +583,7 @@ impl TypesModule {
             out.line(";");
             out.line("}");
             out.line("");
-            def.emit_serde(&mut out, "Some(Self::TYPE_NAME)", type_name);
+            def.emit_serde(&mut out, "None", type_name);
         }
         self.enums.emit(&mut out);
         self.emit_typed_object(&mut out);
@@ -885,6 +900,16 @@ fn emit_service_state(out: &mut Out, planned: &[(&String, &Service, StructDef, S
     out.line("Some(match self {");
     for (_, _, def, variant) in planned {
         out.line(format!("Self::{variant}(_) => {}::META,", def.name));
+    }
+    out.line("Self::Unknown { .. } => return None,");
+    out.line("})");
+    out.line("}");
+    out.line("");
+    out.doc("Fields of a known state that the schema does not describe or whose value did not fit\n(`None` for `Unknown`).");
+    out.line("pub fn extra(&self) -> Option<&Map<String, Value>> {");
+    out.line("Some(match self {");
+    for (_, _, _, variant) in planned {
+        out.line(format!("Self::{variant}(value) => &value.extra,"));
     }
     out.line("Self::Unknown { .. } => return None,");
     out.line("})");
