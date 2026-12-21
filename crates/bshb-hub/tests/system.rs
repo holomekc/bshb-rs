@@ -381,3 +381,31 @@ async fn a_controller_without_user_defined_states_connects() {
     let hub = connect(&fake, HOUR).await;
     assert!(has(&hub, OPEN_WINDOWS));
 }
+
+#[tokio::test]
+async fn commands_re_read_the_non_live_sources_they_write() {
+    let fake = FakeController::new(with_system());
+    // the controller applies the command but sends no event for it
+    fake.set_apply_commands(false);
+    let hub = connect(&fake, HOUR).await;
+    let mut rx = started(&hub).await;
+    assert_eq!(hub.value(DROP), Some(HaValue::Bool(true)));
+
+    fake.set_system_document(
+        "/climate/temperaturedropservice",
+        Some(
+            json!([{"@type": "roomTemperatureDropService", "roomId": "hz_1",
+            "configuration": {"enabled": false}}]),
+        ),
+    );
+    hub.command(DROP, &HaCommand::TurnOff).await.unwrap();
+    // long before the periodic refresh (an hour)
+    let update = tokio::time::timeout(Duration::from_secs(2), rx.recv())
+        .await
+        .expect("re-read after the command")
+        .expect("feed running");
+    assert!(update.changed.contains(DROP), "{update:?}");
+    assert!(!update.refreshed);
+    assert_eq!(hub.value(DROP), Some(HaValue::Bool(false)));
+    hub.close().await;
+}

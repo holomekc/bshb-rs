@@ -91,10 +91,10 @@ const SOURCES: &[SystemSource] = &[
     source(MOTION_LIGHTS, true),
     source(WATER_ALARM, true),
     source(SMOKE_SYSTEM, true),
-    source(HEAT_SURPLUS, true),
+    source(HEAT_SURPLUS, false),
     source(AIR_PURITY_GUARDIAN, true),
     source(BOILER_RELAY, false),
-    source(TEMPERATURE_DROP, true),
+    source(TEMPERATURE_DROP, false),
 ];
 
 /// The REST resources the system layer reads (see the module docs).

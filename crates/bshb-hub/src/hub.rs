@@ -8,7 +8,7 @@ use bshb_ha::{Command, CommandError, DeviceTrigger, HaCommand, HaValue, RepairIs
 use futures_util::StreamExt as _;
 use futures_util::future::join_all;
 use serde_json::{Map, Value};
-use tokio::sync::{mpsc, watch};
+use tokio::sync::{Notify, mpsc, watch};
 use tokio::task::JoinHandle;
 
 use crate::controller::{Controller, ControllerError, FeedItem};
@@ -96,6 +96,9 @@ struct Shared {
     status: Mutex<Status>,
     closed: watch::Sender<bool>,
     task: Mutex<Option<JoinHandle<()>>>,
+    /// Non-live system sources written by commands, to re-read at once (no event follows).
+    written: Mutex<BTreeSet<&'static str>>,
+    written_notify: Notify,
 }
 
 /// A connected controller. Cheap to clone; clones share the session.
@@ -122,6 +125,8 @@ impl Hub {
                 }),
                 closed: watch::Sender::new(false),
                 task: Mutex::new(None),
+                written: Mutex::new(BTreeSet::new()),
+                written_notify: Notify::new(),
             }),
         })
     }
@@ -205,12 +210,19 @@ impl Hub {
 
     /// Executes a Home Assistant command: sends the requests of
     /// [`SystemStates::command`](bshb_ha::SystemStates::command) in order. The new state
-    /// arrives through the event feed.
+    /// arrives through the event feed; system sources without events that the requests wrote
+    /// are re-read right away.
     pub async fn command(&self, unique_id: &str, command: &HaCommand) -> Result<(), HubError> {
         let requests = lock(&self.shared.installation)
             .command(unique_id, command)
             .ok_or_else(|| HubError::UnknownEntity(unique_id.to_owned()))??;
-        self.send(requests).await
+        let written = written_sources(&requests);
+        self.send(requests).await?;
+        if !written.is_empty() {
+            lock(&self.shared.written).extend(written);
+            self.shared.written_notify.notify_one();
+        }
+        Ok(())
     }
 
     /// Fixes (dismisses) a repair issue: deletes its message on the controller.
@@ -306,6 +318,28 @@ async fn load(
 
 const INFORMATION: &str = "/information";
 
+/// Paths of the system sources without events of their own.
+fn non_live_sources() -> impl Iterator<Item = &'static str> {
+    bshb_ha::system_sources()
+        .iter()
+        .filter(|source| !source.live)
+        .map(|source| source.path)
+}
+
+/// Non-live system sources a request writes: its path is the source path or below it.
+fn written_sources(requests: &[Command]) -> BTreeSet<&'static str> {
+    non_live_sources()
+        .filter(|path| {
+            requests.iter().any(|request| {
+                request
+                    .path()
+                    .strip_prefix(path)
+                    .is_some_and(|rest| rest.is_empty() || rest.starts_with('/'))
+            })
+        })
+        .collect()
+}
+
 /// Answer to `GET` of a system source (relative to `/smarthome`).
 enum Fetched {
     /// Status and body, for [`SystemStates::insert_source`](bshb_ha::SystemStates::insert_source).
@@ -347,6 +381,8 @@ enum Wake {
     Feed(Option<FeedItem>),
     /// Time to re-read the system sources without events.
     SystemRefresh,
+    /// Commands wrote system sources without events.
+    Written,
 }
 
 /// Follows the feed until the hub is closed.
@@ -368,13 +404,17 @@ async fn run(shared: Arc<Shared>, tx: mpsc::UnboundedSender<Update>) {
                 Wake::Feed(Some(FeedItem::Subscribed))
             }
             _ = system_refresh.tick(), if !offline => Wake::SystemRefresh,
+            () = shared.written_notify.notified(), if !offline => Wake::Written,
         };
         let update = match wake {
             Wake::SystemRefresh => {
-                let paths: Vec<&str> = bshb_ha::system_sources()
-                    .iter()
-                    .filter(|s| !s.live)
-                    .map(|s| s.path)
+                let paths: Vec<&str> = non_live_sources().collect();
+                let applied = refresh_sources(&shared, &paths).await;
+                set_status(&shared, applied, None)
+            }
+            Wake::Written => {
+                let paths: Vec<&str> = std::mem::take(&mut *lock(&shared.written))
+                    .into_iter()
                     .collect();
                 let applied = refresh_sources(&shared, &paths).await;
                 set_status(&shared, applied, None)
@@ -466,4 +506,38 @@ fn set_status(shared: &Shared, applied: Applied, error: Option<ControllerError>)
 
 fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
     mutex.lock().unwrap_or_else(PoisonError::into_inner)
+}
+
+#[cfg(test)]
+mod tests {
+    use bshb_ha::Method;
+
+    use super::*;
+
+    fn put(path: &str) -> Command {
+        Command::Rest {
+            method: Method::Put,
+            path: path.to_owned(),
+            body: None,
+        }
+    }
+
+    #[test]
+    fn written_sources_match_the_path_or_below_it() {
+        let written = |paths: &[&str]| {
+            let requests: Vec<Command> = paths.iter().copied().map(put).collect();
+            written_sources(&requests).into_iter().collect::<Vec<_>>()
+        };
+        assert_eq!(
+            written(&[
+                "/climate/temperaturedropservice/hz_1",
+                "/heatsurplus/status"
+            ]),
+            ["/climate/temperaturedropservice", "/heatsurplus/status"]
+        );
+        assert!(written(&["/climate/temperaturedropservicex"]).is_empty());
+        assert!(written(&["/heatsurplus"]).is_empty());
+        // live sources are kept current by events
+        assert!(written(&["/messages/1"]).is_empty());
+    }
 }
