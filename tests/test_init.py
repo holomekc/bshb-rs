@@ -71,6 +71,30 @@ async def test_stale_devices_are_removed(
     assert registry.async_get(gone.id) is None
 
 
+async def test_entities_that_moved_platform_are_removed(
+    hass: HomeAssistant, fake: FakeController, entry: MockConfigEntry
+) -> None:
+    entry.add_to_hass(hass)
+    registry = er.async_get(hass)
+
+    def register(platform: str, unique_id: str) -> er.RegistryEntry:
+        return registry.async_get_or_create(
+            platform, DOMAIN, f"{MAC}_{unique_id}", config_entry=entry
+        )
+
+    # An entity that moved to another platform keeps its unique id.
+    moved = register("binary_sensor", SWITCH)
+    gone = register("sensor", f"{PLUG}_Gone_value")
+    kept = register("switch", SWITCH)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    assert registry.async_get(moved.entity_id) is None
+    # Missing ones stay: the controller may just not have answered.
+    assert registry.async_get(gone.entity_id) is not None
+    assert registry.async_get(kept.entity_id) is not None
+    assert hass.states.get(kept.entity_id).state == "off"
+
+
 async def test_not_paired_starts_reauth(
     hass: HomeAssistant, fake: FakeController, entry: MockConfigEntry
 ) -> None:

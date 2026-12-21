@@ -13,6 +13,7 @@ from homeassistant.exceptions import ConfigEntryAuthFailed, ConfigEntryNotReady
 from homeassistant.helpers import (
     config_validation as cv,
     device_registry as dr,
+    entity_registry as er,
     issue_registry as ir,
 )
 from homeassistant.helpers.service import async_register_platform_entity_service
@@ -33,7 +34,7 @@ from .const import (
     REQUEST_TIMEOUT,
     SERVICE_SET_TEMPORARY_TEMPERATURE,
 )
-from .entity import device_identifier
+from .entity import controller_identifier, device_identifier
 from .hub import (
     BshbConfigEntry,
     BshbHub,
@@ -135,6 +136,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: BshbConfigEntry) -> bool
         snapshot = library_hub.snapshot()
         entry.runtime_data = BshbRuntime(hub=hub, snapshot=snapshot)
         _async_register_devices(hass, entry)
+        _async_remove_moved_entities(hass, entry)
         async_sync_message_issues(hass, entry, library_hub.repair_issues())
         entry.async_create_background_task(hass, hub.async_run(), f"{DOMAIN} updates {entry.title}")
         await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
@@ -192,6 +194,24 @@ def _async_register_devices(hass: HomeAssistant, entry: BshbConfigEntry) -> None
         if device_entry.id not in registered:
             _LOGGER.debug("Removing %s, the controller no longer has it", device_entry.name)
             registry.async_remove_device(device_entry.id)
+
+
+def _async_remove_moved_entities(hass: HomeAssistant, entry: BshbConfigEntry) -> None:
+    """Remove registered entities whose unique id moved to another platform.
+
+    Entities that are only missing stay: a source the controller fails to answer at setup
+    must not cost the user the entity's registry settings.
+    """
+    registry = er.async_get(hass)
+    prefix = controller_identifier(entry)
+    platforms = {
+        f"{prefix}_{e['unique_id']}": e["platform"] for e in entry.runtime_data.snapshot["entities"]
+    }
+    for entity_entry in er.async_entries_for_config_entry(registry, entry.entry_id):
+        platform = platforms.get(entity_entry.unique_id)
+        if platform is not None and platform != entity_entry.domain:
+            _LOGGER.debug("Removing %s, it moved to %s", entity_entry.entity_id, platform)
+            registry.async_remove(entity_entry.entity_id)
 
 
 def _async_register_device(

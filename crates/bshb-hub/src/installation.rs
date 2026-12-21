@@ -11,6 +11,8 @@ use bshb_ha::{
 use serde::Serialize;
 use serde_json::{Map, Value, json};
 
+use crate::clock::now_millis;
+
 /// Fallback controller id for an installation without devices.
 const DEFAULT_CONTROLLER_ID: &str = "controller";
 /// Name documents the system layer reads besides its sources.
@@ -122,6 +124,8 @@ pub struct Installation {
     /// The system entities of the current index, to notice when they change.
     system_entities: Vec<EntityDescription>,
     index: Index,
+    /// Unique id → [`expires_at`](Self::expires_at), for the entities that have one.
+    expiries: BTreeMap<String, u64>,
 }
 
 /// Entities derived from the documents.
@@ -154,8 +158,13 @@ impl Installation {
             system: SystemStates::new(),
             system_entities: Vec::new(),
             index: Index::default(),
+            expiries: BTreeMap::new(),
         };
         this.load(documents);
+        this.track_expiries(&Applied {
+            changed: BTreeSet::new(),
+            structure_changed: true,
+        });
         this
     }
 
@@ -238,23 +247,7 @@ impl Installation {
     /// Current value of an entity; `None` for unknown unique ids.
     pub fn value(&self, unique_id: &str) -> Option<HaValue> {
         let entity = self.entity(unique_id)?;
-        let keys: Vec<String>;
-        let mut states = ServiceStates::new();
-        for service in self.device_services(&entity.device_id) {
-            states.insert_service(service);
-        }
-        if entity.device_id == self.controller_id {
-            keys = self
-                .user_defined_states
-                .iter()
-                .map(|s| user_defined_state_key(text(s, "id").unwrap_or_default()))
-                .collect();
-            for (key, state) in keys.iter().zip(&self.user_defined_states) {
-                states.insert(key, state);
-            }
-        }
-        self.system.merge_into(&mut states);
-        Some(bshb_ha::value(entity, &states))
+        Some(self.with_states(entity, |states| bshb_ha::value(entity, states)))
     }
 
     /// Extra state attributes of an entity (empty without
@@ -264,12 +257,82 @@ impl Installation {
         if !entity.has_attributes {
             return Some(Map::new());
         }
+        Some(self.with_states(entity, |states| bshb_ha::attributes(entity, states)))
+    }
+
+    /// When (milliseconds since the epoch) the value of an entity changes without new
+    /// controller data, e.g. motion turning off after its hold time (see
+    /// [`bshb_ha::expires_at`]); `None` if it does not or for unknown unique ids.
+    pub fn expires_at(&self, unique_id: &str) -> Option<u64> {
+        let entity = self.entity(unique_id)?;
+        self.with_states(entity, |states| bshb_ha::expires_at(entity, states))
+    }
+
+    /// The earliest [`expires_at`](Self::expires_at) of all entities.
+    pub fn next_expiry(&self) -> Option<u64> {
+        self.expiries.values().min().copied()
+    }
+
+    /// Entities whose value changed because their time is up (see
+    /// [`expires_at`](Self::expires_at)).
+    pub fn expire(&mut self) -> Applied {
+        let now = now_millis();
+        let changed: BTreeSet<String> = self
+            .expiries
+            .iter()
+            .filter(|&(_, &at)| at <= now)
+            .map(|(id, _)| id.clone())
+            .collect();
+        let applied = Applied {
+            changed,
+            structure_changed: false,
+        };
+        self.track_expiries(&applied);
+        applied
+    }
+
+    /// Calls `f` with the states an entity reads (its device's services, for the controller
+    /// also the user-defined states, the system documents) and the current time.
+    fn with_states<R>(
+        &self,
+        entity: &EntityDescription,
+        f: impl FnOnce(&ServiceStates<'_>) -> R,
+    ) -> R {
         let mut states = ServiceStates::new();
         for service in self.device_services(&entity.device_id) {
             states.insert_service(service);
         }
+        let keys: Vec<String> = if entity.device_id == self.controller_id {
+            self.user_defined_states
+                .iter()
+                .map(|s| user_defined_state_key(text(s, "id").unwrap_or_default()))
+                .collect()
+        } else {
+            Vec::new()
+        };
+        for (key, state) in keys.iter().zip(&self.user_defined_states) {
+            states.insert(key, state);
+        }
         self.system.merge_into(&mut states);
-        Some(bshb_ha::attributes(entity, &states))
+        states.set_now(now_millis());
+        f(&states)
+    }
+
+    /// Recomputes [`expires_at`](Self::expires_at) of the entities `applied` changed (of all
+    /// after a structure change).
+    fn track_expiries(&mut self, applied: &Applied) {
+        let ids: Vec<String> = if applied.structure_changed {
+            self.expiries.clear();
+            self.index.order.clone()
+        } else {
+            applied.changed.iter().cloned().collect()
+        };
+        for id in ids {
+            match self.expires_at(&id) {
+                Some(at) => self.expiries.insert(id, at),
+                None => self.expiries.remove(&id),
+            };
+        }
     }
 
     /// Requests for a command; `None` for unknown unique ids. Entities that rewrite a whole
@@ -313,6 +376,7 @@ impl Installation {
         if self.system.insert_source(path, status, body) {
             self.system_changed(&[path], &mut applied);
         }
+        self.track_expiries(&applied);
         applied
     }
 
@@ -386,6 +450,7 @@ impl Installation {
         if !paths.is_empty() {
             self.system_changed(&paths, &mut applied);
         }
+        self.track_expiries(&applied);
         applied
     }
 
@@ -419,10 +484,12 @@ impl Installation {
                 self.structure(),
                 self.system_entities.clone(),
             );
-        Applied {
+        let applied = Applied {
             changed: self.index.order.iter().cloned().collect(),
             structure_changed,
-        }
+        };
+        self.track_expiries(&applied);
+        applied
     }
 
     /// Devices with their service states and entity values, for diagnostics. Device ids
@@ -869,6 +936,40 @@ mod tests {
         assert_eq!(inst.value(PLUG_SWITCH), Some(HaValue::Bool(true)));
         docs.scenarios.clear();
         assert!(inst.replace(docs).structure_changed);
+    }
+
+    #[test]
+    fn motion_expiries_follow_events_and_refreshes() {
+        const MD: &str = "hdm:ZigBee:0000000000000020";
+        const MOTION: &str = "hdm:ZigBee:0000000000000020_LatestMotion_motion_detected";
+        // 2999-01-01T00:00:00Z plus the hold time of three minutes
+        const FUTURE_EXPIRY: u64 = 32_472_144_000_000 + 180_000;
+        let motion = |at: &str| {
+            json!({"@type": "DeviceServiceData", "id": "LatestMotion", "deviceId": MD,
+                "state": {"@type": "latestMotionState", "latestMotionDetected": at}})
+        };
+        let mut docs = documents();
+        docs.devices
+            .push(json!({"@type": "device", "id": MD, "rootDeviceId": ROOT,
+            "deviceModel": "MD", "name": "Hall", "status": "AVAILABLE",
+            "deviceServiceIds": ["LatestMotion"]}));
+        docs.services.push(motion("2000-01-01T00:00:00Z"));
+        let mut inst = Installation::new(docs.clone());
+        assert_eq!(inst.value(MOTION), Some(HaValue::Bool(false)));
+        assert_eq!(inst.expires_at(MOTION), None);
+        assert_eq!(inst.next_expiry(), None);
+
+        inst.apply(&motion("2999-01-01T00:00:00Z"));
+        assert_eq!(inst.value(MOTION), Some(HaValue::Bool(true)));
+        assert_eq!(inst.expires_at(MOTION), Some(FUTURE_EXPIRY));
+        assert_eq!(inst.next_expiry(), Some(FUTURE_EXPIRY));
+        assert!(inst.expire().is_empty(), "not yet");
+        assert_eq!(inst.next_expiry(), Some(FUTURE_EXPIRY));
+
+        inst.replace(docs);
+        assert_eq!(inst.value(MOTION), Some(HaValue::Bool(false)));
+        assert_eq!(inst.next_expiry(), None);
+        assert_eq!(inst.expires_at("nope"), None);
     }
 
     #[test]

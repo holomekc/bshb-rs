@@ -11,6 +11,7 @@ use serde_json::{Map, Value};
 use tokio::sync::{Notify, mpsc, watch};
 use tokio::task::JoinHandle;
 
+use crate::clock::now_millis;
 use crate::controller::{Controller, ControllerError, FeedItem};
 use crate::installation::{Applied, Documents, Installation, Snapshot};
 
@@ -383,6 +384,8 @@ enum Wake {
     SystemRefresh,
     /// Commands wrote system sources without events.
     Written,
+    /// The value of an entity changed with time (see [`Installation::expires_at`]).
+    Expired,
 }
 
 /// Follows the feed until the hub is closed.
@@ -397,6 +400,9 @@ async fn run(shared: Arc<Shared>, tx: mpsc::UnboundedSender<Update>) {
     system_refresh.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Delay);
     loop {
         let offline = !lock(&shared.status).online;
+        let expiry = lock(&shared.installation).next_expiry().map(|at| {
+            tokio::time::Instant::now() + Duration::from_millis(at.saturating_sub(now_millis()))
+        });
         let wake = tokio::select! {
             _ = closed.wait_for(|closed| *closed) => break,
             item = feed.next() => Wake::Feed(item),
@@ -405,6 +411,7 @@ async fn run(shared: Arc<Shared>, tx: mpsc::UnboundedSender<Update>) {
             }
             _ = system_refresh.tick(), if !offline => Wake::SystemRefresh,
             () = shared.written_notify.notified(), if !offline => Wake::Written,
+            () = sleep_until_some(expiry), if !offline => Wake::Expired,
         };
         let update = match wake {
             Wake::SystemRefresh => {
@@ -417,6 +424,10 @@ async fn run(shared: Arc<Shared>, tx: mpsc::UnboundedSender<Update>) {
                     .into_iter()
                     .collect();
                 let applied = refresh_sources(&shared, &paths).await;
+                set_status(&shared, applied, None)
+            }
+            Wake::Expired => {
+                let applied = lock(&shared.installation).expire();
                 set_status(&shared, applied, None)
             }
             Wake::Feed(None) => break,
@@ -437,6 +448,14 @@ async fn run(shared: Arc<Shared>, tx: mpsc::UnboundedSender<Update>) {
         }
     }
     feed.close().await;
+}
+
+/// Sleeps until `deadline`; never returns without one.
+async fn sleep_until_some(deadline: Option<tokio::time::Instant>) {
+    match deadline {
+        Some(deadline) => tokio::time::sleep_until(deadline).await,
+        None => std::future::pending().await,
+    }
 }
 
 /// Re-reads system sources; failures keep the last documents (the feed reports outages).
