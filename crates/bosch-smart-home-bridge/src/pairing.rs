@@ -164,13 +164,16 @@ impl BshcClient {
             match result {
                 Ok(bytes) => {
                     tracing::info!(client_id = %pairing.client_id(), "pairing successful");
-                    return decode::<Option<PairingResponse>>(&bytes).map(|r| {
-                        r.unwrap_or(PairingResponse {
+                    // The controller accepted the certificate; an odd body must not turn
+                    // that into an error.
+                    return Ok(decode::<Option<PairingResponse>>(&bytes)
+                        .ok()
+                        .flatten()
+                        .unwrap_or(PairingResponse {
                             url: None,
                             token: None,
                             other: Map::new(),
-                        })
-                    });
+                        }));
                 }
                 Err(error) if attempt < pairing.attempts => {
                     tracing::debug!(%error, "pairing attempt failed, retrying");
@@ -186,17 +189,29 @@ impl BshcClient {
     }
 
     /// Pairs only if the client certificate is not accepted yet: probes with a rooms
-    /// request first. Returns `None` if already paired.
+    /// request first. Returns `None` if already paired. Pairs only when the controller
+    /// rejects the certificate (TLS alert, HTTP 401 or 403); other probe errors such as
+    /// timeouts are returned unchanged.
     pub async fn pair_if_needed(&self, pairing: &Pairing) -> Result<Option<PairingResponse>> {
         match self.rooms::<Value>().await {
             Ok(_) => {
                 tracing::info!(client_id = %pairing.client_id(), "already paired");
                 Ok(None)
             }
-            Err(error) => {
+            Err(error) if is_not_paired(&error) => {
                 tracing::info!(%error, "not paired yet");
                 self.pair(pairing).await.map(Some)
             }
+            Err(error) => Err(error),
         }
+    }
+}
+
+/// Whether an API error means the controller does not know the client certificate.
+fn is_not_paired(error: &Error) -> bool {
+    match error {
+        Error::Tls(rustls::Error::AlertReceived(_)) => true,
+        Error::Http { status, .. } => matches!(status, 401 | 403),
+        _ => false,
     }
 }

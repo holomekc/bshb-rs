@@ -97,7 +97,9 @@ impl ClientCertificate {
         params.distinguished_name = name;
         let now = OffsetDateTime::now_utc();
         params.not_before = now - Duration::days(1);
-        params.not_after = now + Duration::days(i64::from(options.validity_days));
+        params.not_after = now
+            .checked_add(Duration::days(i64::from(options.validity_days)))
+            .ok_or_else(|| Error::Certificate("validity_days is too large".to_owned()))?;
         params.is_ca = IsCa::Ca(BasicConstraints::Unconstrained);
         params.key_usages = vec![
             KeyUsagePurpose::DigitalSignature,
@@ -222,6 +224,19 @@ mod tests {
             ..CertificateOptions::default()
         })
         .unwrap()
+    }
+
+    #[test]
+    fn huge_validity_is_an_error_not_a_panic() {
+        let options = CertificateOptions {
+            algorithm: KeyAlgorithm::EcdsaP256,
+            validity_days: u32::MAX,
+            ..CertificateOptions::default()
+        };
+        assert!(matches!(
+            ClientCertificate::generate_with(&options),
+            Err(Error::Certificate(_))
+        ));
     }
 
     #[test]

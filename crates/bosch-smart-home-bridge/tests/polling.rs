@@ -250,6 +250,53 @@ async fn transport_errors_back_off_and_keep_the_poll_id() {
 }
 
 #[tokio::test]
+async fn resubscribes_at_once_after_an_outage_ends_with_an_expired_poll_id() {
+    let polls_done = Arc::new(Mutex::new(0u32));
+    let counter = polls_done.clone();
+    let (_mock, client) = setup(move |r| match rpc_method(r).as_str() {
+        "RE/subscribe" => rpc_result(json!("poll-1")),
+        "RE/longPoll" => {
+            let mut n = counter.lock().unwrap();
+            *n += 1;
+            match *n {
+                1..=3 => Reply::empty(503),
+                4 => rpc_error(-32001, "No subscription with id: poll-1"),
+                _ => rpc_result(json!([])).delayed(Duration::from_millis(200)),
+            }
+        }
+        _ => rpc_result(Value::Null),
+    })
+    .await;
+    let config = LongPollConfig {
+        initial_backoff: Duration::from_millis(100),
+        max_backoff: Duration::from_secs(2),
+        ..fast()
+    };
+
+    let mut stream = client.events_with(config);
+    for _ in 0..4 {
+        stream.next().await;
+    }
+    let expired = stream.next().await;
+    let started = tokio::time::Instant::now();
+    let resubscribed = stream.next().await;
+
+    assert!(
+        matches!(expired, Some(PollItem::Error(Error::JsonRpc { .. }))),
+        "{expired:?}"
+    );
+    assert!(
+        matches!(resubscribed, Some(PollItem::Subscribed { .. })),
+        "{resubscribed:?}"
+    );
+    assert!(
+        started.elapsed() < Duration::from_millis(300),
+        "{:?}",
+        started.elapsed()
+    );
+}
+
+#[tokio::test]
 async fn failed_subscribe_is_retried_with_backoff() {
     let attempts = Arc::new(Mutex::new(0u32));
     let counter = attempts.clone();

@@ -149,6 +149,8 @@ pub enum ClientAuth {
     Optional,
     /// Handshake fails without client certificate.
     Required,
+    /// Optional, but every presented certificate is rejected (an unpaired client).
+    RejectPresented,
 }
 
 pub struct MockShc {
@@ -176,12 +178,12 @@ impl MockShc {
             .unwrap();
         let builder = match auth {
             ClientAuth::None => builder.with_no_client_auth(),
-            ClientAuth::Optional | ClientAuth::Required => {
-                builder.with_client_cert_verifier(Arc::new(AnyClientCert {
+            ClientAuth::Optional | ClientAuth::Required | ClientAuth::RejectPresented => builder
+                .with_client_cert_verifier(Arc::new(AnyClientCert {
                     mandatory: auth == ClientAuth::Required,
+                    reject: auth == ClientAuth::RejectPresented,
                     provider: provider.clone(),
-                }))
-            }
+                })),
         };
         let config = builder
             .with_single_cert(
@@ -321,6 +323,7 @@ pub fn client_for(mock: &MockShc, pki: &Pki, cert: &ClientCertificate) -> BshcCl
 #[derive(Debug)]
 struct AnyClientCert {
     mandatory: bool,
+    reject: bool,
     provider: Arc<CryptoProvider>,
 }
 
@@ -343,6 +346,11 @@ impl ClientCertVerifier for AnyClientCert {
         _intermediates: &[CertificateDer<'_>],
         _now: UnixTime,
     ) -> Result<ClientCertVerified, rustls::Error> {
+        if self.reject {
+            return Err(rustls::Error::InvalidCertificate(
+                rustls::CertificateError::UnknownIssuer,
+            ));
+        }
         Ok(ClientCertVerified::assertion())
     }
 

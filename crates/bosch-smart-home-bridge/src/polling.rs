@@ -139,6 +139,7 @@ impl BshcClient {
             poll_id: poll_id.clone(),
             queue: VecDeque::new(),
             failures: 0,
+            rpc_failures: 0,
             delay: None,
         };
         let inner = futures_util::stream::unfold(state, |mut state| async move {
@@ -224,7 +225,10 @@ struct PollState {
     config: LongPollConfig,
     poll_id: Arc<Mutex<Option<String>>>,
     queue: VecDeque<Value>,
+    /// Consecutive transport, HTTP and subscribe failures.
     failures: u32,
+    /// Consecutive JSON-RPC errors (invalid poll id) since the last successful poll.
+    rpc_failures: u32,
     delay: Option<Duration>,
 }
 
@@ -254,6 +258,7 @@ impl PollState {
                 {
                     Ok(events) => {
                         self.failures = 0;
+                        self.rpc_failures = 0;
                         self.queue.extend(events);
                     }
                     Err(error) => {
@@ -268,16 +273,22 @@ impl PollState {
         }
     }
 
-    /// Records a failure and schedules the delay before the next attempt. The first
-    /// failure after success that only invalidated the poll id is retried at once.
+    /// Records a failure and schedules the delay before the next attempt.
+    ///
+    /// A JSON-RPC error proves the controller is reachable again and only invalidated
+    /// the poll id, so the first one resubscribes at once (even after an outage); repeated
+    /// ones back off. Other failures back off exponentially.
     fn failed(&mut self, error: Error) -> PollItem {
-        self.failures = self.failures.saturating_add(1);
-        self.delay = if self.failures == 1 && matches!(error, Error::JsonRpc { .. }) {
-            None
+        let delay = if matches!(error, Error::JsonRpc { .. }) {
+            self.failures = 0;
+            self.rpc_failures = self.rpc_failures.saturating_add(1);
+            (self.rpc_failures > 1).then(|| self.config.backoff(self.rpc_failures - 1))
         } else {
+            self.failures = self.failures.saturating_add(1);
             Some(self.config.backoff(self.failures))
         };
-        tracing::warn!(%error, failures = self.failures, retry_in = ?self.delay, "long polling failed");
+        self.delay = delay;
+        tracing::warn!(%error, retry_in = ?delay, "long polling failed");
         PollItem::Error(error)
     }
 }

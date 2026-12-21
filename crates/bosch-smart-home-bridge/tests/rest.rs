@@ -283,3 +283,22 @@ async fn slow_controller_times_out() {
 
     assert!(matches!(err, Error::Timeout(_)), "{err:?}");
 }
+
+#[tokio::test]
+async fn generic_request_cannot_leave_the_controller() {
+    let (mock, client) = setup(|_| Reply::json(json!([]))).await;
+
+    for path in [
+        "/\\\\evil.invalid/x",
+        "/\\evil.invalid/x",
+        "//evil.invalid/x",
+        "https://evil.invalid/",
+    ] {
+        let err = client
+            .request::<Value>(Method::GET, path, None::<&()>)
+            .await
+            .unwrap_err();
+        assert!(matches!(err, Error::InvalidUrl(_)), "{path}: {err:?}");
+    }
+    assert!(mock.requests().is_empty());
+}

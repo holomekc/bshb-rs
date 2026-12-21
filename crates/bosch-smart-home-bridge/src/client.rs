@@ -279,12 +279,19 @@ impl BshcClient {
     }
 
     fn raw_url(&self, port: Port, path: &str) -> Result<Url> {
-        if !path.starts_with('/') || path.starts_with("//") {
+        if !path.starts_with('/') || path.starts_with("//") || path.contains('\\') {
             return Err(Error::InvalidUrl(format!("path must be absolute: {path}")));
         }
-        self.base_url(port)?
+        let base = self.base_url(port)?;
+        let url = base
             .join(path)
-            .map_err(|e| Error::InvalidUrl(format!("{path}: {e}")))
+            .map_err(|e| Error::InvalidUrl(format!("{path}: {e}")))?;
+        if url.origin() != base.origin() {
+            return Err(Error::InvalidUrl(format!(
+                "path leaves the controller: {path}"
+            )));
+        }
+        Ok(url)
     }
 
     fn base_url(&self, port: Port) -> Result<Url> {

@@ -143,6 +143,50 @@ async fn pair_if_needed_pairs_when_not_paired() {
 }
 
 #[tokio::test]
+async fn pair_if_needed_pairs_when_the_controller_rejects_the_certificate() {
+    let pki = Pki::new();
+    let mock = MockShc::start(&pki, ClientAuth::RejectPresented, |_| created()).await;
+    let client = client_for(&mock, &pki, &test_certificate());
+
+    let response = client.pair_if_needed(&pairing()).await.unwrap();
+
+    assert!(response.is_some());
+    assert_eq!(mock.requests().len(), 1);
+    assert_eq!(mock.last().path, "/smarthome/clients");
+}
+
+#[tokio::test]
+async fn pair_if_needed_returns_other_errors_without_pairing() {
+    let pki = Pki::new();
+    let mock = MockShc::start(&pki, ClientAuth::Optional, |r| match r.path.as_str() {
+        "/smarthome/rooms" => Reply::empty(503),
+        _ => created(),
+    })
+    .await;
+    let client = client_for(&mock, &pki, &test_certificate());
+
+    let err = client.pair_if_needed(&pairing()).await.unwrap_err();
+
+    assert_eq!(err.status(), Some(503));
+    assert!(mock.requests().iter().all(|r| r.method == "GET"));
+}
+
+#[tokio::test]
+async fn pairing_succeeds_on_any_2xx_body() {
+    let pki = Pki::new();
+    let mock = MockShc::start(&pki, ClientAuth::Optional, |_| {
+        Reply::status(201, "created")
+    })
+    .await;
+    let client = client_for(&mock, &pki, &test_certificate());
+
+    let response = client.pair(&pairing()).await.unwrap();
+
+    assert!(response.token.is_none());
+    assert_eq!(mock.requests().len(), 1);
+}
+
+#[tokio::test]
 async fn pairing_needs_a_client_certificate() {
     let client = bosch_smart_home_bridge::BshcClient::builder("127.0.0.1")
         .build()
