@@ -28,7 +28,8 @@ pub struct HubConfig {
     /// on its own but only reports failures and events).
     pub probe_interval: Duration,
     /// How often system sources without events of their own (not
-    /// [`live`](bshb_ha::SystemSource::live)) are re-read; at least once a second.
+    /// [`live`](bshb_ha::SystemSource::live)) and the per-device sources
+    /// ([`device_sources`](bshb_ha::device_sources)) are re-read; at least once a second.
     pub system_refresh_interval: Duration,
 }
 
@@ -255,11 +256,10 @@ impl Hub {
     }
 }
 
-/// Loads the documents the installation is built from. Also returns the system sources that
-/// failed transiently: their last document should be kept.
-async fn load(
-    controller: &dyn Controller,
-) -> Result<(Documents, Vec<&'static str>), ControllerError> {
+/// Loads the documents the installation is built from, with the system sources and the
+/// per-device sources of the devices. Also returns the sources that failed transiently: their
+/// last document should be kept.
+async fn load(controller: &dyn Controller) -> Result<(Documents, Vec<String>), ControllerError> {
     let list = |path: &'static str| async move {
         match controller.get(path).await? {
             Value::Array(items) => Ok(items),
@@ -284,21 +284,25 @@ async fn load(
         list("/smarthome/scenarios"),
         user_defined_states(),
     )?;
-    let paths: Vec<&'static str> = bshb_ha::system_sources().iter().map(|s| s.path).collect();
+    let mut paths: Vec<String> = bshb_ha::system_sources()
+        .iter()
+        .map(|s| s.path.to_owned())
+        .collect();
+    paths.extend(bshb_ha::device_sources(&devices));
     let responses = join_all(paths.iter().map(|path| fetch_source(controller, path))).await;
     let mut system = std::collections::BTreeMap::new();
     let mut kept = Vec::new();
     for (path, response) in paths.into_iter().zip(responses) {
         match response {
             Fetched::Response(200..=299, body) if !body.is_null() => {
-                system.insert(path.to_owned(), body);
+                system.insert(path, body);
             }
             Fetched::Response(status, _) if marks_absent(status) => {}
             // 401/403 arrive as `NotPaired`; the main documents prove the pairing is fine.
             Fetched::Failed(ControllerError::NotPaired(_)) => {}
             Fetched::Response(..) => kept.push(path),
             Fetched::Failed(error) => {
-                tracing::debug!(path, %error, "system source not read");
+                tracing::debug!(%path, %error, "system source not read");
                 kept.push(path);
             }
         }
@@ -415,13 +419,15 @@ async fn run(shared: Arc<Shared>, tx: mpsc::UnboundedSender<Update>) {
         };
         let update = match wake {
             Wake::SystemRefresh => {
-                let paths: Vec<&str> = non_live_sources().collect();
+                let mut paths: Vec<String> = non_live_sources().map(str::to_owned).collect();
+                paths.extend(lock(&shared.installation).device_sources());
                 let applied = refresh_sources(&shared, &paths).await;
                 set_status(&shared, applied, None)
             }
             Wake::Written => {
-                let paths: Vec<&str> = std::mem::take(&mut *lock(&shared.written))
+                let paths: Vec<String> = std::mem::take(&mut *lock(&shared.written))
                     .into_iter()
+                    .map(str::to_owned)
                     .collect();
                 let applied = refresh_sources(&shared, &paths).await;
                 set_status(&shared, applied, None)
@@ -434,7 +440,12 @@ async fn run(shared: Arc<Shared>, tx: mpsc::UnboundedSender<Update>) {
             Wake::Feed(Some(FeedItem::Subscribed)) => refresh(&shared).await,
             Wake::Feed(Some(FeedItem::Event(event))) => {
                 let mut applied = lock(&shared.installation).apply(&event);
-                applied.merge(refresh_sources(&shared, bshb_ha::refresh_after(&event)).await);
+                let mut paths: Vec<String> = bshb_ha::refresh_after(&event)
+                    .iter()
+                    .map(|path| (*path).to_owned())
+                    .collect();
+                paths.extend(bshb_ha::device_source_after(&event));
+                applied.merge(refresh_sources(&shared, &paths).await);
                 set_status(&shared, applied, None)
             }
             Wake::Feed(Some(FeedItem::Error(error))) => {
@@ -459,15 +470,15 @@ async fn sleep_until_some(deadline: Option<tokio::time::Instant>) {
 }
 
 /// Re-reads system sources; failures keep the last documents (the feed reports outages).
-async fn refresh_sources(shared: &Shared, paths: &[&str]) -> Applied {
+async fn refresh_sources(shared: &Shared, paths: &[String]) -> Applied {
     let mut applied = Applied::default();
-    for &path in paths {
+    for path in paths {
         match fetch_source(shared.controller.as_ref(), path).await {
             Fetched::Response(status, body) => {
                 applied.merge(lock(&shared.installation).apply_source(path, status, body));
             }
             Fetched::Failed(error) => {
-                tracing::debug!(path, %error, "system source not refreshed");
+                tracing::debug!(%path, %error, "system source not refreshed");
             }
         }
     }
@@ -480,8 +491,8 @@ async fn refresh(shared: &Shared) -> Option<Update> {
         Ok((mut documents, kept)) => {
             let mut installation = lock(&shared.installation);
             for path in kept {
-                if let Some(doc) = installation.system_document(path) {
-                    documents.system.insert(path.to_owned(), doc.clone());
+                if let Some(doc) = installation.system_document(&path) {
+                    documents.system.insert(path, doc.clone());
                 }
             }
             let applied = installation.replace(documents);

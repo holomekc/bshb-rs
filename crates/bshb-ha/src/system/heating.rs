@@ -1,12 +1,15 @@
-//! Heating extras: per room climate control the next setpoint and change, away mode, the
+//! Heating extras: per room climate control the next setpoint and change (from the controller,
+//! else the next switch point of the active schedule `/schedule/<device id>`), away mode, the
 //! active schedule (`/schedule/meta`) and a temporary temperature; the window-open temperature
 //! drop (`/climate/temperaturedropservice`) and heat surplus (`/heatsurplus/status`).
 
 use serde_json::{Value, json};
 
+use super::schedule::{next_switch_point, schedule_path};
+use super::time::rfc3339;
 use super::{
-    HEAT_SURPLUS, SCHEDULE_META, SystemStates, TEMPERATURE_DROP, describe as system_entity, find,
-    items, require, room_device, text,
+    HEAT_SURPLUS, SCHEDULE_META, SystemStates, TEMPERATURE_DROP, TIMEZONE,
+    describe as system_entity, find, items, require, room_device, text,
 };
 use crate::command::{check_range, put, unsupported};
 use crate::entities::base;
@@ -35,7 +38,7 @@ pub(crate) fn handles(entity: &EntityDescription) -> bool {
     entity.service_id == SERVICE && ROLES.contains(&entity.role.as_str())
 }
 
-fn has_service(device: &Value, service: &str) -> bool {
+pub(crate) fn has_service(device: &Value, service: &str) -> bool {
     device
         .get("deviceServiceIds")
         .and_then(Value::as_array)
@@ -63,6 +66,8 @@ pub(crate) fn describe(
         out.push(next);
         let mut change = entity(NEXT_CHANGE, Platform::Sensor);
         change.device_class = Some("timestamp".to_owned());
+        change.sources.push(schedule_path(id));
+        change.sources.push(TIMEZONE.to_owned());
         out.push(change);
         if schema::has_operation(SERVICE, "startAwayMode")
             && schema::has_operation(SERVICE, "endAwayMode")
@@ -166,7 +171,9 @@ pub(crate) fn value(entity: &EntityDescription, states: &ServiceStates) -> HaVal
             .map(HaValue::Number),
         NEXT_CHANGE => states
             .text(SERVICE, "nextSetPointTemperatureChange")
-            .map(|t| HaValue::Text(t.to_owned())),
+            .map(str::to_owned)
+            .or_else(|| scheduled_change(&entity.device_id, states).and_then(format_millis))
+            .map(HaValue::Text),
         AWAY => states.flag(SERVICE, "away").map(HaValue::Bool),
         SCHEDULE => states.text(SERVICE, "activeScheduleId").and_then(|active| {
             schedules(states.get(SCHEDULE_META), &entity.device_id)
@@ -177,6 +184,40 @@ pub(crate) fn value(entity: &EntityDescription, states: &ServiceStates) -> HaVal
         _ => None,
     };
     value.unwrap_or(HaValue::Unknown)
+}
+
+/// When the next change computed from the schedule passes (then the following switch point is
+/// next); `None` when the controller reports the next change itself.
+pub(crate) fn expires_at(entity: &EntityDescription, states: &ServiceStates) -> Option<u64> {
+    if entity.role != NEXT_CHANGE
+        || states
+            .text(SERVICE, "nextSetPointTemperatureChange")
+            .is_some()
+    {
+        return None;
+    }
+    scheduled_change(&entity.device_id, states).and_then(|at| u64::try_from(at).ok())
+}
+
+/// The next switch point (milliseconds since the epoch) of the active schedule of a room
+/// climate control after the clock of `states`, in the controller's time zone.
+/// The next switch point of the active schedule, only while the room follows it (automatic
+/// mode, not away).
+fn scheduled_change(device_id: &str, states: &ServiceStates) -> Option<i64> {
+    let mode = states.text(SERVICE, "operationMode");
+    if mode.is_some_and(|m| m != "AUTOMATIC") || states.flag(SERVICE, "away") == Some(true) {
+        return None;
+    }
+    let schedule = states.get(&schedule_path(device_id))?;
+    let now = i64::try_from(states.now()?).ok()?;
+    let zone = states.text(TIMEZONE, "timeZoneId");
+    next_switch_point(schedule, zone, now)
+}
+
+fn format_millis(millis: i64) -> Option<String> {
+    rfc3339(Some(&Value::from(millis)))
+        .as_str()
+        .map(str::to_owned)
 }
 
 pub(crate) fn command(
@@ -441,6 +482,81 @@ mod tests {
         );
         let device_only = ServiceStates::for_device(RCC, &services);
         assert_eq!(value(&entity(SCHEDULE), &device_only), HaValue::Unknown);
+    }
+
+    #[test]
+    fn next_change_from_the_active_schedule() {
+        let without_change = vec![json!({"id": SERVICE, "deviceId": RCC, "state": {
+            "@type": "climateControlState", "setpointTemperature": 17.0
+        }})];
+        let mut system = system();
+        let schedule = json!({"@type": "scheduleData", "profiles": [
+            {"day": "MONDAY", "switchPoints": [{"startTimeMinutes": 0}]},
+            {"day": "TUESDAY", "switchPoints": [{"startTimeMinutes": 0}]}
+        ]});
+        let change = entity(NEXT_CHANGE);
+        let path = "/schedule/roomClimateControl_hz_1";
+        assert_eq!(change.sources, [SERVICE, path, TIMEZONE]);
+        // Monday 11:00 CET → Tuesday 00:00 CET; UTC until the time zone is known
+        let now = crate::system::time::parse_millis("2026-12-21T10:00:00Z");
+        let read = |system: &SystemStates, now: Option<u64>| {
+            let mut states = ServiceStates::for_device(RCC, &without_change);
+            system.merge_into(&mut states);
+            if let Some(now) = now {
+                states.set_now(now);
+            }
+            (value(&change, &states), expires_at(&change, &states))
+        };
+        // no schedule document or no clock yet
+        assert_eq!(read(&system, now), (HaValue::Unknown, None));
+        system.insert_source(path, 200, schedule);
+        assert_eq!(read(&system, None), (HaValue::Unknown, None));
+        assert_eq!(
+            read(&system, now).0,
+            HaValue::Text("2026-12-22T00:00:00Z".into())
+        );
+        system.insert_source(TIMEZONE, 200, json!({"timeZoneId": "Europe/Berlin"}));
+        let at = crate::system::time::parse_millis("2026-12-21T23:00:00Z");
+        assert_eq!(
+            read(&system, now),
+            (HaValue::Text("2026-12-21T23:00:00Z".into()), at)
+        );
+        // the controller's own next change wins and changes only with new data
+        let with_change = services();
+        let mut states = ServiceStates::for_device(RCC, &with_change);
+        system.merge_into(&mut states);
+        states.set_now(now.expect("time"));
+        assert_eq!(
+            value(&change, &states),
+            HaValue::Text("2026-01-01T06:00:00Z".into())
+        );
+        assert_eq!(expires_at(&change, &states), None);
+    }
+
+    #[test]
+    fn no_scheduled_change_outside_automatic_mode() {
+        let mut system = system();
+        system.insert_source(
+            "/schedule/roomClimateControl_hz_1",
+            200,
+            json!({"profiles": [{"day": "MONDAY", "switchPoints": [{"startTimeMinutes": 0}]}]}),
+        );
+        let now = crate::system::time::parse_millis("2026-12-21T10:00:00Z").expect("time");
+        for (mode, away, scheduled) in [
+            ("AUTOMATIC", false, true),
+            ("MANUAL", false, false),
+            ("OFF", false, false),
+            ("AUTOMATIC", true, false),
+        ] {
+            let services = vec![json!({"id": SERVICE, "deviceId": RCC, "state": {
+                "@type": "climateControlState", "operationMode": mode, "away": away
+            }})];
+            let mut states = ServiceStates::for_device(RCC, &services);
+            system.merge_into(&mut states);
+            states.set_now(now);
+            let value = value(&entity(NEXT_CHANGE), &states);
+            assert_eq!(value != HaValue::Unknown, scheduled, "{mode} away={away}");
+        }
     }
 
     #[test]

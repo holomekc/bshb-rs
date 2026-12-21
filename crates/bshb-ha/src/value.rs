@@ -33,6 +33,9 @@ pub fn value(entity: &EntityDescription, states: &ServiceStates) -> HaValue {
 /// e.g. motion turning off after its hold time; `None` if it does not. Consumers re-evaluate the
 /// entity then. Needs [`ServiceStates::set_now`].
 pub fn expires_at(entity: &EntityDescription, states: &ServiceStates) -> Option<u64> {
+    if system::handles(entity) {
+        return system::expires_at(entity, states);
+    }
     let spec = spec::find(&entity.service_id, &entity.role)?;
     let Kind::Recent { field, hold_ms } = spec.kind else {
         return None;

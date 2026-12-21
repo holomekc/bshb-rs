@@ -6,9 +6,13 @@
 //!    response to [`SystemStates::insert_source`]; `404`/`403`/`503`/an empty body mark the
 //!    feature as absent. Optionally also insert `/devices` and `/rooms`: lists then carry
 //!    device and room names.
+//!    Read the per-device [`device_sources`] (active room climate schedules) the same way;
+//!    they depend on `/devices`.
 //! 2. Pass every long-poll result object to [`SystemStates::apply_event`]; re-read the paths
-//!    of [`refresh_after`] for that event. Sources that are not [`SystemSource::live`] should
-//!    also be re-read periodically.
+//!    of [`refresh_after`] and [`device_source_after`] for that event. Sources that are not
+//!    [`SystemSource::live`] and all device sources should also be re-read periodically.
+//!    Time-dependent values (the next scheduled change) need the clock
+//!    ([`ServiceStates::set_now`]); [`expires_at`](crate::expires_at) tells when to re-evaluate.
 //! 3. [`system_entities`] describes the entities (re-run it when a source changes: items such
 //!    as automation rules come and go). Values come from the ordinary [`value`](crate::value):
 //!    controller entities with [`SystemStates::service_states`], room entities with the
@@ -30,6 +34,7 @@ mod doors_windows;
 mod heating;
 mod intrusion;
 mod messages;
+mod schedule;
 mod software;
 mod states;
 pub(crate) mod time;
@@ -44,6 +49,7 @@ use crate::states::ServiceStates;
 
 pub(crate) use heating::temporary;
 pub use messages::{IssueSeverity, RepairIssue, repair_issues};
+pub use schedule::{device_source_after, device_sources};
 pub use states::{SystemStates, refresh_after};
 pub use triggers::{DeviceTrigger, device_triggers};
 
@@ -76,6 +82,8 @@ pub(crate) const HEAT_SURPLUS: &str = "/heatsurplus/status";
 pub(crate) const AIR_PURITY_GUARDIAN: &str = "/airquality/airpurityguardian";
 pub(crate) const BOILER_RELAY: &str = "/relay/boiler";
 pub(crate) const TEMPERATURE_DROP: &str = "/climate/temperaturedropservice";
+/// The controller's IANA time zone (`timeZoneId`), for schedule switch points.
+pub(crate) const TIMEZONE: &str = "/configuration/timezone";
 /// Optional name sources (consumers read them anyway).
 pub(crate) const DEVICES: &str = "/devices";
 pub(crate) const ROOMS: &str = "/rooms";
@@ -95,6 +103,7 @@ const SOURCES: &[SystemSource] = &[
     source(AIR_PURITY_GUARDIAN, true),
     source(BOILER_RELAY, false),
     source(TEMPERATURE_DROP, false),
+    source(TIMEZONE, false),
 ];
 
 /// The REST resources the system layer reads (see the module docs).
@@ -185,6 +194,16 @@ pub(crate) fn value(entity: &EntityDescription, states: &ServiceStates) -> HaVal
             .or_else(|| automation::value(feature, item, states)),
     };
     value.unwrap_or(HaValue::Unknown)
+}
+
+/// When a time-dependent value of a system entity changes on its own (see
+/// [`expires_at`](crate::expires_at)).
+pub(crate) fn expires_at(entity: &EntityDescription, states: &ServiceStates) -> Option<u64> {
+    if heating::handles(entity) {
+        heating::expires_at(entity, states)
+    } else {
+        None
+    }
 }
 
 /// Extra state attributes of `entity` (empty when it has none).
@@ -289,7 +308,8 @@ mod tests {
         for s in system_sources() {
             assert!(crate::schema::has_endpoint("GET", s.path), "{}", s.path);
         }
-        assert_eq!(system_sources().len(), 14);
+        assert_eq!(system_sources().len(), 15);
+        assert!(system_sources().contains(&source(TIMEZONE, false)));
     }
 
     #[test]

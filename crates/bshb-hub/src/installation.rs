@@ -302,6 +302,12 @@ impl Installation {
         applied
     }
 
+    /// Paths of the per-device sources of the current devices (see
+    /// [`bshb_ha::device_sources`]), read like the non-live system sources.
+    pub fn device_sources(&self) -> Vec<String> {
+        bshb_ha::device_sources(&self.devices)
+    }
+
     /// Calls `f` with the states an entity reads (its device's services, for the controller
     /// also the user-defined states, the system documents) and the current time.
     fn with_states<R>(

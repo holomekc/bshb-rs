@@ -1,4 +1,4 @@
-//! The wall clock for time-dependent values (motion hold time).
+//! The wall clock for time-dependent values (motion hold time, next schedule switch point).
 
 use std::time::{Instant, SystemTime, UNIX_EPOCH};
 

@@ -13,7 +13,7 @@
 //! - [`command`]: SHC requests for a Home Assistant command.
 //! - [`system_entities`], [`SystemStates`], [`repair_issues`], [`device_triggers`]:
 //!   controller-level features beyond device services (see the
-//!   `system` module docs on [`SystemStates`] and [`system_sources`]).
+//!   `system` module docs on [`SystemStates`], [`system_sources`] and [`device_sources`]).
 //! - `translations/<language>.json` (14 languages): entity names and enum states, also
 //!   available through [`entity_name`], [`state_label`] and [`display_name`].
 //! - [`object_id`]: language-independent (English) entity ids, carried as
@@ -50,7 +50,8 @@ pub use object_id::object_id;
 pub use states::ServiceStates;
 pub use system::{
     DeviceTrigger, IssueSeverity, RepairIssue, SystemSource, SystemStates, attributes,
-    device_triggers, refresh_after, repair_issues, system_entities, system_sources,
+    device_source_after, device_sources, device_triggers, refresh_after, repair_issues,
+    system_entities, system_sources,
 };
 pub use translations::{Language, display_name, entity_name, state_label};
 pub use value::{expires_at, value};

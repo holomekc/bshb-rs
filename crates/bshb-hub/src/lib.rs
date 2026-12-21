@@ -4,8 +4,9 @@
 //! `bshb-ha` system sources (absent features answer 404 and simply yield no entities);
 //! [`Hub::snapshot`] describes them with the `bshb-ha` mapping. [`Hub::start`] follows the
 //! controller's event feed, keeps the cached documents current and reports which entities
-//! changed (system sources without events are re-read periodically, time-dependent values such
-//! as the motion hold time expire on a timer); [`Hub::value`] and
+//! changed (system sources without events and the per-device sources such as room climate
+//! schedules are re-read periodically, time-dependent values such as the motion hold time or
+//! the next schedule switch point expire on a timer); [`Hub::value`] and
 //! [`Hub::attributes`] compute an entity's current state, [`Hub::command`] sends the requests
 //! of a Home Assistant command, [`Hub::repair_issues`] / [`Hub::fix_issue`] cover controller
 //! messages and [`Hub::device_triggers`] key-press triggers.

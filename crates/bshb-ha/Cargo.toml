@@ -9,6 +9,8 @@ repository.workspace = true
 publish = false
 
 [dependencies]
+# Bundled time zone data only: no system time zone, no file access.
+jiff = { workspace = true, features = ["std", "tzdb-bundle-always"] }
 serde.workspace = true
 serde_json.workspace = true
 thiserror.workspace = true
