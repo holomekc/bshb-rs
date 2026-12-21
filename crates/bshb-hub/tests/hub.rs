@@ -86,6 +86,7 @@ async fn events_update_values() {
     // the subscription refreshes everything once
     let first = next(&mut rx).await;
     assert!(first.online);
+    assert!(first.refreshed, "reloaded values are not events");
     assert_eq!(first.changed.len(), 3);
     fake.push_event(
         json!({"@type": "DeviceServiceData", "id": "PowerSwitch", "deviceId": PLUG,
@@ -94,6 +95,7 @@ async fn events_update_values() {
     let update = next(&mut rx).await;
     assert_eq!(update.changed, ids(&[SWITCH]));
     assert!(!update.structure_changed);
+    assert!(!update.refreshed);
     assert_eq!(hub.value(SWITCH), Some(HaValue::Bool(true)));
     assert!(matches!(hub.start(), Err(HubError::Usage(_))));
     hub.close().await;
@@ -212,6 +214,7 @@ async fn new_devices_outdate_the_snapshot() {
     fake.resubscribe();
     let update = next(&mut rx).await;
     assert!(!update.structure_changed);
+    assert!(update.refreshed);
     assert_eq!(hub.snapshot().devices.len(), 2);
     hub.close().await;
 }
@@ -221,17 +224,20 @@ async fn update_merge_keeps_the_latest_status() {
     let mut a = Update {
         changed: ids(&["a"]),
         structure_changed: true,
+        refreshed: false,
         online: false,
         error: Some(ControllerError::Unreachable("x".into())),
     };
     a.merge(Update {
         changed: ids(&["b"]),
         structure_changed: false,
+        refreshed: true,
         online: true,
         error: None,
     });
     assert_eq!(a.changed, ids(&["a", "b"]));
     assert!(a.structure_changed);
+    assert!(a.refreshed);
     assert!(a.online);
     assert_eq!(a.error, None);
 }

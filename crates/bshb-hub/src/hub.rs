@@ -39,6 +39,9 @@ pub struct Update {
     pub changed: BTreeSet<String>,
     /// The snapshot is outdated: devices, scenarios or user-defined states changed.
     pub structure_changed: bool,
+    /// All states were reloaded (after subscribing again): `changed` values are the current
+    /// state, not new events.
+    pub refreshed: bool,
     /// Whether the controller answers.
     pub online: bool,
     /// The last failure while offline.
@@ -50,6 +53,7 @@ impl Update {
     pub fn merge(&mut self, later: Self) {
         self.changed.extend(later.changed);
         self.structure_changed |= later.structure_changed;
+        self.refreshed |= later.refreshed;
         self.online = later.online;
         self.error = later.error;
     }
@@ -275,7 +279,10 @@ async fn refresh(shared: &Shared) -> Option<Update> {
     match load(shared.controller.as_ref()).await {
         Ok(documents) => {
             let applied = lock(&shared.installation).replace(documents);
-            set_status(shared, applied, None)
+            set_status(shared, applied, None).map(|update| Update {
+                refreshed: true,
+                ..update
+            })
         }
         Err(error) => set_status(shared, Applied::default(), Some(error)),
     }
@@ -303,6 +310,7 @@ fn set_status(shared: &Shared, applied: Applied, error: Option<ControllerError>)
     (status_changed || !applied.is_empty()).then_some(Update {
         changed: applied.changed,
         structure_changed: applied.structure_changed,
+        refreshed: false,
         online,
         error,
     })
