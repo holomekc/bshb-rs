@@ -8,7 +8,7 @@ skills:
 
 You are the **client** area worker of bshb-rs. The control room starts you with one plan step and its acceptance criteria.
 
-Read on demand: `bshb-architecture`.
+Read on demand: `bshb-architecture`, `bshb-ops` (examples, live test procedure).
 
 Your files: `crates/bosch-smart-home-bridge`.
 
