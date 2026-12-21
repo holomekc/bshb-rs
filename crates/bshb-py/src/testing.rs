@@ -181,5 +181,8 @@ pub(crate) async fn pair(
 ) -> Result<(), Error> {
     fake.pair(system_password, attempts, delay)
         .await
-        .map_err(|e| Error::Pairing(e.to_string()))
+        .map_err(|e| match e {
+            ControllerError::Unreachable(_) | ControllerError::Tls(_) => Error::Controller(e),
+            other => Error::Pairing(other.to_string()),
+        })
 }

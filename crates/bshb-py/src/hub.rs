@@ -190,46 +190,47 @@ impl Hub {
 
     /// Device id of the controller.
     #[getter]
-    fn controller_id(&self) -> String {
-        self.inner.controller_id()
+    fn controller_id(&self, py: Python<'_>) -> String {
+        py.detach(|| self.inner.controller_id())
     }
 
     /// Whether the controller answers.
     #[getter]
-    fn online(&self) -> bool {
-        self.inner.online()
+    fn online(&self, py: Python<'_>) -> bool {
+        py.detach(|| self.inner.online())
     }
 
     /// The last failure while offline.
     #[getter]
-    fn last_error(&self) -> Option<String> {
-        self.inner.error().map(|e| e.to_string())
+    fn last_error(&self, py: Python<'_>) -> Option<String> {
+        py.detach(|| self.inner.error().map(|e| e.to_string()))
     }
 
     /// Whether the controller rejected the client certificate (pair again).
     #[getter]
-    fn not_paired(&self) -> bool {
-        matches!(self.inner.error(), Some(ControllerError::NotPaired(_)))
+    fn not_paired(&self, py: Python<'_>) -> bool {
+        py.detach(|| matches!(self.inner.error(), Some(ControllerError::NotPaired(_))))
     }
 
     /// The controller device, the devices with entities and all entity descriptions.
     fn snapshot(&self, py: Python<'_>) -> PyResult<Py<PyAny>> {
-        let value =
-            serde_json::to_value(self.inner.snapshot()).map_err(|e| Error::Usage(e.to_string()))?;
+        let value = py
+            .detach(|| serde_json::to_value(self.inner.snapshot()))
+            .map_err(|e| Error::Usage(e.to_string()))?;
         to_py(py, &value)
     }
 
     /// The current value of an entity: `None` (unknown), `bool`, `float`, `str` or `dict`.
     fn value(&self, py: Python<'_>, unique_id: &str) -> PyResult<Py<PyAny>> {
-        match self.inner.value(unique_id) {
+        match py.detach(|| self.inner.value(unique_id)) {
             Some(value) => value_to_py(py, &value),
             None => Ok(py.None()),
         }
     }
 
     /// Whether the controller answers and the device is reachable.
-    fn available(&self, device_id: &str) -> bool {
-        self.inner.is_available(device_id)
+    fn available(&self, py: Python<'_>, device_id: &str) -> bool {
+        py.detach(|| self.inner.is_available(device_id))
     }
 
     /// Executes a command, e.g. `{"command": "turn_on"}` or
@@ -278,11 +279,12 @@ impl Hub {
 
     /// Devices, service states and entity values without ids or serial numbers.
     fn diagnostics(&self, py: Python<'_>) -> PyResult<Py<PyAny>> {
-        to_py(py, &self.inner.diagnostics())
+        let diagnostics = py.detach(|| self.inner.diagnostics());
+        to_py(py, &diagnostics)
     }
 
-    fn __repr__(&self) -> String {
-        format!("Hub(online={})", self.inner.online())
+    fn __repr__(&self, py: Python<'_>) -> String {
+        format!("Hub(online={})", self.online(py))
     }
 }
 
