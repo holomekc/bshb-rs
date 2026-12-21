@@ -92,9 +92,9 @@ pub(crate) fn installation() -> Snapshot {
         services,
         rooms: list("rooms"),
         scenarios: vec![json!({"@type": "scenario", "id": "sc1", "name": "Good night"})],
-        user_defined_states: vec![
+        user_defined_states: Some(vec![
             json!({"@type": "userDefinedState", "id": "uds1", "name": "Guests", "state": false}),
-        ],
+        ]),
         information: Some(json!({"version": "10.0.0"})),
     }
 }

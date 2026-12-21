@@ -16,7 +16,9 @@ pub struct Snapshot {
     pub services: Vec<Value>,
     pub rooms: Vec<Value>,
     pub scenarios: Vec<Value>,
-    pub user_defined_states: Vec<Value>,
+    /// `None` if they could not be read (the previous ones stay).
+    pub user_defined_states: Option<Vec<Value>>,
+    /// `None` if it could not be read (the previous one stays).
     pub information: Option<Value>,
 }
 
@@ -54,6 +56,21 @@ pub enum ControllerEvent {
     Error(String),
 }
 
+/// User-defined states when reading them failed: none if the controller does not offer
+/// them, unknown (keep the previous ones) otherwise.
+fn user_defined_states_fallback(error: &bosch_smart_home_bridge::Error) -> Option<Vec<Value>> {
+    if matches!(
+        error,
+        bosch_smart_home_bridge::Error::Http { status: 404, .. }
+    ) {
+        tracing::debug!(%error, "controller has no user-defined states");
+        Some(Vec::new())
+    } else {
+        tracing::warn!(%error, "cannot read user-defined states");
+        None
+    }
+}
+
 impl Controller for BshcClient {
     async fn snapshot(&self) -> Result<Snapshot, ControllerError> {
         let (devices, services, rooms, scenarios) = tokio::try_join!(
@@ -69,10 +86,7 @@ impl Controller for BshcClient {
                 None::<&()>,
             )
             .await
-            .unwrap_or_else(|error| {
-                tracing::warn!(%error, "cannot read user-defined states");
-                Vec::new()
-            });
+            .map_or_else(|error| user_defined_states_fallback(&error), Some);
         let information = self
             .information::<Value>()
             .await

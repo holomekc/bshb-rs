@@ -59,7 +59,12 @@ impl Publisher for AsyncClient {
 pub enum MqttEvent {
     Connected,
     Disconnected,
-    Message { topic: String, payload: Vec<u8> },
+    Message {
+        topic: String,
+        payload: Vec<u8>,
+        /// Delivered from the broker's retained store.
+        retain: bool,
+    },
 }
 
 /// Error while setting up the MQTT client.
@@ -164,6 +169,7 @@ async fn drive(mut eventloop: EventLoop, tx: mpsc::Sender<MqttEvent>) {
             Ok(Event::Incoming(Packet::Publish(publish))) => Some(MqttEvent::Message {
                 topic: publish.topic,
                 payload: publish.payload.to_vec(),
+                retain: publish.retain,
             }),
             Ok(Event::Outgoing(Outgoing::Disconnect)) => {
                 tracing::debug!("MQTT disconnect sent");

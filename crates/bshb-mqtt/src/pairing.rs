@@ -80,7 +80,8 @@ fn write_file(path: &Path, contents: &str, private: bool) -> anyhow::Result<()> 
 }
 
 /// Certificate for running the bridge: pairs a new certificate (or one the controller no
-/// longer knows) when a system password is configured.
+/// longer knows) when a system password is configured. Only pairing a new certificate is
+/// fatal.
 pub async fn prepare(config: &ShcConfig) -> anyhow::Result<ClientCertificate> {
     let cert_missing = !config.cert_file.exists() && !config.key_file.exists();
     if cert_missing && config.system_password.is_none() {
@@ -89,9 +90,15 @@ pub async fn prepare(config: &ShcConfig) -> anyhow::Result<ClientCertificate> {
             config.cert_file.display()
         );
     }
-    let (certificate, _) = load_or_create(config)?;
-    if config.system_password.is_some() {
+    let (certificate, new) = load_or_create(config)?;
+    if new {
         pair(config, &certificate).await?;
+    } else if config.system_password.is_some()
+        && let Err(error) = pair(config, &certificate).await
+    {
+        // An existing certificate is usually paired already; the controller may just not
+        // be up yet. The bridge keeps retrying and logs rejected requests.
+        tracing::warn!("{error:#}");
     }
     Ok(certificate)
 }
@@ -170,5 +177,26 @@ mod tests {
         assert!(!config.cert_file.exists());
         assert!(pair_command(&config).await.is_err());
         assert!(client(&config, None).is_ok());
+    }
+
+    #[tokio::test]
+    async fn only_pairing_a_new_certificate_is_fatal() {
+        let dir = temp_dir("unreachable");
+        let config = ShcConfig {
+            // nothing listens there: every request fails
+            host: "127.0.0.1".into(),
+            system_password: Some("password".into()),
+            ..config(&dir)
+        };
+        assert!(
+            prepare(&config).await.is_err(),
+            "new certificate, controller down"
+        );
+        assert!(config.cert_file.exists());
+        assert!(
+            prepare(&config).await.is_ok(),
+            "existing certificate, controller down"
+        );
+        std::fs::remove_dir_all(&dir).unwrap();
     }
 }

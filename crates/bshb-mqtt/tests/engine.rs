@@ -5,6 +5,8 @@ mod support;
 use bshb_ha::{Command, Method, Platform};
 use bshb_mqtt::controller::ControllerEvent;
 use bshb_mqtt::topics::EntityPath;
+use std::collections::BTreeSet;
+
 use serde_json::{Value, json};
 use support::{
     CONTROLLER, Harness, KEYPAD, LAMP, PLUG, WINDOW, entity, installation, keypad_state,
@@ -204,7 +206,7 @@ async fn commands_reach_the_controller() {
     let plug = entity(&h.snapshot(), PLUG, Platform::Switch);
     let path = EntityPath::of(&plug);
     let topic = format!("bshb/{}/{}/set", path.node, path.key);
-    h.engine.on_message(&topic, b"ON").await;
+    h.engine.on_message(&topic, b"ON", false).await;
     assert_eq!(
         h.controller.executed(),
         vec![Command::PutState {
@@ -214,17 +216,19 @@ async fn commands_reach_the_controller() {
         }]
     );
     // invalid payloads, unknown entities and read-only entities send nothing
-    h.engine.on_message(&topic, b"toggle").await;
-    h.engine.on_message("bshb/nope/nope/set", b"ON").await;
+    h.engine.on_message(&topic, b"toggle", false).await;
+    h.engine
+        .on_message("bshb/nope/nope/set", b"ON", false)
+        .await;
     let window = entity(&h.snapshot(), WINDOW, Platform::BinarySensor);
     let p = EntityPath::of(&window);
     h.engine
-        .on_message(&format!("bshb/{}/{}/set", p.node, p.key), b"ON")
+        .on_message(&format!("bshb/{}/{}/set", p.node, p.key), b"ON", false)
         .await;
     assert_eq!(h.controller.executed().len(), 1);
     // a failing request is logged, not fatal
     h.controller.fail_commands(true);
-    h.engine.on_message(&topic, b"OFF").await;
+    h.engine.on_message(&topic, b"OFF", false).await;
     assert_eq!(h.controller.executed().len(), 2);
 }
 
@@ -238,6 +242,7 @@ async fn light_commands_send_every_request() {
         .on_message(
             &format!("bshb/{}/{}/set", p.node, p.key),
             br#"{"state":"ON","brightness":255,"color_temp":2700}"#,
+            false,
         )
         .await;
     let services: Vec<String> = h
@@ -277,12 +282,17 @@ async fn controller_entities() {
         json!([{"topic": "bshb/bridge/state"}])
     );
     h.engine
-        .on_message(&format!("bshb/{CONTROLLER}/scenario_sc1/set"), b"PRESS")
+        .on_message(
+            &format!("bshb/{CONTROLLER}/scenario_sc1/set"),
+            b"PRESS",
+            false,
+        )
         .await;
     h.engine
         .on_message(
             &format!("bshb/{CONTROLLER}/userdefinedstate_uds1/set"),
             b"ON",
+            false,
         )
         .await;
     let executed = h.controller.executed();
@@ -326,10 +336,12 @@ async fn home_assistant_birth_republishes_everything() {
     let first = h.publisher.retained().len();
     h.publisher.take();
     h.engine
-        .on_message("homeassistant/status", b"offline")
+        .on_message("homeassistant/status", b"offline", false)
         .await;
     assert_eq!(h.publisher.take(), vec![]);
-    h.engine.on_message("homeassistant/status", b"online").await;
+    h.engine
+        .on_message("homeassistant/status", b"online", false)
+        .await;
     assert_eq!(h.publisher.take().len(), first);
 }
 
@@ -387,14 +399,22 @@ async fn unreachable_controller_takes_the_bridge_offline() {
         h.publisher.last("bshb/bridge/state").as_deref(),
         Some("online")
     );
+    // a failed poll only schedules a refresh; the refresh decides about reachability
     h.engine
         .on_controller_event(ControllerEvent::Error("timeout".into()))
         .await;
     assert_eq!(
         h.publisher.last("bshb/bridge/state").as_deref(),
-        Some("offline")
+        Some("online")
     );
     assert!(h.engine.needs_refresh());
+    h.controller.fail_snapshots(true);
+    h.engine.refresh().await;
+    assert_eq!(
+        h.publisher.last("bshb/bridge/state").as_deref(),
+        Some("offline")
+    );
+    h.controller.fail_snapshots(false);
     h.engine
         .on_controller_event(ControllerEvent::Subscribed)
         .await;
@@ -437,7 +457,9 @@ async fn events_are_published_on_change_only_and_not_retained() {
     });
     h.engine.refresh().await;
     assert!(h.publisher.take().iter().all(|m| m.topic != topic));
-    h.engine.on_message("homeassistant/status", b"online").await;
+    h.engine
+        .on_message("homeassistant/status", b"online", false)
+        .await;
     assert!(h.publisher.take().iter().all(|m| m.topic != topic));
 }
 
@@ -447,7 +469,7 @@ async fn stale_discovery_configs_are_removed() {
     h.connect();
     let stale = "homeassistant/sensor/bshb/old_device_x/config";
     // retained configs arrive before the first snapshot
-    h.engine.on_message(stale, b"{}").await;
+    h.engine.on_message(stale, b"{}", false).await;
     assert_eq!(h.publisher.last(stale), None);
     h.engine.refresh().await;
     assert_eq!(h.publisher.last(stale).as_deref(), Some(""));
@@ -459,13 +481,13 @@ async fn stale_discovery_configs_are_removed() {
         .into_keys()
         .find(|t| t.starts_with("homeassistant/switch/"))
         .unwrap();
-    h.engine.on_message(&own, b"{}").await;
+    h.engine.on_message(&own, b"{}", false).await;
     h.engine
-        .on_message("homeassistant/sensor/bshb/other/config", b"")
+        .on_message("homeassistant/sensor/bshb/other/config", b"", false)
         .await;
     assert_eq!(h.publisher.take(), vec![]);
     h.engine
-        .on_message("homeassistant/sensor/bshb/gone/config", b"{}")
+        .on_message("homeassistant/sensor/bshb/gone/config", b"{}", false)
         .await;
     let msgs = h.publisher.take();
     assert_eq!(msgs.len(), 1);
@@ -486,7 +508,9 @@ async fn discovery_can_be_disabled() {
     );
     // the birth message is not handled
     h.publisher.take();
-    h.engine.on_message("homeassistant/status", b"online").await;
+    h.engine
+        .on_message("homeassistant/status", b"online", false)
+        .await;
     assert_eq!(h.publisher.take(), vec![]);
 }
 
@@ -501,4 +525,138 @@ async fn shutdown_publishes_offline_and_unsubscribes() {
         Some("offline")
     );
     assert_eq!(h.publisher.unsubscriptions().len(), 4);
+}
+
+#[tokio::test]
+async fn retained_commands_are_ignored() {
+    let mut h = Harness::new(installation());
+    h.start().await;
+    let plug = entity(&h.snapshot(), PLUG, Platform::Switch);
+    let path = EntityPath::of(&plug);
+    let topic = format!("bshb/{}/{}/set", path.node, path.key);
+    h.engine.on_message(&topic, b"ON", true).await;
+    assert_eq!(h.controller.executed(), vec![]);
+}
+
+#[tokio::test]
+async fn failed_user_defined_state_read_keeps_them() {
+    let mut h = Harness::new(installation());
+    h.start().await;
+    h.publisher.take();
+    h.controller.update(|s| {
+        s.user_defined_states = None;
+        s.information = None;
+    });
+    h.engine.refresh().await;
+    assert_eq!(h.publisher.take(), vec![]);
+}
+
+#[tokio::test]
+async fn topics_removed_while_disconnected_are_cleared_on_reconnect() {
+    let mut h = Harness::new(installation());
+    h.start().await;
+    h.engine.on_disconnected();
+    let mut device = h.device(PLUG);
+    device["deleted"] = json!(true);
+    h.engine
+        .on_controller_event(ControllerEvent::Event(device))
+        .await;
+    h.engine.on_connected();
+    let left: Vec<String> = h
+        .publisher
+        .retained()
+        .into_keys()
+        .filter(|t| t.contains("hdm_ZigBee_0000000000000005"))
+        .collect();
+    assert_eq!(left, Vec::<String>::new());
+}
+
+#[tokio::test]
+async fn services_of_unknown_devices_trigger_one_refresh() {
+    let mut h = Harness::new(installation());
+    h.start().await;
+    let event = json!({"@type": "DeviceServiceData", "id": "Thing", "deviceId": "virtual:1",
+        "state": {"@type": "thingState"}});
+    h.engine
+        .on_controller_event(ControllerEvent::Event(event.clone()))
+        .await;
+    assert!(h.engine.needs_refresh());
+    h.engine.refresh().await;
+    h.engine
+        .on_controller_event(ControllerEvent::Event(event.clone()))
+        .await;
+    assert!(!h.engine.needs_refresh());
+    h.engine.refresh().await;
+    h.engine
+        .on_controller_event(ControllerEvent::Event(event))
+        .await;
+    assert!(!h.engine.needs_refresh());
+}
+
+#[tokio::test]
+async fn devices_with_colliding_topics_are_skipped() {
+    let mut snapshot = installation();
+    // sorts after the original, which therefore keeps the topics
+    let twin_id = WINDOW.replace(':', "_");
+    let mut twin = snapshot
+        .devices
+        .iter()
+        .find(|d| d["id"] == WINDOW)
+        .cloned()
+        .unwrap();
+    twin["id"] = json!(twin_id);
+    twin["name"] = json!("Twin");
+    twin["status"] = json!("UNAVAILABLE");
+    let services: Vec<Value> = snapshot
+        .services
+        .iter()
+        .filter(|s| s["deviceId"] == WINDOW)
+        .map(|s| {
+            let mut s = s.clone();
+            s["deviceId"] = json!(twin_id);
+            s
+        })
+        .collect();
+    snapshot.devices.push(twin);
+    snapshot.services.extend(services);
+    let mut h = Harness::new(snapshot);
+    h.start().await;
+    let configs = h.publisher.retained();
+    let owners: BTreeSet<String> = configs
+        .iter()
+        .filter(|(t, _)| t.starts_with("homeassistant/"))
+        .filter_map(|(_, p)| serde_json::from_str::<Value>(p).ok())
+        .filter(|c| {
+            c["state_topic"]
+                .as_str()
+                .is_some_and(|t| t.starts_with("bshb/hdm_ZigBee_0000000000000001/"))
+        })
+        .filter_map(|c| c["device"]["name"].as_str().map(str::to_owned))
+        .collect();
+    assert_eq!(owners.len(), 1, "{owners:?}");
+    assert_eq!(
+        h.publisher
+            .last("bshb/hdm_ZigBee_0000000000000001/availability")
+            .as_deref(),
+        Some("online")
+    );
+}
+
+#[tokio::test]
+async fn controller_entities_wait_for_the_controller_id() {
+    let mut snapshot = installation();
+    snapshot.devices.clear();
+    let mut h = Harness::new(snapshot);
+    h.start().await;
+    let retained = h.publisher.retained();
+    assert!(
+        retained.keys().all(|t| !t.contains("scenario")
+            && !t.contains("userdefinedstate")
+            && !t.ends_with("_bridge/config")),
+        "{retained:?}"
+    );
+    assert_eq!(
+        h.publisher.last("bshb/bridge/state").as_deref(),
+        Some("online")
+    );
 }

@@ -62,7 +62,9 @@ pub async fn run(config: Config) -> anyhow::Result<()> {
             event = mqtt_events.recv() => match event {
                 Some(MqttEvent::Connected) => engine.on_connected(),
                 Some(MqttEvent::Disconnected) => engine.on_disconnected(),
-                Some(MqttEvent::Message { topic, payload }) => engine.on_message(&topic, &payload).await,
+                Some(MqttEvent::Message { topic, payload, retain }) => {
+                    engine.on_message(&topic, &payload, retain).await;
+                }
                 None => {
                     tracing::error!("MQTT connection task ended");
                     break;

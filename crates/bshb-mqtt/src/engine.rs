@@ -26,9 +26,6 @@ use crate::topics::{EntityPath, Topics};
 const ONLINE: &str = "online";
 const OFFLINE: &str = "offline";
 
-/// Controller id used when no device reports a `rootDeviceId`.
-const FALLBACK_CONTROLLER_ID: &str = "shc";
-
 /// Settings of the engine.
 #[derive(Debug, Clone)]
 pub struct Settings {
@@ -52,6 +49,9 @@ struct Model {
     scenarios: Vec<Value>,
     user_defined_states: Vec<Value>,
     information: Option<Value>,
+    /// Device ids of service events that a refresh did not resolve; they do not trigger
+    /// another refresh.
+    unknown_devices: BTreeSet<String>,
 }
 
 /// Result of applying an event to the model.
@@ -89,7 +89,10 @@ fn upsert_by_id(list: &mut Vec<Value>, item: &Value) -> Applied {
 }
 
 impl Model {
-    fn from_snapshot(snapshot: Snapshot) -> Self {
+    /// The model of a new snapshot. Parts the snapshot could not read are taken from the
+    /// previous model.
+    fn from_snapshot(snapshot: Snapshot, previous: Option<Self>) -> Self {
+        let previous = previous.unwrap_or_default();
         Self {
             devices: snapshot
                 .devices
@@ -99,16 +102,17 @@ impl Model {
             services: snapshot.services,
             rooms: snapshot.rooms,
             scenarios: snapshot.scenarios,
-            user_defined_states: snapshot.user_defined_states,
-            information: snapshot.information,
+            user_defined_states: snapshot
+                .user_defined_states
+                .unwrap_or(previous.user_defined_states),
+            information: snapshot.information.or(previous.information),
+            unknown_devices: previous.unknown_devices,
         }
     }
 
-    fn controller_id(&self) -> &str {
-        self.devices
-            .values()
-            .find_map(|d| text(d, "rootDeviceId"))
-            .unwrap_or(FALLBACK_CONTROLLER_ID)
+    /// The controller's id, known once a device reports its `rootDeviceId`.
+    fn controller_id(&self) -> Option<&str> {
+        self.devices.values().find_map(|d| text(d, "rootDeviceId"))
     }
 
     fn apply(&mut self, event: &Value) -> Applied {
@@ -127,7 +131,11 @@ impl Model {
             return Applied::Ignored;
         };
         if !self.devices.contains_key(device_id) {
-            return Applied::NeedsRefresh;
+            return if self.unknown_devices.insert(device_id.to_owned()) {
+                Applied::NeedsRefresh
+            } else {
+                Applied::Ignored
+            };
         }
         let existing = self
             .services
@@ -178,7 +186,10 @@ struct Rendered {
     retained: BTreeMap<String, String>,
     /// Keyed by unique id; `None` while no event is known.
     events: BTreeMap<String, Option<RenderedEvent>>,
+    /// Commandable entities by route.
     routes: BTreeMap<String, EntityDescription>,
+    /// Routes of all entities, to detect topic collisions.
+    paths: BTreeSet<String>,
     entity_count: usize,
 }
 
@@ -238,7 +249,7 @@ impl<C: Controller, P: Publisher> Engine<C, P> {
                     scenarios = snapshot.scenarios.len(),
                     "controller snapshot read"
                 );
-                self.model = Some(Model::from_snapshot(snapshot));
+                self.model = Some(Model::from_snapshot(snapshot, self.model.take()));
                 self.reachable = true;
                 self.refresh_pending = false;
                 self.sync(false);
@@ -259,8 +270,10 @@ impl<C: Controller, P: Publisher> Engine<C, P> {
                 self.refresh().await;
             }
             ControllerEvent::Error(error) => {
+                // The event stream retries on its own; a refresh catches up on missed events
+                // and decides whether the controller is reachable.
                 tracing::warn!(%error, "polling the controller failed");
-                self.set_unreachable();
+                self.refresh_pending = true;
             }
             ControllerEvent::Event(event) => {
                 tracing::trace!(%event, "controller event");
@@ -302,8 +315,9 @@ impl<C: Controller, P: Publisher> Engine<C, P> {
         self.connected = false;
     }
 
-    /// Handles an MQTT message on a subscribed topic.
-    pub async fn on_message(&mut self, topic: &str, payload: &[u8]) {
+    /// Handles an MQTT message on a subscribed topic. Retained commands are ignored: they
+    /// would run again on every (re)connect.
+    pub async fn on_message(&mut self, topic: &str, payload: &[u8], retained: bool) {
         let payload = String::from_utf8_lossy(payload);
         let topics = &self.settings.topics;
         if self.settings.discovery && topic == topics.ha_status() {
@@ -312,6 +326,10 @@ impl<C: Controller, P: Publisher> Engine<C, P> {
                 self.republish();
             }
         } else if let Some(cmd) = topics.parse_command(topic) {
+            if retained {
+                tracing::warn!(topic, "ignoring retained command");
+                return;
+            }
             let sub = cmd.sub.map(str::to_owned);
             self.on_command(&cmd.route, sub.as_deref(), &payload).await;
         } else if self.settings.discovery && topics.is_discovery(topic) && !payload.is_empty() {
@@ -407,15 +425,19 @@ impl<C: Controller, P: Publisher> Engine<C, P> {
         }
     }
 
-    /// Forgets what was published and publishes everything again.
+    /// Publishes everything again and clears what is no longer rendered.
     fn republish(&mut self) {
-        self.published.clear();
-        self.sync(false);
+        self.sync_topics(false, true);
     }
 
     /// Publishes the differences between the rendered model and what was published.
     /// Events are published only if `emit_events` (not for refreshes and republishing).
     fn sync(&mut self, emit_events: bool) {
+        self.sync_topics(emit_events, false);
+    }
+
+    /// Like [`sync`](Self::sync); with `force`, unchanged topics are published as well.
+    fn sync_topics(&mut self, emit_events: bool, force: bool) {
         let rendered = self.render();
         self.routes = rendered.routes;
         if !self.connected {
@@ -436,7 +458,7 @@ impl<C: Controller, P: Publisher> Engine<C, P> {
             }
         }
         for (topic, payload) in rendered.retained {
-            if self.published.get(&topic) == Some(&payload) {
+            if !force && self.published.get(&topic) == Some(&payload) {
                 continue;
             }
             match self.publisher.publish(&topic, &payload, true) {
@@ -475,18 +497,20 @@ impl<C: Controller, P: Publisher> Engine<C, P> {
             language: self.settings.language,
             version: &self.settings.version,
         };
-        let controller_id = model.controller_id();
-        let controller = controller_device(controller_id, model.information.as_ref());
-        if self.settings.discovery {
-            let bridge = discovery.bridge(&controller);
-            out.retained
-                .insert(bridge.topic, bridge.payload.to_string());
-        }
+        let mut nodes = BTreeSet::new();
         for device in model.devices.values() {
             let Some(ha) = ha_device(device, &model.rooms) else {
                 continue;
             };
             let node = crate::topics::sanitize(&ha.id);
+            if !nodes.insert(node.clone()) {
+                tracing::warn!(
+                    device = ha.id,
+                    node,
+                    "device topic already in use, skipping"
+                );
+                continue;
+            }
             let availability = topics.availability(&node);
             let online = if is_available(device) {
                 ONLINE
@@ -506,6 +530,35 @@ impl<C: Controller, P: Publisher> Engine<C, P> {
                 );
             }
         }
+        if let Some(controller_id) = model.controller_id() {
+            self.render_controller(&mut out, &discovery, model, controller_id);
+        }
+        if self.settings.bridge_info {
+            let info = json!({
+                "version": self.settings.version,
+                "controller_version": model.information.as_ref().and_then(|i| text(i, "version")),
+                "devices": model.devices.len(),
+                "entities": out.entity_count,
+            });
+            out.retained.insert(topics.bridge_info(), info.to_string());
+        }
+        out
+    }
+
+    /// The bridge connectivity sensor, scenarios and user-defined states.
+    fn render_controller(
+        &self,
+        out: &mut Rendered,
+        discovery: &Discovery,
+        model: &Model,
+        controller_id: &str,
+    ) {
+        let controller = controller_device(controller_id, model.information.as_ref());
+        if self.settings.discovery {
+            let bridge = discovery.bridge(&controller);
+            out.retained
+                .insert(bridge.topic, bridge.payload.to_string());
+        }
         let keys: Vec<(String, &Value)> = model
             .user_defined_states
             .iter()
@@ -522,18 +575,8 @@ impl<C: Controller, P: Publisher> Engine<C, P> {
                 &model.user_defined_states,
             ));
         for entity in controller_entities {
-            self.render_entity(&mut out, &discovery, entity, &controller, None, &states);
+            self.render_entity(out, discovery, entity, &controller, None, &states);
         }
-        if self.settings.bridge_info {
-            let info = json!({
-                "version": self.settings.version,
-                "controller_version": model.information.as_ref().and_then(|i| text(i, "version")),
-                "devices": model.devices.len(),
-                "entities": out.entity_count,
-            });
-            out.retained.insert(topics.bridge_info(), info.to_string());
-        }
-        out
     }
 
     fn render_entity(
@@ -548,7 +591,7 @@ impl<C: Controller, P: Publisher> Engine<C, P> {
         let topics = &self.settings.topics;
         let path = EntityPath::of(&entity);
         let route = path.route();
-        if out.routes.contains_key(&route) {
+        if !out.paths.insert(route.clone()) {
             tracing::warn!(
                 unique_id = entity.unique_id,
                 route,
