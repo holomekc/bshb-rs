@@ -1,0 +1,206 @@
+name: Release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  packages: write
+
+jobs:
+  # Opens or updates the release PR; merging it (by hand, there is no automerge) creates the
+  # release and its tag, then the jobs below publish the artifacts.
+  release-please:
+    runs-on: ubuntu-latest
+    outputs:
+      created: ${{ steps.rp.outputs.release_created }}
+      tag: ${{ steps.rp.outputs.tag_name }}
+      version: ${{ steps.rp.outputs.version }}
+      pr_branch: ${{ steps.rp.outputs.pr && fromJSON(steps.rp.outputs.pr).headBranchName || '' }}
+    steps:
+      - id: rp
+        uses: googleapis/release-please-action@668c1de704f17c706ec89857d41bc761a4835d9a # v5.0.2
+
+  # release-please bumps the version in Cargo.toml and the integration's manifest.json, but
+  # not Cargo.lock nor the `bshb==` pin in the manifest's requirements. Sync both on the
+  # release PR, so `--locked` builds keep working and the integration installs the package of
+  # the same release (one version for the crates, the Python package and the integration).
+  sync-release-pr:
+    needs: release-please
+    if: needs.release-please.outputs.pr_branch != ''
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.release-please.outputs.pr_branch }}
+      - uses: ./.github/actions/rust
+        with:
+          cache: "false"
+      - run: cargo update --workspace
+      - name: Pin the Python package in the integration
+        run: |
+          manifest=custom_components/bshb/manifest.json
+          version=$(jq -r '."."' .release-please-manifest.json)
+          sed -i -E "s/\"bshb==[^\"]*\"/\"bshb==$version\"/" "$manifest"
+          grep -q "\"bshb==$version\"" "$manifest"
+      - run: |
+          if ! git diff --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -am "chore: sync Cargo.lock and the integration's requirements"
+            git push
+          fi
+
+  # CI runs for the release PR's pull_request events, started by pushes with the GITHUB_TOKEN
+  # (release-please, the sync above), wait for approval. Approve the one of the PR's head, so
+  # its checks show on the PR before it is merged by hand. Without such a run, CI is
+  # dispatched on the branch instead (its checks do not count for the PR).
+  release-pr-ci:
+    needs: [release-please, sync-release-pr]
+    if: needs.release-please.outputs.pr_branch != ''
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+      pull-requests: read
+    steps:
+      - run: |
+          sha=$(gh pr view "$BRANCH" --repo "$GITHUB_REPOSITORY" --json headRefOid -q .headRefOid)
+          for _ in $(seq 1 12); do
+            run=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow ci.yml --branch "$BRANCH" \
+              --event pull_request --commit "$sha" --json databaseId,conclusion \
+              -q '[.[] | select(.conclusion == "action_required")][0].databaseId // empty')
+            if [ -n "$run" ]; then
+              gh api -X POST "repos/$GITHUB_REPOSITORY/actions/runs/$run/approve" && exit 0
+              break
+            fi
+            sleep 10
+          done
+          echo "::warning::no approvable CI run for $sha; dispatching CI on the release branch"
+          gh workflow run ci.yml --repo "$GITHUB_REPOSITORY" --ref "$BRANCH"
+        env:
+          BRANCH: ${{ needs.release-please.outputs.pr_branch }}
+          GH_TOKEN: ${{ github.token }}
+
+  binaries:
+    needs: release-please
+    if: needs.release-please.outputs.created == 'true'
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        # Asset names follow the Docker platform; keep in step with ci.yml.
+        include:
+          - target: x86_64-unknown-linux-musl
+            asset: bshb-mqtt-linux-amd64
+          - target: aarch64-unknown-linux-musl
+            asset: bshb-mqtt-linux-arm64
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/build-binary
+        with:
+          target: ${{ matrix.target }}
+          asset: ${{ matrix.asset }}
+      - name: Upload to release
+        working-directory: dist
+        run: |
+          sha256sum "$ASSET" > "$ASSET.sha256"
+          gh release upload "$TAG" "$ASSET" "$ASSET.sha256" --clobber
+        env:
+          ASSET: ${{ matrix.asset }}
+          TAG: ${{ needs.release-please.outputs.tag }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  wheels:
+    needs: release-please
+    if: needs.release-please.outputs.created == 'true'
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        # musllinux: Home Assistant OS, Container and Supervised (Alpine); manylinux: Core
+        # installs and development. Home Assistant dropped 32-bit, so no armv7.
+        include:
+          - target: x86_64-unknown-linux-musl
+            compatibility: musllinux_1_2
+          - target: aarch64-unknown-linux-musl
+            compatibility: musllinux_1_2
+          - target: x86_64-unknown-linux-gnu
+            compatibility: manylinux_2_17
+          - target: aarch64-unknown-linux-gnu
+            compatibility: manylinux_2_17
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/build-wheel
+        with:
+          target: ${{ matrix.target }}
+          compatibility: ${{ matrix.compatibility }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: python-wheel-${{ matrix.target }}
+          path: dist/*.whl
+
+  sdist:
+    needs: release-please
+    if: needs.release-please.outputs.created == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
+        with:
+          command: sdist
+          working-directory: crates/bshb-py
+          args: --out ../../dist
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: python-sdist
+          path: dist/*.tar.gz
+
+  # Wheels and sdist go to the GitHub release and to PyPI.
+  python-release:
+    needs: [release-please, wheels, sdist]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: python-*
+          path: dist
+          merge-multiple: true
+      - name: Upload to release
+        run: gh release upload "$TAG" dist/* --clobber --repo "$GITHUB_REPOSITORY"
+        env:
+          TAG: ${{ needs.release-please.outputs.tag }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  # Trusted Publishing (OIDC): PyPI trusts this repository, this workflow file and the `pypi`
+  # environment; no token is stored.
+  pypi:
+    needs: [release-please, wheels, sdist]
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/p/bshb
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: python-*
+          path: dist
+          merge-multiple: true
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+
+  # ghcr.io/<owner>/bshb-mqtt, linux/amd64 and linux/arm64.
+  image:
+    needs: release-please
+    if: needs.release-please.outputs.created == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/publish-image
+        with:
+          tags: |
+            type=semver,pattern={{version}},value=${{ needs.release-please.outputs.version }}
+            type=semver,pattern={{major}}.{{minor}},value=${{ needs.release-please.outputs.version }}
+            type=raw,value=latest
+          token: ${{ secrets.GITHUB_TOKEN }}

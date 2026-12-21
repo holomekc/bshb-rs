@@ -1,0 +1,52 @@
+# Version updates wait until a release is 7 days old (cooldown: supply-chain attacks are
+# usually found and yanked by then); security updates are not delayed.
+# Minor and patch updates are grouped per ecosystem; major updates come as single PRs.
+# Nothing is merged automatically.
+version: 2
+updates:
+  - package-ecosystem: cargo
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: "chore(deps)"
+    groups:
+      cargo-minor-patch:
+        update-types: [minor, patch]
+  - package-ecosystem: github-actions
+    # Actions are pinned to commits; Dependabot moves the commit and its version comment.
+    # "/" covers .github/workflows; the composite actions need their own directories.
+    directories: ["/", "/.github/actions/*"]
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: "ci(deps)"
+    groups:
+      actions-minor-patch:
+        update-types: [minor, patch]
+  # The Python package (build backend bound in pyproject.toml) and the integration's test
+  # environment (requirements_test.txt in the repository root).
+  - package-ecosystem: pip
+    directories: ["/crates/bshb-py", "/"]
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: "chore(deps)"
+    groups:
+      pip-minor-patch:
+        update-types: [minor, patch]
+  # Base images of the bshb-mqtt image.
+  - package-ecosystem: docker
+    directory: /crates/bshb-mqtt
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: "chore(deps)"

@@ -1,0 +1,25 @@
+name: Build Python wheel
+description: >
+  Builds the abi3 wheel of the bshb Python package (crates/bshb-py) for one target with maturin
+  and zig (maturin-action installs it for `--zig`), like the static binaries, into dist/.
+inputs:
+  target:
+    description: Rust target triple, e.g. x86_64-unknown-linux-musl or aarch64-unknown-linux-gnu
+    required: true
+  compatibility:
+    description: Platform tag, musllinux_1_2 (Alpine, Home Assistant OS) or manylinux_2_17 (glibc)
+    required: true
+runs:
+  using: composite
+  steps:
+    - uses: ./.github/actions/rust
+      with:
+        targets: ${{ inputs.target }}
+        cache-key: wheel-${{ inputs.target }}
+    - uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
+      with:
+        command: build
+        target: ${{ inputs.target }}
+        container: "off"
+        working-directory: crates/bshb-py
+        args: --release --locked --zig --compatibility ${{ inputs.compatibility }} --out ../../dist

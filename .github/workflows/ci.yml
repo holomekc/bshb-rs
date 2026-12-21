@@ -1,0 +1,200 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  # release.yml dispatches this workflow on the release PR branch when no pull_request run can
+  # be approved: pushes made with the GITHUB_TOKEN (release-please, the lock file sync) do not
+  # trigger workflows themselves.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/rust
+        with:
+          components: rustfmt,clippy
+      - run: cargo fmt --all --check
+      - run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      - run: cargo doc --workspace --no-deps --locked
+        env:
+          RUSTDOCFLAGS: -D warnings
+
+  # `cargo xtask` is an alias of the local .cargo/config.toml (untracked), hence `cargo run -p xtask`.
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/rust
+      - run: cargo test --workspace --locked
+      - name: Generated models match the schema
+        run: cargo run --locked -p xtask -- codegen --check
+
+  # The oldest Rust that builds the workspace: `rust-version` in Cargo.toml (keep in step).
+  msrv:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/rust
+        with:
+          toolchain: "1.88"
+      - run: cargo check --workspace --all-targets --locked
+
+  # Advisories (RustSec), licenses, bans and sources, see deny.toml.
+  deny:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: EmbarkStudios/cargo-deny-action@bb119f768ea239e765aeaef5769558d4f21213aa # v2.1.5
+
+  # Workflow files (release.yml only runs on main, so its mistakes would show up too late).
+  # The image is pinned by digest; Dependabot does not see it, update by hand.
+  actionlint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:1.7.12@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667 -color
+
+  # Static bridge binaries as in the release (release.yml uploads them).
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        # Asset names follow the Docker platform.
+        include:
+          - target: x86_64-unknown-linux-musl
+            asset: bshb-mqtt-linux-amd64
+          - target: aarch64-unknown-linux-musl
+            asset: bshb-mqtt-linux-arm64
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/build-binary
+        with:
+          target: ${{ matrix.target }}
+          asset: ${{ matrix.asset }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ matrix.asset }}
+          path: dist/${{ matrix.asset }}
+          retention-days: 14
+
+  # The bridge image for the runner's platform (release.yml publishes amd64 and arm64).
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: docker build -f crates/bshb-mqtt/Dockerfile -t bshb-mqtt:ci .
+      - name: The image starts the bridge binary
+        run: docker run --rm bshb-mqtt:ci --version
+
+  # The bshb Python package on its own: its tests, stubs/types and lint.
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/rust
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - name: maturin develop + pytest
+        working-directory: crates/bshb-py
+        run: |
+          uv venv -p 3.13 .venv
+          uv pip install -p .venv 'maturin>=1.9.4,<2' --group test --group lint
+          .venv/bin/maturin develop --locked
+          .venv/bin/pytest
+      - name: Stubs match the extension, types check
+        working-directory: crates/bshb-py
+        run: |
+          .venv/bin/python -m mypy.stubtest bshb --allowlist stubtest-allowlist.txt
+          .venv/bin/mypy
+      - name: ruff
+        working-directory: crates/bshb-py
+        run: |
+          .venv/bin/ruff format --check
+          .venv/bin/ruff check
+
+  # One wheel as in the release (release.yml builds all of them), tested on Alpine like Home
+  # Assistant OS, plus the sdist, which must build on its own (PyPI falls back to it).
+  wheel:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/build-wheel
+        with:
+          target: x86_64-unknown-linux-musl
+          compatibility: musllinux_1_2
+      - name: Test the wheel on Alpine
+        run: |
+          for python in 3.13 3.14; do
+            docker run --rm -v "$PWD:/src:ro" -w /src/crates/bshb-py "python:$python-alpine" sh -euc '
+              pip install --quiet --root-user-action=ignore --group test /src/dist/*.whl
+              PYTHONDONTWRITEBYTECODE=1 python -m pytest -p no:cacheprovider tests
+            '
+          done
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - name: Build the sdist
+        working-directory: crates/bshb-py
+        run: |
+          uvx --from 'maturin>=1.9.4,<2' maturin sdist --out ../../sdist
+          grep -q '/crates/bshb-py/LICENSE$' < <(tar tzf ../../sdist/*.tar.gz)
+      # Everything the crates read at compile time (include_str!) must be in the sdist.
+      - name: Build a wheel from the sdist
+        run: uv build --wheel --out-dir "$RUNNER_TEMP/sdist-wheel" sdist/*.tar.gz
+
+  # The integration's own checks, against the real bshb library built from this commit.
+  integration:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/rust
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      # Generated from strings.json and crates/bshb-ha/translations (xtask translations).
+      - name: Translation files are up to date
+        run: cargo run --locked -p xtask -- translations --check
+      - name: Test environment with the bshb library
+        run: |
+          uv venv -p 3.14 .venv-ha
+          uv pip install -p .venv-ha -r requirements_test.txt 'maturin>=1.9.4,<2'
+          cd crates/bshb-py
+          VIRTUAL_ENV="$GITHUB_WORKSPACE/.venv-ha" ../../.venv-ha/bin/maturin develop --locked
+      - name: ruff
+        run: |
+          .venv-ha/bin/ruff format --check custom_components tests
+          .venv-ha/bin/ruff check custom_components tests
+      - name: mypy
+        run: .venv-ha/bin/python -m mypy
+      - name: pytest
+        run: .venv-ha/bin/pytest
+
+  # hassfest validation of the integration.
+  home-assistant:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: home-assistant/actions/hassfest@07f46fd2e19967768b5fd3000f91f857452b767c # 2026.11.0
+
+  # The squash commit takes the PR title, so it must be a conventional commit.
+  pr-title:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          types='build|chore|ci|docs|feat|fix|perf|refactor|revert|style|test'
+          if ! grep -qE "^($types)(\([a-z0-9._/-]+\))?!?: [^ ]" <<<"$TITLE"; then
+            echo "::error::PR title is not a conventional commit (type(scope): subject)"
+            exit 1
+          fi
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
