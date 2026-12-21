@@ -187,7 +187,7 @@ dependencies = [
 
 [[package]]
 name = "bosch-smart-home-bridge"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "anyhow",
  "base64 0.22.1",
@@ -215,7 +215,7 @@ dependencies = [
 
 [[package]]
 name = "bshb-ha"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -224,7 +224,7 @@ dependencies = [
 
 [[package]]
 name = "bshb-hub"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "bosch-smart-home-bridge",
  "bshb-ha",
@@ -241,7 +241,7 @@ dependencies = [
 
 [[package]]
 name = "bshb-model"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -250,7 +250,7 @@ dependencies = [
 
 [[package]]
 name = "bshb-mqtt"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "anyhow",
  "bosch-smart-home-bridge",
@@ -273,7 +273,7 @@ dependencies = [
 
 [[package]]
 name = "bshb-py"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "bosch-smart-home-bridge",
  "bshb-ha",
@@ -2410,7 +2410,7 @@ dependencies = [
 
 [[package]]
 name = "xtask"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "heck",
  "serde",
