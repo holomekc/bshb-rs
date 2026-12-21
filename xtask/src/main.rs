@@ -2,8 +2,11 @@
 //!
 //! - `codegen` — regenerate `crates/bshb-model/src/generated/` from `schema/schema.json`.
 //! - `codegen --check` — fail if the generated code is out of date.
+//! - `translations` — regenerate the translation files of `custom_components/bshb`.
+//! - `translations --check` — fail if they are out of date.
 
 mod codegen;
+mod translations;
 
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
@@ -14,7 +17,9 @@ fn main() -> ExitCode {
     let result = match args.as_slice() {
         ["codegen"] => codegen::run(&workspace_root(), false),
         ["codegen", "--check"] => codegen::run(&workspace_root(), true),
-        _ => Err("usage: cargo xtask codegen [--check]".to_owned()),
+        ["translations"] => translations::run(&workspace_root(), false),
+        ["translations", "--check"] => translations::run(&workspace_root(), true),
+        _ => Err("usage: cargo xtask codegen|translations [--check]".to_owned()),
     };
     match result {
         Ok(()) => ExitCode::SUCCESS,
@@ -36,6 +41,13 @@ mod tests {
     #[test]
     fn generated_code_is_up_to_date() {
         if let Err(message) = super::codegen::run(&super::workspace_root(), true) {
+            panic!("{message}");
+        }
+    }
+
+    #[test]
+    fn translations_are_up_to_date() {
+        if let Err(message) = super::translations::run(&super::workspace_root(), true) {
             panic!("{message}");
         }
     }
