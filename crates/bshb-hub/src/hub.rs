@@ -4,14 +4,18 @@ use std::collections::BTreeSet;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::Duration;
 
-use bshb_ha::{CommandError, HaCommand, HaValue};
+use bshb_ha::{Command, CommandError, DeviceTrigger, HaCommand, HaValue, RepairIssue};
 use futures_util::StreamExt as _;
-use serde_json::Value;
+use futures_util::future::join_all;
+use serde_json::{Map, Value};
 use tokio::sync::{mpsc, watch};
 use tokio::task::JoinHandle;
 
 use crate::controller::{Controller, ControllerError, FeedItem};
 use crate::installation::{Applied, Documents, Installation, Snapshot};
+
+/// Lower bound of [`HubConfig::system_refresh_interval`].
+const MIN_SYSTEM_REFRESH_INTERVAL: Duration = Duration::from_secs(1);
 
 /// Prefix of all API paths.
 const API_ROOT: &str = "/smarthome";
@@ -22,12 +26,16 @@ pub struct HubConfig {
     /// While the controller is unreachable, how often it is probed (the event feed retries
     /// on its own but only reports failures and events).
     pub probe_interval: Duration,
+    /// How often system sources without events of their own (not
+    /// [`live`](bshb_ha::SystemSource::live)) are re-read; at least once a second.
+    pub system_refresh_interval: Duration,
 }
 
 impl Default for HubConfig {
     fn default() -> Self {
         Self {
             probe_interval: Duration::from_secs(30),
+            system_refresh_interval: Duration::from_secs(300),
         }
     }
 }
@@ -64,6 +72,8 @@ impl Update {
 pub enum HubError {
     #[error("unknown entity {0}")]
     UnknownEntity(String),
+    #[error("unknown repair issue {0}")]
+    UnknownIssue(String),
     #[error(transparent)]
     Command(#[from] CommandError),
     #[error(transparent)]
@@ -100,7 +110,7 @@ impl Hub {
         controller: Arc<dyn Controller>,
         config: HubConfig,
     ) -> Result<Self, ControllerError> {
-        let documents = load(controller.as_ref()).await?;
+        let (documents, _) = load(controller.as_ref()).await?;
         Ok(Self {
             shared: Arc::new(Shared {
                 controller,
@@ -177,16 +187,44 @@ impl Hub {
         lock(&self.shared.installation).diagnostics()
     }
 
-    /// Executes a Home Assistant command: sends the requests of [`bshb_ha::command`] in
-    /// order. The new state arrives through the event feed.
+    /// Extra state attributes of an entity (empty when it has none); `None` for unknown
+    /// unique ids.
+    pub fn attributes(&self, unique_id: &str) -> Option<Map<String, Value>> {
+        lock(&self.shared.installation).attributes(unique_id)
+    }
+
+    /// Controller messages as Home Assistant repair issues.
+    pub fn repair_issues(&self) -> Vec<RepairIssue> {
+        lock(&self.shared.installation).repair_issues()
+    }
+
+    /// Device triggers of a device: `(unique id of the event entity, trigger)`.
+    pub fn device_triggers(&self, device_id: &str) -> Vec<(String, DeviceTrigger)> {
+        lock(&self.shared.installation).device_triggers(device_id)
+    }
+
+    /// Executes a Home Assistant command: sends the requests of
+    /// [`SystemStates::command`](bshb_ha::SystemStates::command) in order. The new state
+    /// arrives through the event feed.
     pub async fn command(&self, unique_id: &str, command: &HaCommand) -> Result<(), HubError> {
-        let requests = {
-            let installation = lock(&self.shared.installation);
-            let entity = installation
-                .entity(unique_id)
-                .ok_or_else(|| HubError::UnknownEntity(unique_id.to_owned()))?;
-            bshb_ha::command(entity, command)?
-        };
+        let requests = lock(&self.shared.installation)
+            .command(unique_id, command)
+            .ok_or_else(|| HubError::UnknownEntity(unique_id.to_owned()))??;
+        self.send(requests).await
+    }
+
+    /// Fixes (dismisses) a repair issue: deletes its message on the controller.
+    pub async fn fix_issue(&self, issue_id: &str) -> Result<(), HubError> {
+        let fix = lock(&self.shared.installation)
+            .repair_issues()
+            .into_iter()
+            .find(|issue| issue.id == issue_id)
+            .ok_or_else(|| HubError::UnknownIssue(issue_id.to_owned()))?
+            .fix;
+        self.send(vec![fix]).await
+    }
+
+    async fn send(&self, requests: Vec<Command>) -> Result<(), HubError> {
         for request in requests {
             let path = format!("{API_ROOT}{}", request.path());
             tracing::debug!(method = request.method().as_str(), %path, "sending command");
@@ -199,8 +237,11 @@ impl Hub {
     }
 }
 
-/// Loads the documents the installation is built from.
-async fn load(controller: &dyn Controller) -> Result<Documents, ControllerError> {
+/// Loads the documents the installation is built from. Also returns the system sources that
+/// failed transiently: their last document should be kept.
+async fn load(
+    controller: &dyn Controller,
+) -> Result<(Documents, Vec<&'static str>), ControllerError> {
     let list = |path: &'static str| async move {
         match controller.get(path).await? {
             Value::Array(items) => Ok(items),
@@ -218,16 +259,64 @@ async fn load(controller: &dyn Controller) -> Result<Documents, ControllerError>
         list("/smarthome/scenarios"),
         list("/smarthome/userdefinedstates"),
     )?;
-    // Only the software version comes from here.
-    let information = controller.get("/smarthome/information").await.ok();
-    Ok(Documents {
+    let paths: Vec<&'static str> = bshb_ha::system_sources().iter().map(|s| s.path).collect();
+    let responses = join_all(paths.iter().map(|path| fetch_source(controller, path))).await;
+    let mut system = std::collections::BTreeMap::new();
+    let mut kept = Vec::new();
+    for (path, response) in paths.into_iter().zip(responses) {
+        match response {
+            Fetched::Response(200..=299, body) if !body.is_null() => {
+                system.insert(path.to_owned(), body);
+            }
+            Fetched::Response(status, _) if marks_absent(status) => {}
+            // 401/403 arrive as `NotPaired`; the main documents prove the pairing is fine.
+            Fetched::Failed(ControllerError::NotPaired(_)) => {}
+            Fetched::Response(..) => kept.push(path),
+            Fetched::Failed(error) => {
+                tracing::debug!(path, %error, "system source not read");
+                kept.push(path);
+            }
+        }
+    }
+    // Only the software version comes from here (it is a system source, too).
+    let information = system.get(INFORMATION).cloned();
+    let documents = Documents {
         information,
         devices,
         services,
         rooms,
         scenarios,
         user_defined_states,
-    })
+        system,
+    };
+    Ok((documents, kept))
+}
+
+const INFORMATION: &str = "/information";
+
+/// Answer to `GET` of a system source (relative to `/smarthome`).
+enum Fetched {
+    /// Status and body, for [`SystemStates::insert_source`](bshb_ha::SystemStates::insert_source).
+    Response(u16, Value),
+    /// No usable answer (transport failure, rejected certificate, unparsable body).
+    Failed(ControllerError),
+}
+
+async fn fetch_source(controller: &dyn Controller, path: &str) -> Fetched {
+    match controller.get(&format!("{API_ROOT}{path}")).await {
+        Ok(body) => Fetched::Response(200, body),
+        Err(ControllerError::Http { status, .. }) => Fetched::Response(status, Value::Null),
+        Err(error) => Fetched::Failed(error),
+    }
+}
+
+/// Whether `status` marks a feature as absent, by the rule of
+/// [`SystemStates::insert_source`](bshb_ha::SystemStates::insert_source) (other non-2xx
+/// statuses are transient).
+fn marks_absent(status: u16) -> bool {
+    let mut probe = bshb_ha::SystemStates::new();
+    probe.insert_source(INFORMATION, 200, Value::Bool(true));
+    probe.insert_source(INFORMATION, status, Value::Null) && probe.get(INFORMATION).is_none()
 }
 
 fn kind(value: &Value) -> &'static str {
@@ -241,27 +330,51 @@ fn kind(value: &Value) -> &'static str {
     }
 }
 
+/// Why the feed loop woke up.
+enum Wake {
+    Feed(Option<FeedItem>),
+    /// Time to re-read the system sources without events.
+    SystemRefresh,
+}
+
 /// Follows the feed until the hub is closed.
 async fn run(shared: Arc<Shared>, tx: mpsc::UnboundedSender<Update>) {
     let mut feed = shared.controller.feed();
     let mut closed = shared.closed.subscribe();
+    let period = shared
+        .config
+        .system_refresh_interval
+        .max(MIN_SYSTEM_REFRESH_INTERVAL);
+    let mut system_refresh = tokio::time::interval_at(tokio::time::Instant::now() + period, period);
+    system_refresh.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Delay);
     loop {
         let offline = !lock(&shared.status).online;
-        let item = tokio::select! {
+        let wake = tokio::select! {
             _ = closed.wait_for(|closed| *closed) => break,
-            item = feed.next() => item,
+            item = feed.next() => Wake::Feed(item),
             () = tokio::time::sleep(shared.config.probe_interval), if offline => {
-                Some(FeedItem::Subscribed)
+                Wake::Feed(Some(FeedItem::Subscribed))
             }
+            _ = system_refresh.tick(), if !offline => Wake::SystemRefresh,
         };
-        let update = match item {
-            None => break,
-            Some(FeedItem::Subscribed) => refresh(&shared).await,
-            Some(FeedItem::Event(event)) => {
-                let applied = lock(&shared.installation).apply(&event);
+        let update = match wake {
+            Wake::SystemRefresh => {
+                let paths: Vec<&str> = bshb_ha::system_sources()
+                    .iter()
+                    .filter(|s| !s.live)
+                    .map(|s| s.path)
+                    .collect();
+                let applied = refresh_sources(&shared, &paths).await;
                 set_status(&shared, applied, None)
             }
-            Some(FeedItem::Error(error)) => {
+            Wake::Feed(None) => break,
+            Wake::Feed(Some(FeedItem::Subscribed)) => refresh(&shared).await,
+            Wake::Feed(Some(FeedItem::Event(event))) => {
+                let mut applied = lock(&shared.installation).apply(&event);
+                applied.merge(refresh_sources(&shared, bshb_ha::refresh_after(&event)).await);
+                set_status(&shared, applied, None)
+            }
+            Wake::Feed(Some(FeedItem::Error(error))) => {
                 tracing::debug!(%error, "event feed failed");
                 set_status(&shared, Applied::default(), Some(error))
             }
@@ -274,11 +387,34 @@ async fn run(shared: Arc<Shared>, tx: mpsc::UnboundedSender<Update>) {
     feed.close().await;
 }
 
+/// Re-reads system sources; failures keep the last documents (the feed reports outages).
+async fn refresh_sources(shared: &Shared, paths: &[&str]) -> Applied {
+    let mut applied = Applied::default();
+    for &path in paths {
+        match fetch_source(shared.controller.as_ref(), path).await {
+            Fetched::Response(status, body) => {
+                applied.merge(lock(&shared.installation).apply_source(path, status, body));
+            }
+            Fetched::Failed(error) => {
+                tracing::debug!(path, %error, "system source not refreshed");
+            }
+        }
+    }
+    applied
+}
+
 /// Reloads everything after a (re)subscription or a successful probe.
 async fn refresh(shared: &Shared) -> Option<Update> {
     match load(shared.controller.as_ref()).await {
-        Ok(documents) => {
-            let applied = lock(&shared.installation).replace(documents);
+        Ok((mut documents, kept)) => {
+            let mut installation = lock(&shared.installation);
+            for path in kept {
+                if let Some(doc) = installation.system_document(path) {
+                    documents.system.insert(path.to_owned(), doc.clone());
+                }
+            }
+            let applied = installation.replace(documents);
+            drop(installation);
             set_status(shared, applied, None).map(|update| Update {
                 refreshed: true,
                 ..update

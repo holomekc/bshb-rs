@@ -165,6 +165,7 @@ impl Hub {
         let timeout = seconds(timeout, "timeout")?;
         let config = HubConfig {
             probe_interval: seconds(probe_interval, "probe_interval")?,
+            ..HubConfig::default()
         };
         let certificate = certificate.get().inner.clone();
         let fake = testing::lookup(&host);

@@ -33,6 +33,7 @@ fn documents() -> Documents {
 async fn connect(fake: &FakeController) -> Hub {
     let config = HubConfig {
         probe_interval: Duration::from_millis(50),
+        ..HubConfig::default()
     };
     Hub::connect(Arc::new(fake.clone()), config).await.unwrap()
 }
@@ -56,7 +57,8 @@ async fn connect_loads_the_snapshot() {
     let snapshot = hub.snapshot();
     assert_eq!(snapshot.controller.sw_version.as_deref(), Some("10.0"));
     assert_eq!(snapshot.devices.len(), 1);
-    assert_eq!(snapshot.entities.len(), 3);
+    // switch, scenario, user-defined state, controller firmware update and restart
+    assert_eq!(snapshot.entities.len(), 5);
     assert_eq!(hub.value(SWITCH), Some(HaValue::Bool(false)));
     assert!(hub.online());
     assert!(hub.is_available(PLUG));
@@ -87,7 +89,7 @@ async fn events_update_values() {
     let first = next(&mut rx).await;
     assert!(first.online);
     assert!(first.refreshed, "reloaded values are not events");
-    assert_eq!(first.changed.len(), 3);
+    assert_eq!(first.changed.len(), 5);
     fake.push_event(
         json!({"@type": "DeviceServiceData", "id": "PowerSwitch", "deviceId": PLUG,
         "state": {"@type": "powerSwitchState", "switchState": "ON"}}),

@@ -3,14 +3,20 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use bshb_ha::{
-    EntityDescription, HaDevice, HaValue, ServiceStates, controller_device, entities, ha_device,
-    is_available, scenario_entities, user_defined_state_entities, user_defined_state_key,
+    Command, CommandError, DeviceTrigger, EntityDescription, HaCommand, HaDevice, HaValue,
+    RepairIssue, ServiceStates, SystemStates, controller_device, device_triggers, entities,
+    ha_device, is_available, repair_issues, scenario_entities, system_entities, system_sources,
+    user_defined_state_entities, user_defined_state_key,
 };
 use serde::Serialize;
 use serde_json::{Map, Value, json};
 
 /// Fallback controller id for an installation without devices.
 const DEFAULT_CONTROLLER_ID: &str = "controller";
+/// Name documents the system layer reads besides its sources.
+const DEVICES: &str = "/devices";
+const ROOMS: &str = "/rooms";
+const INFORMATION: &str = "/information";
 
 /// The documents the hub loads from the controller.
 #[derive(Debug, Clone, Default, PartialEq)]
@@ -27,11 +33,15 @@ pub struct Documents {
     pub scenarios: Vec<Value>,
     /// `/userdefinedstates`.
     pub user_defined_states: Vec<Value>,
+    /// Documents of the [`system_sources`] the controller offers, keyed by path (relative to
+    /// `/smarthome`); a missing path means the feature is absent.
+    pub system: BTreeMap<String, Value>,
 }
 
 impl Documents {
     /// Reads the documents from one JSON object with the keys `information`, `devices`,
-    /// `services`, `rooms`, `scenarios` and `userdefinedstates` (missing keys are empty).
+    /// `services`, `rooms`, `scenarios`, `userdefinedstates` and `system` (an object of
+    /// system source paths and their documents; missing keys are empty).
     pub fn from_value(value: &Value) -> Self {
         let list = |key: &str| {
             value
@@ -47,6 +57,17 @@ impl Documents {
             rooms: list("rooms"),
             scenarios: list("scenarios"),
             user_defined_states: list("userdefinedstates"),
+            system: value
+                .get("system")
+                .and_then(Value::as_object)
+                .map(|system| {
+                    system
+                        .iter()
+                        .filter(|(_, doc)| !doc.is_null())
+                        .map(|(path, doc)| (path.clone(), doc.clone()))
+                        .collect()
+                })
+                .unwrap_or_default(),
         }
     }
 }
@@ -58,7 +79,7 @@ pub struct Snapshot {
     pub controller: HaDevice,
     /// Devices that have at least one entity, in controller order.
     pub devices: Vec<HaDevice>,
-    /// Entities of the devices, then scenarios and user-defined states.
+    /// Entities of the devices, then scenarios, user-defined states and system features.
     pub entities: Vec<EntityDescription>,
 }
 
@@ -68,7 +89,8 @@ pub struct Applied {
     /// Unique ids of entities whose value or availability may have changed.
     pub changed: BTreeSet<String>,
     /// Devices, scenarios or user-defined states were added, removed, renamed or moved,
-    /// or devices got other services: the snapshot is outdated.
+    /// devices got other services, or system entities came, went or changed their
+    /// description: the snapshot is outdated.
     pub structure_changed: bool,
 }
 
@@ -95,6 +117,10 @@ pub struct Installation {
     rooms: Vec<Value>,
     scenarios: Vec<Value>,
     user_defined_states: Vec<Value>,
+    /// System source documents (plus `/devices` and `/rooms` for names).
+    system: SystemStates,
+    /// The system entities of the current index, to notice when they change.
+    system_entities: Vec<EntityDescription>,
     index: Index,
 }
 
@@ -107,6 +133,8 @@ struct Index {
     by_source: BTreeMap<(String, String), Vec<String>>,
     /// device id → unique ids.
     by_device: BTreeMap<String, Vec<String>>,
+    /// system source path → unique ids (of any device).
+    by_path: BTreeMap<String, Vec<String>>,
 }
 
 /// What makes up the structure of an installation; a change outdates the snapshot.
@@ -123,6 +151,8 @@ impl Installation {
             rooms: Vec::new(),
             scenarios: Vec::new(),
             user_defined_states: Vec::new(),
+            system: SystemStates::new(),
+            system_entities: Vec::new(),
             index: Index::default(),
         };
         this.load(documents);
@@ -145,7 +175,29 @@ impl Installation {
             .into_iter()
             .filter(|s| !is_deleted(s))
             .collect();
+        self.system = SystemStates::new();
+        if let Some(information) = &self.information {
+            // `/information` is a system source too.
+            self.system
+                .insert_source(INFORMATION, 200, information.clone());
+        }
+        for (path, doc) in documents.system {
+            self.system.insert_source(&path, 200, doc);
+        }
+        self.sync_names();
         self.reindex();
+    }
+
+    /// Copies `/devices` and `/rooms` into the system documents (names in lists and
+    /// repair issues). Returns whether they changed.
+    fn sync_names(&mut self) -> bool {
+        let devices = self
+            .system
+            .insert_source(DEVICES, 200, Value::from(self.devices.clone()));
+        let rooms = self
+            .system
+            .insert_source(ROOMS, 200, Value::from(self.rooms.clone()));
+        devices || rooms
     }
 
     /// Id of the controller device (`rootDeviceId` of the devices).
@@ -201,7 +253,67 @@ impl Installation {
                 states.insert(key, state);
             }
         }
+        self.system.merge_into(&mut states);
         Some(bshb_ha::value(entity, &states))
+    }
+
+    /// Extra state attributes of an entity (empty without
+    /// [`EntityDescription::has_attributes`]); `None` for unknown unique ids.
+    pub fn attributes(&self, unique_id: &str) -> Option<Map<String, Value>> {
+        let entity = self.entity(unique_id)?;
+        if !entity.has_attributes {
+            return Some(Map::new());
+        }
+        let mut states = ServiceStates::new();
+        for service in self.device_services(&entity.device_id) {
+            states.insert_service(service);
+        }
+        self.system.merge_into(&mut states);
+        Some(bshb_ha::attributes(entity, &states))
+    }
+
+    /// Requests for a command; `None` for unknown unique ids. Entities that rewrite a whole
+    /// controller resource use its current document.
+    pub fn command(
+        &self,
+        unique_id: &str,
+        command: &HaCommand,
+    ) -> Option<Result<Vec<Command>, CommandError>> {
+        let entity = self.entity(unique_id)?;
+        Some(self.system.command(entity, command))
+    }
+
+    /// Controller messages as Home Assistant repair issues.
+    pub fn repair_issues(&self) -> Vec<RepairIssue> {
+        repair_issues(&self.system)
+    }
+
+    /// Device triggers of a device: `(unique id of the event entity, trigger)`.
+    pub fn device_triggers(&self, device_id: &str) -> Vec<(String, DeviceTrigger)> {
+        self.ids_of_device(device_id)
+            .into_iter()
+            .filter_map(|id| Some((self.entity(&id)?.clone(), id)))
+            .flat_map(|(entity, id)| {
+                device_triggers(&entity)
+                    .into_iter()
+                    .map(move |trigger| (id.clone(), trigger))
+            })
+            .collect()
+    }
+
+    /// The current document of a system source, if the feature is present.
+    pub fn system_document(&self, path: &str) -> Option<&Value> {
+        self.system.get(path)
+    }
+
+    /// Stores the response of `GET path` for a system source (see
+    /// [`SystemStates::insert_source`]).
+    pub fn apply_source(&mut self, path: &str, status: u16, body: Value) -> Applied {
+        let mut applied = Applied::default();
+        if self.system.insert_source(path, status, body) {
+            self.system_changed(&[path], &mut applied);
+        }
+        applied
     }
 
     /// Whether a device is reachable; the controller always is.
@@ -213,7 +325,8 @@ impl Installation {
     pub fn apply(&mut self, event: &Value) -> Applied {
         let before = self.structure();
         let mut applied = Applied::default();
-        match text(event, "@type") {
+        let type_name = text(event, "@type");
+        match type_name {
             Some("DeviceServiceData") => {
                 if let Some(key) = service_key(event) {
                     applied.changed = self.ids_of_source(&key.0, &key.1);
@@ -245,19 +358,67 @@ impl Installation {
             }
             _ => {}
         }
+        let mut paths = Vec::new();
+        match type_name {
+            Some("device" | "room") => {
+                if self.sync_names() {
+                    paths.extend([DEVICES, ROOMS]);
+                }
+            }
+            Some("DeviceServiceData" | "scenario" | "userDefinedState") => {}
+            _ => {
+                // Only system `@type`s change system documents: compare just for them.
+                let old = self.system.clone();
+                if self.system.apply_event(event) {
+                    paths.extend(
+                        system_sources()
+                            .iter()
+                            .map(|s| s.path)
+                            .filter(|path| old.get(path) != self.system.get(path)),
+                    );
+                }
+            }
+        }
         if self.structure() != before {
             applied.structure_changed = true;
             self.reindex();
         }
+        if !paths.is_empty() {
+            self.system_changed(&paths, &mut applied);
+        }
         applied
+    }
+
+    /// After system documents changed: re-describes the system entities (a new or removed
+    /// item changes the structure) and marks the entities reading `paths` as changed.
+    fn system_changed(&mut self, paths: &[&str], applied: &mut Applied) {
+        let described = system_entities(&self.controller_id, &self.system, &self.devices);
+        if described != self.system_entities {
+            applied.structure_changed = true;
+            self.reindex();
+        }
+        for path in paths {
+            applied
+                .changed
+                .extend(self.index.by_path.get(*path).into_iter().flatten().cloned());
+        }
     }
 
     /// Replaces all documents with freshly loaded ones (after a resubscribe). Every entity
     /// counts as changed.
     pub fn replace(&mut self, documents: Documents) -> Applied {
-        let before = (self.controller_id.clone(), self.structure());
+        let before = (
+            self.controller_id.clone(),
+            self.structure(),
+            std::mem::take(&mut self.system_entities),
+        );
         self.load(documents);
-        let structure_changed = before != (self.controller_id.clone(), self.structure());
+        let structure_changed = before
+            != (
+                self.controller_id.clone(),
+                self.structure(),
+                self.system_entities.clone(),
+            );
         Applied {
             changed: self.index.order.iter().cloned().collect(),
             structure_changed,
@@ -321,6 +482,11 @@ impl Installation {
             "scenarios": self.scenarios.len(),
             "user_defined_states": self.user_defined_states.len(),
             "entities": self.index.order.len(),
+            "system_sources": system_sources()
+                .iter()
+                .filter(|s| self.system.get(s.path).is_some())
+                .map(|s| s.path)
+                .collect::<Vec<_>>(),
         });
         anonymize(&mut diagnostics, &aliases);
         diagnostics
@@ -404,6 +570,8 @@ impl Installation {
             &self.controller_id,
             &self.user_defined_states,
         ));
+        self.system_entities = system_entities(&self.controller_id, &self.system, &self.devices);
+        described.extend(self.system_entities.iter().cloned());
         let mut index = Index::default();
         for entity in described {
             if index.entities.contains_key(&entity.unique_id) {
@@ -411,6 +579,13 @@ impl Installation {
             }
             let id = entity.unique_id.clone();
             for source in &entity.sources {
+                if source.starts_with('/') {
+                    index
+                        .by_path
+                        .entry(source.clone())
+                        .or_default()
+                        .push(id.clone());
+                }
                 index
                     .by_source
                     .entry((entity.device_id.clone(), source.clone()))
@@ -537,6 +712,7 @@ mod tests {
                 json!({"@type": "userDefinedState", "id": "u1", "name": "Guests", "state": true}),
                 json!({"@type": "userDefinedState", "id": "u2", "name": "Old", "state": true, "deleted": true}),
             ],
+            system: BTreeMap::new(),
         }
     }
 
@@ -599,7 +775,7 @@ mod tests {
         assert!(inst.apply(&other).is_empty());
         // unknown and malformed events are ignored
         assert!(
-            inst.apply(&json!({"@type": "message", "id": "m"}))
+            inst.apply(&json!({"@type": "somethingNew", "id": "m"}))
                 .is_empty()
         );
         assert!(inst.apply(&json!("garbage")).is_empty());

@@ -43,7 +43,9 @@ impl From<ControllerError> for Error {
 impl From<HubError> for Error {
     fn from(error: HubError) -> Self {
         match error {
-            HubError::UnknownEntity(_) | HubError::Command(_) => Self::Command(error.to_string()),
+            HubError::UnknownEntity(_) | HubError::UnknownIssue(_) | HubError::Command(_) => {
+                Self::Command(error.to_string())
+            }
             HubError::Controller(error) => Self::Controller(error),
             HubError::Usage(message) => Self::Usage(message),
         }

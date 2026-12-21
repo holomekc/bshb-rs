@@ -1,16 +1,18 @@
 //! An in-memory controller for tests of code that uses the hub.
 //!
-//! Serves the documents it was created with, records every `POST`/`PUT`, applies state
-//! changes like the controller (a `PUT …/state` merges into the service state and is pushed
-//! as event) and lets the test push events, drop the subscription, go offline or revoke
-//! the pairing.
+//! Serves the documents it was created with (system sources from [`Documents::system`];
+//! others answer 404), records every `POST`/`PUT`/`DELETE`, applies state changes like the
+//! controller (a `PUT …/state` merges into the service state, a `PUT` of a system resource
+//! replaces it; both are pushed as events) and lets the test push events, drop the
+//! subscription, go offline or revoke the pairing.
 
+use std::collections::BTreeMap;
 use std::pin::Pin;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::task::{Context, Poll};
 use std::time::Duration;
 
-use bshb_ha::Method;
+use bshb_ha::{Method, SystemStates, system_sources};
 use futures_core::Stream;
 use serde_json::{Map, Value, json};
 use tokio::sync::mpsc;
@@ -38,6 +40,8 @@ struct State {
     presses_needed: u32,
     requests: Vec<Request>,
     feeds: Vec<mpsc::UnboundedSender<FeedItem>>,
+    /// `GET` errors by absolute path.
+    failures: BTreeMap<String, ControllerError>,
 }
 
 /// An in-memory controller. Cheap to clone; clones share the state.
@@ -76,6 +80,7 @@ impl FakeController {
                 presses_needed: 0,
                 requests: Vec::new(),
                 feeds: Vec::new(),
+                failures: BTreeMap::new(),
             })),
         }
     }
@@ -211,7 +216,27 @@ impl FakeController {
         }
     }
 
-    /// Requests received so far (`POST` and `PUT`).
+    /// Sets (`Some`) or removes (`None`: 404) the document of a system source without
+    /// pushing an event (seen when the hub re-reads it).
+    pub fn set_system_document(&self, path: &str, document: Option<Value>) {
+        let system = &mut self.state().documents.system;
+        match document {
+            Some(document) => system.insert(path.to_owned(), document),
+            None => system.remove(path),
+        };
+    }
+
+    /// Makes `GET path` (relative to `/smarthome`) fail with `error` (`None`: answer again).
+    pub fn fail_get(&self, path: &str, error: Option<ControllerError>) {
+        let failures = &mut self.state().failures;
+        let path = format!("/smarthome{path}");
+        match error {
+            Some(error) => failures.insert(path, error),
+            None => failures.remove(&path),
+        };
+    }
+
+    /// Requests received so far (`POST`, `PUT` and `DELETE`).
     pub fn requests(&self) -> Vec<Request> {
         self.state().requests.clone()
     }
@@ -243,6 +268,9 @@ impl Controller for FakeController {
         let result = {
             let state = self.state();
             Self::check(&state).and_then(|()| {
+                if let Some(error) = state.failures.get(path) {
+                    return Err(error.clone());
+                }
                 let docs = &state.documents;
                 Ok(match path {
                     "/smarthome/devices" => Value::from(docs.devices.clone()),
@@ -251,7 +279,11 @@ impl Controller for FakeController {
                     "/smarthome/scenarios" => Value::from(docs.scenarios.clone()),
                     "/smarthome/userdefinedstates" => Value::from(docs.user_defined_states.clone()),
                     "/smarthome/information" => docs.information.clone().ok_or(not_found())?,
-                    _ => return Err(not_found()),
+                    _ => path
+                        .strip_prefix("/smarthome")
+                        .and_then(|path| docs.system.get(path))
+                        .cloned()
+                        .ok_or(not_found())?,
                 })
             })
         };
@@ -375,6 +407,15 @@ fn command_event(
             service_doc["@type"] = json!("DeviceServiceData");
             Some(service_doc)
         }
+        // A system resource written as a whole comes back as its event.
+        (Method::Put, _, Some(body @ Value::Object(fields)))
+            if fields.contains_key("@type")
+                && system_sources()
+                    .iter()
+                    .any(|s| path.starts_with(&format!("/smarthome{}", s.path))) =>
+        {
+            Some(body.clone())
+        }
         (Method::Put, ["userdefinedstates", id, "state"], Some(Value::Bool(on))) => {
             let mut doc = docs
                 .user_defined_states
@@ -426,7 +467,22 @@ fn apply(documents: &mut Documents, event: &Value) {
         Some("room") => replace(&mut documents.rooms),
         Some("scenario") => replace(&mut documents.scenarios),
         Some("userDefinedState") => replace(&mut documents.user_defined_states),
-        _ => {}
+        _ => apply_system(&mut documents.system, event),
+    }
+}
+
+/// Applies a system event (`message`, `automationRule`, …) to the served system documents.
+fn apply_system(system: &mut BTreeMap<String, Value>, event: &Value) {
+    let mut states = SystemStates::new();
+    for (path, doc) in system.iter() {
+        states.insert_source(path, 200, doc.clone());
+    }
+    if states.apply_event(event) {
+        for source in system_sources() {
+            if let Some(doc) = states.get(source.path) {
+                system.insert(source.path.to_owned(), doc.clone());
+            }
+        }
     }
 }
 

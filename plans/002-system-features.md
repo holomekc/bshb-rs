@@ -17,8 +17,8 @@ Goal: expose controller-level features in HA (both MQTT and native): open window
 
 ## Steps
 1. [x] ha: system layer in `bshb-ha` (sources list, `SystemStates` incl. long-poll `@type` updates, entities/values/commands/translations for all criteria above; device-trigger and energy-statistics helpers).
-2. [ ] control room: merge native integration branch (plan 001), then contracts for steps 3–4.
-3. [ ] hass: extend `bshb-hub` with the system layer (fetch `system_sources()`, apply poll `@type` events, expose system entities/values/commands) so there is one runtime.
+2. [x] control room: merge native integration branch (plan 001), then contracts for steps 3–4.
+3. [x] hass: extend `bshb-hub` with the system layer (fetch `system_sources()`, apply poll `@type` events, expose system entities/values/commands) so there is one runtime.
 3b. [ ] mqtt: move the bridge onto `bshb-hub` (drop its own cache/refresh engine), then new platforms `update`, `device_automation`, temporary-temperature topic.
 4. [ ] hass: wire system layer (fix climate deprecations: native_* temperature attributes; bshb-py API, repairs, entity service, zeroconf, device triggers, statistics import).
 5. [ ] control room: full check, review, live check, flow:cleanup.
