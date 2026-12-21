@@ -288,12 +288,23 @@ fn translations_match_the_entities() {
         needed.insert(format!("issues.{key}.title"));
         needed.insert(format!("issues.{key}.description"));
     }
+    // Binary sensors without a device class may name their on/off states (else "On"/"Off").
+    let mut allowed = needed.clone();
+    for e in all_entities() {
+        if let (Platform::BinarySensor, None, Some(key)) =
+            (e.platform, &e.device_class, &e.translation_key)
+        {
+            for state in ["on", "off"] {
+                allowed.insert(format!("entity.binary_sensor.{key}.state.{state}"));
+            }
+        }
+    }
     for (lang, text) in [("en", EN), ("de", DE)] {
         let json: Value = serde_json::from_str(text).expect("valid json");
         let mut have = BTreeSet::new();
         leaves("", &json, &mut have);
         let missing: Vec<_> = needed.difference(&have).collect();
-        let unused: Vec<_> = have.difference(&needed).collect();
+        let unused: Vec<_> = have.difference(&allowed).collect();
         assert!(missing.is_empty(), "{lang} misses {missing:#?}");
         assert!(unused.is_empty(), "{lang} has unused {unused:#?}");
     }

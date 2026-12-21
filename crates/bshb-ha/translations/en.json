@@ -8,7 +8,11 @@
         "name": "Child lock"
       },
       "heat_demand": {
-        "name": "Heat demand"
+        "name": "Heat demand",
+        "state": {
+          "off": "No demand",
+          "on": "Heating"
+        }
       },
       "privacy_mode": {
         "name": "Privacy mode"

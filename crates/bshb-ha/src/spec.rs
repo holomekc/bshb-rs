@@ -420,7 +420,7 @@ pub(crate) static SPECS: &[Spec] = &[
         Kind::Flag("ventilationMode"),
     )
     .class("window"),
-    spec("RoomClimateControl", "heat_demand", Kind::Flag("hasDemand")).class("heat"),
+    spec("RoomClimateControl", "heat_demand", Kind::Flag("hasDemand")).icon("mdi:fire"),
     // --- door/window contacts and alarm system
     spec("ShutterContact", "contact", Kind::OneOf("value", &["OPEN"]))
         .main()

@@ -8,7 +8,11 @@
         "name": "Kindersicherung"
       },
       "heat_demand": {
-        "name": "Wärmebedarf"
+        "name": "Wärmebedarf",
+        "state": {
+          "off": "Kein Bedarf",
+          "on": "Heizt"
+        }
       },
       "privacy_mode": {
         "name": "Privatsphäre-Modus"

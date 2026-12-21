@@ -861,7 +861,7 @@
       "suggested_area": "Living room",
       "via_device": "bshb_00-00-00-00-00-01"
     },
-    "device_class": "heat",
+    "icon": "mdi:fire",
     "name": "Heat demand",
     "origin": {
       "name": "bshb-mqtt",
@@ -927,7 +927,7 @@
       "suggested_area": "Bathroom",
       "via_device": "bshb_00-00-00-00-00-01"
     },
-    "device_class": "heat",
+    "icon": "mdi:fire",
     "name": "Heat demand",
     "origin": {
       "name": "bshb-mqtt",
@@ -993,7 +993,7 @@
       "suggested_area": "Bedroom",
       "via_device": "bshb_00-00-00-00-00-01"
     },
-    "device_class": "heat",
+    "icon": "mdi:fire",
     "name": "Heat demand",
     "origin": {
       "name": "bshb-mqtt",

@@ -233,6 +233,9 @@ fn room_climate_control() {
     assert_eq!(inst.value(rcc, "summer_mode"), Some(HaValue::Bool(false)));
     assert_eq!(inst.value(rcc, "ventilation"), Some(HaValue::Bool(false)));
     assert_eq!(inst.value(rcc, "heat_demand"), Some(HaValue::Bool(false)));
+    // "heat" would read Hot/Normal; demand is a plain yes/no with translated states.
+    let demand = inst.entity(rcc, "heat_demand").expect("heat_demand");
+    assert_eq!(demand.device_class, None);
     let device = ha_device(inst.device(rcc), &inst.rooms).expect("device");
     assert_eq!(device.name, "Bedroom");
     assert_eq!(device.suggested_area.as_deref(), Some("Bedroom"));
