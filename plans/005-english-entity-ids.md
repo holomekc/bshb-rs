@@ -7,6 +7,7 @@ Goal: new entities get English, language-independent entity ids `<domain>.<devic
 - [ ] Device names that come from translations (system devices, controller) use their English text; user-given controller names stay as they are.
 - [ ] Bridge: discovery sets `default_entity_id` to the same id.
 - [ ] Integration and bridge derive the id from one Rust function (bshb-ha), exposed to Python via bshb-py.
+- [ ] Devices hang under the controller's `parentDeviceId` when set (thermostats under their room climate control), else under the controller; integration and bridge alike.
 - [ ] Tests (mutation-checked), translations --check, full check green.
 
 ## Steps
@@ -17,3 +18,4 @@ Goal: new entities get English, language-independent entity ids `<domain>.<devic
 ## Decisions
 - No area in the id: names already contain rooms where users want them; avoids `wohnzimmer_wohnzimmer`.
 - Same approach as wism (English ids, shareable automations).
+- Device hierarchy follows `parentDeviceId` (user decision).

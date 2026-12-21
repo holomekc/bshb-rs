@@ -16,6 +16,8 @@
 //!   `system` module docs on [`SystemStates`] and [`system_sources`]).
 //! - `translations/en.json`, `translations/de.json`: entity names and enum states, also
 //!   available through [`entity_name`], [`state_label`] and [`display_name`].
+//! - [`object_id`]: language-independent (English) entity ids, carried as
+//!   [`EntityDescription::object_id`] by consumers that know the device.
 
 mod alarm;
 mod climate;
@@ -27,6 +29,7 @@ mod entities;
 mod event;
 mod light;
 mod model;
+mod object_id;
 mod schema;
 mod spec;
 mod states;
@@ -43,6 +46,7 @@ pub use model::{
     EntityCategory, EntityDescription, EventValue, Features, HaCommand, HaValue, HvacAction,
     HvacMode, LightOn, LightValue, Method, Platform, StateClass, UpdateValue,
 };
+pub use object_id::object_id;
 pub use states::ServiceStates;
 pub use system::{
     DeviceTrigger, IssueSeverity, RepairIssue, SystemSource, SystemStates, attributes,

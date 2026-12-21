@@ -184,6 +184,11 @@ pub struct EntityDescription {
     /// The entity has extra state attributes, see [`attributes`](crate::attributes).
     #[serde(default)]
     pub has_attributes: bool,
+    /// Suggested English object id (entity id without domain), see
+    /// [`object_id`](crate::object_id). The mapping knows no device names and leaves it
+    /// `None`; consumers that know the device fill it in (`bshb-hub` snapshots).
+    #[serde(default)]
+    pub object_id: Option<String>,
 }
 
 /// Current Home Assistant value of an entity.

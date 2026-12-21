@@ -231,6 +231,18 @@ fn every_named_entity_has_a_name() {
     }
 }
 
+#[test]
+fn every_entity_has_an_english_object_id() {
+    let device = crate::controller_device("controller", None);
+    let mut ids = BTreeSet::new();
+    for e in all_entities() {
+        let id = crate::object_id(&e, &device);
+        assert!(id.is_some(), "{} has no object id", e.unique_id);
+        ids.extend(id);
+    }
+    assert!(ids.len() > 50, "{}", ids.len());
+}
+
 /// `(path, text)` of every translation an entity needs.
 fn required(e: &EntityDescription) -> Vec<String> {
     let Some(key) = &e.translation_key else {
