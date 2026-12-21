@@ -11,7 +11,6 @@ Goal: expose controller-level features in HA (both MQTT and native): open window
 - [ ] Messages: count sensor + event entity; native: each message is a HA repair issue (translated by message code, placeholders from arguments), fixing/ignoring deletes it on the controller.
 - [ ] Heating: next setpoint + next change sensors, schedule select per room (`/schedule/meta`), away mode switch, temporary temperature with duration (native: entity service; MQTT: JSON command topic).
 - [ ] Automations (`/automation/rules`): enable switch + trigger button per rule; presence simulation switch; motion lights switch; heat surplus, air purity guardian, boiler relay, temperature drop service where present (tolerant when absent: 404/503 = feature missing).
-- [ ] Geofencing clients as "home" switches when the controller offers `/geofencing` (absent → no entities).
 - [ ] Device triggers for keypads/universal switches (native `device_trigger`, MQTT `device_automation` discovery).
 - [ ] Native only: zeroconf discovery in the config flow; energy history of power meters imported as long-term statistics.
 - [ ] Full check green; live check at the reference installation for everything it has (no writes that change alarm, firmware, reboot or heating there).
@@ -31,5 +30,6 @@ Goal: expose controller-level features in HA (both MQTT and native): open window
 - Messages map to repairs only in the native integration; MQTT gets the count sensor + event.
 - Temporary temperature in both: native entity service `bshb.set_temporary_temperature`; MQTT via a JSON command topic `…/temporary/set` `{"temperature":…,"duration":…}` (+ schedule select, away switch).
 - One runtime: `bshb-hub` is the only controller runtime (snapshot, system sources, long poll, commands); bridge and Python binding both sit on it.
+- No geofencing: the reference controller does not offer it; no code for features we cannot run.
 - Energy backfill only native (recorder statistics); MQTT cannot import history.
 - Live checks are read-only for alarm, firmware, reboot, heating schedules; a harmless config switch may be toggled and restored.
