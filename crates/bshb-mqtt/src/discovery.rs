@@ -62,6 +62,13 @@ impl Discovery<'_> {
             "unique_id".into(),
             json!(format!("{ID_PREFIX}{}", entity.unique_id)),
         );
+        if let Some(object_id) = &entity.object_id {
+            // English entity id for new entities; Home Assistant keeps registered ones.
+            c.insert(
+                "default_entity_id".into(),
+                json!(format!("{}.{object_id}", entity.platform.as_str())),
+            );
+        }
         if entity.use_device_name {
             c.insert("name".into(), Value::Null);
         } else if let Some(name) = display_name(entity, self.language) {
@@ -468,7 +475,8 @@ mod tests {
             "deviceServiceIds": ["TemperatureLevel"]});
         let rooms = [json!({"id": "hz_1", "name": "Hall"})];
         let ha = ha_device(&device, &rooms).unwrap();
-        let e = entities(&device, &[]).remove(0);
+        let mut e = entities(&device, &[]).remove(0);
+        e.object_id = Some("hall_temperature".into());
         let config = discovery(&topics).entity(&e, &ha, Some("bshb/hdm_ZigBee_1/availability"));
         assert_eq!(
             config.topic,
@@ -478,6 +486,7 @@ mod tests {
             config.payload,
             json!({
                 "unique_id": "bshb_hdm:ZigBee:1_TemperatureLevel_temperature",
+                "default_entity_id": "sensor.hall_temperature",
                 "device": {
                     "identifiers": ["bshb_hdm:ZigBee:1"], "name": "Hall", "manufacturer": "Bosch",
                     "model": "TWINGUARD", "serial_number": "1", "suggested_area": "Hall",

@@ -3,12 +3,12 @@
 Goal: new entities get English, language-independent entity ids `<domain>.<device name>_<English entity name>` (no area prefix), in the integration and the MQTT bridge.
 
 ## Acceptance criteria
-- [ ] Integration: a new entity's entity id is slugify(device name + English entity name); the main entity of a device (no entity name) is slugify(device name); registered entities keep their id (HA default).
-- [ ] Device names that come from translations (system devices, controller) use their English text; user-given controller names stay as they are.
-- [ ] Bridge: discovery sets `default_entity_id` to the same id.
-- [ ] Integration and bridge derive the id from one Rust function (bshb-ha), exposed to Python via bshb-py.
-- [ ] Devices hang under the controller's `parentDeviceId` when set (thermostats under their room climate control), else under the controller; integration and bridge alike.
-- [ ] Tests (mutation-checked), translations --check, full check green.
+- [x] Integration: a new entity's entity id is slugify(device name + English entity name); the main entity of a device (no entity name) is slugify(device name); registered entities keep their id (HA default).
+- [x] Device names that come from translations (system devices, controller) use their English text; user-given controller names stay as they are.
+- [x] Bridge: discovery sets `default_entity_id` to the same id.
+- [x] Integration and bridge derive the id from one Rust function (bshb-ha), exposed to Python via bshb-py.
+- [x] Devices hang under the controller's `parentDeviceId` when set (thermostats under their room climate control), else under the controller; integration and bridge alike.
+- [x] Tests (mutation-checked), translations --check, full check green.
 
 ## Steps
 1. ha: `bshb_ha::object_id(entity, device) -> Option<String>` from the English translations (slug: lowercase, umlauts transliterated like HA's slugify, `_` separator); snapshot carries it.

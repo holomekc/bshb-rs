@@ -58,6 +58,9 @@ class BshbEntity(Entity):
         elif description["name"] is not None:
             self._attr_name = description["name"]
         # Otherwise Home Assistant names the entity after its device class.
+        if (object_id := description["object_id"]) is not None:
+            # English in every language, for new entities only: registered ones keep theirs.
+            self.entity_id = f"{description['platform']}.{object_id}"
         if description["icon"]:
             self._attr_icon = description["icon"]
         self._attr_entity_registry_enabled_default = description["enabled_by_default"]

@@ -5,8 +5,8 @@ use std::collections::{BTreeMap, BTreeSet};
 use bshb_ha::{
     Command, CommandError, DeviceTrigger, EntityDescription, HaCommand, HaDevice, HaValue,
     RepairIssue, ServiceStates, SystemStates, controller_device, device_triggers, entities,
-    ha_device, is_available, repair_issues, scenario_entities, system_entities, system_sources,
-    user_defined_state_entities, user_defined_state_key,
+    ha_device, is_available, object_id, repair_issues, scenario_entities, system_entities,
+    system_sources, user_defined_state_entities, user_defined_state_key,
 };
 use serde::Serialize;
 use serde_json::{Map, Value, json};
@@ -216,17 +216,28 @@ impl Installation {
 
     pub fn snapshot(&self) -> Snapshot {
         let controller = controller_device(&self.controller_id, self.information.as_ref());
-        let devices = self
-            .devices
-            .iter()
-            .filter_map(|d| ha_device(d, &self.rooms))
-            .filter(|d| d.id != self.controller_id && self.index.by_device.contains_key(&d.id))
-            .collect();
+        let devices = parents_first(
+            self.devices
+                .iter()
+                .filter_map(|d| ha_device(d, &self.rooms))
+                .filter(|d| d.id != self.controller_id && self.index.by_device.contains_key(&d.id))
+                .collect(),
+            &self.controller_id,
+        );
         let entities = self
             .index
             .order
             .iter()
-            .filter_map(|id| self.index.entities.get(id).cloned())
+            .filter_map(|id| self.index.entities.get(id))
+            .map(|entity| {
+                let device = std::iter::once(&controller)
+                    .chain(&devices)
+                    .find(|d| d.id == entity.device_id);
+                EntityDescription {
+                    object_id: device.and_then(|d| object_id(entity, d)),
+                    ..entity.clone()
+                }
+            })
             .collect();
         Snapshot {
             controller,
@@ -702,6 +713,41 @@ fn service_key(service: &Value) -> Option<(String, String)> {
     ))
 }
 
+/// Devices ordered so that every device comes after the device it is attached to
+/// (consumers register them in order). A parent missing from `devices` is replaced by the
+/// controller.
+fn parents_first(mut devices: Vec<HaDevice>, controller_id: &str) -> Vec<HaDevice> {
+    let ids: BTreeSet<String> = devices.iter().map(|d| d.id.clone()).collect();
+    for device in &mut devices {
+        if device
+            .via_device
+            .as_ref()
+            .is_some_and(|via| !ids.contains(via))
+        {
+            device.via_device = Some(controller_id.to_owned());
+        }
+    }
+    let via: BTreeMap<String, Option<String>> = devices
+        .iter()
+        .map(|d| (d.id.clone(), d.via_device.clone()))
+        .collect();
+    // Number of ancestors among the devices; bounded, so a cycle cannot loop forever.
+    let depth = |id: &str| {
+        let mut current = id;
+        let mut depth = 0;
+        while let Some(Some(parent)) = via.get(current) {
+            if depth > via.len() {
+                break;
+            }
+            depth += 1;
+            current = parent;
+        }
+        depth
+    };
+    devices.sort_by_cached_key(|d| depth(&d.id));
+    devices
+}
+
 /// The most common `rootDeviceId` of the devices.
 fn controller_id(devices: &[Value]) -> String {
     let mut counts: BTreeMap<&str, usize> = BTreeMap::new();
@@ -814,6 +860,78 @@ mod tests {
         assert!(ids.contains(&"00-00-00-00-00-01_userdefinedstate_u1"));
         assert!(!ids.iter().any(|id| id.ends_with("_u2")), "deleted state");
         assert_eq!(ids, inst.unique_ids().collect::<Vec<_>>());
+    }
+
+    #[test]
+    fn snapshot_lists_parent_devices_before_their_children() {
+        let snapshot = fixture().snapshot();
+        let position = |id: &str| snapshot.devices.iter().position(|d| d.id == id);
+        let thermostat = &snapshot.devices[position("hdm:ZigBee:0000000000000002").unwrap()];
+        assert_eq!(
+            thermostat.via_device.as_deref(),
+            Some("roomClimateControl_hz_1")
+        );
+        for device in &snapshot.devices {
+            let via = device.via_device.as_deref().unwrap();
+            if via != snapshot.controller.id {
+                assert!(position(via) < position(&device.id), "{}", device.id);
+            }
+        }
+    }
+
+    #[test]
+    fn devices_with_a_parent_outside_the_snapshot_attach_to_the_controller() {
+        let mut documents = documents();
+        documents.devices[0]["parentDeviceId"] = json!("roomClimateControl_hz_9");
+        let snapshot = Installation::new(documents).snapshot();
+        assert_eq!(snapshot.devices[0].via_device.as_deref(), Some(ROOT));
+    }
+
+    #[test]
+    fn snapshot_entities_carry_english_object_ids() {
+        let value: Value = serde_json::from_str(include_str!(
+            "../../bshb-ha/tests/fixtures/installation.json"
+        ))
+        .unwrap();
+        let mut documents = Documents::from_value(&value);
+        documents.information = Some(json!({"version": "10.0"}));
+        let snapshot = Installation::new(documents).snapshot();
+        let object_id = |unique_id: &str| {
+            snapshot
+                .entities
+                .iter()
+                .find(|e| e.unique_id == unique_id)
+                .and_then(|e| e.object_id.clone())
+        };
+        for (unique_id, expected) in [
+            (
+                "roomClimateControl_hz_1_RoomClimateControl_climate",
+                "living_room",
+            ),
+            (
+                "hdm:ZigBee:0000000000000002_Thermostat_child_lock",
+                "radiator_thermostat_1_child_lock",
+            ),
+            (
+                "hdm:ZigBee:0000000000000001_ShutterContact_contact",
+                "window_contact_1",
+            ),
+            (
+                "smokeDetectionSystem_SurveillanceAlarm_smoke",
+                "smoke_detection_system",
+            ),
+            (
+                "00-00-00-00-00-01_controller_firmware",
+                "smart_home_controller_firmware",
+            ),
+        ] {
+            assert_eq!(
+                object_id(unique_id).as_deref(),
+                Some(expected),
+                "{unique_id}"
+            );
+        }
+        assert!(snapshot.entities.iter().all(|e| e.object_id.is_some()));
     }
 
     #[test]

@@ -88,6 +88,54 @@ async def test_names_come_from_translations(
     assert scenario.attributes["friendly_name"].endswith("Movie night")
 
 
+async def test_entity_ids_are_english_in_a_german_home_assistant(
+    hass: HomeAssistant, fake: FakeController, entry: MockConfigEntry
+) -> None:
+    hass.config.language = "de"
+    entry.add_to_hass(hass)
+    registry = er.async_get(hass)
+    # Registered before: keeps its entity id.
+    kept = registry.async_get_or_create(
+        "switch",
+        DOMAIN,
+        f"{MAC}_{PLUG}_PowerSwitch_switch",
+        config_entry=entry,
+        suggested_object_id="schreibtisch",
+    )
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    for platform, unique_id, expected in [
+        ("climate", ROOM_CLIMATE, "climate.living_room"),
+        (
+            "switch",
+            "hdm:ZigBee:0000000000000002_Thermostat_child_lock",
+            "switch.radiator_thermostat_1_child_lock",
+        ),
+        (
+            "sensor",
+            "hdm:ZigBee:0000000000000002_TemperatureLevel_temperature",
+            "sensor.radiator_thermostat_1_temperature",
+        ),
+        (
+            "binary_sensor",
+            "hdm:ZigBee:0000000000000001_ShutterContact_contact",
+            "binary_sensor.window_contact_1",
+        ),
+        (
+            "binary_sensor",
+            "smokeDetectionSystem_SurveillanceAlarm_smoke",
+            "binary_sensor.smoke_detection_system",
+        ),
+        ("update", f"{ROOT}_controller_firmware", "update.smart_home_controller_firmware"),
+    ]:
+        assert entity_id(hass, platform, unique_id) == expected
+    assert entity_id(hass, "switch", f"{PLUG}_PowerSwitch_switch") == kept.entity_id
+    assert kept.entity_id == "switch.schreibtisch"
+    # Names stay translated.
+    lock = state(hass, "switch.radiator_thermostat_1_child_lock")
+    assert lock.attributes["friendly_name"].endswith("Kindersicherung")
+
+
 async def test_switch(hass: HomeAssistant, fake: FakeController, loaded: MockConfigEntry) -> None:
     switch = entity_id(hass, "switch", f"{PLUG}_PowerSwitch_switch")
     assert state(hass, switch).state == "off"

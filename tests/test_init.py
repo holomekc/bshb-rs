@@ -52,6 +52,17 @@ async def test_devices(hass: HomeAssistant, fake: FakeController, loaded: MockCo
     assert plug is not None
     assert plug.name == "Desk plug"
     assert plug.via_device_id == controller.id
+    # Thermostats hang below the room climate control the controller made their parent.
+    room = registry.async_get_device_by_identifier(
+        (DOMAIN, f"{MAC}_roomClimateControl_hz_1"), loaded.entry_id
+    )
+    thermostat = registry.async_get_device_by_identifier(
+        (DOMAIN, f"{MAC}_hdm:ZigBee:0000000000000002"), loaded.entry_id
+    )
+    assert room is not None
+    assert thermostat is not None
+    assert room.via_device_id == controller.id
+    assert thermostat.via_device_id == room.id
     devices = dr.async_entries_for_config_entry(registry, loaded.entry_id)
     assert len(devices) == 26
     # Rooms become suggested areas.

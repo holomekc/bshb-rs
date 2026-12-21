@@ -105,6 +105,17 @@ async fn every_config_is_complete_and_consistent() {
             Some(other) => panic!("{topic}: name {other}"),
         }
         if !topic.ends_with("_bridge/config") {
+            let entity_id = c["default_entity_id"].as_str().unwrap_or_default();
+            let object_id = entity_id
+                .strip_prefix(&format!("{platform}."))
+                .unwrap_or_else(|| panic!("{topic}: default_entity_id {entity_id}"));
+            assert!(
+                !object_id.is_empty()
+                    && object_id
+                        .chars()
+                        .all(|ch| ch.is_ascii_lowercase() || ch.is_ascii_digit() || ch == '_'),
+                "{topic}: {entity_id}"
+            );
             let availability = c["availability"].as_array().unwrap();
             assert_eq!(availability[0]["topic"], "bshb/bridge/state");
             assert_eq!(c["availability_mode"], "all");
@@ -273,4 +284,13 @@ async fn german_names() {
         .collect();
     assert!(names.contains("Bridge-Verbindung"));
     assert!(names.contains("Temperatur-Offset"), "{names:?}");
+    // entity ids stay English
+    let entity_ids: BTreeSet<&str> = configs
+        .values()
+        .filter_map(|c| c["default_entity_id"].as_str())
+        .collect();
+    assert!(
+        entity_ids.contains("switch.radiator_thermostat_1_child_lock"),
+        "{entity_ids:?}"
+    );
 }

@@ -54,6 +54,7 @@ class Device(TypedDict):
     sw_version: str | None
     suggested_area: str | None
     via_device: str | None
+    """Device it is attached to (parent device or controller); listed before it."""
 
 
 class NoFeatures(TypedDict):
@@ -126,6 +127,8 @@ class EntityDescription(TypedDict):
     features: Features
     has_attributes: bool
     """The entity has extra state attributes (`Hub.attributes`)."""
+    object_id: str | None
+    """Suggested English entity id without domain (`<platform>.<object_id>`)."""
 
 
 class Snapshot(TypedDict):

@@ -76,6 +76,13 @@ async def test_snapshot_and_values(fake: FakeController) -> None:
     assert len(snapshot["devices"]) == 23
     platforms = {e["platform"] for e in snapshot["entities"]}
     assert {"sensor", "binary_sensor", "switch", "climate", "button"} <= platforms
+    object_ids = {e["unique_id"]: e["object_id"] for e in snapshot["entities"]}
+    assert (
+        object_ids["hdm:ZigBee:0000000000000002_Thermostat_child_lock"]
+        == "radiator_thermostat_1_child_lock"
+    )
+    devices = {d["id"]: d for d in snapshot["devices"]}
+    assert devices["hdm:ZigBee:0000000000000002"]["via_device"] == "roomClimateControl_hz_1"
     for entity in snapshot["entities"]:
         value = hub.value(entity["unique_id"])
         assert value is None or isinstance(value, bool | float | str | dict)

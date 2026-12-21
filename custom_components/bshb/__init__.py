@@ -187,11 +187,13 @@ def _async_register_devices(hass: HomeAssistant, entry: BshbConfigEntry) -> None
     registry = dr.async_get(hass)
     snapshot = entry.runtime_data.snapshot
     controller = _async_register_device(registry, entry, snapshot["controller"], None)
-    registered = {controller.id}
+    # Registry ids by controller device id; the snapshot lists parents before children.
+    registered = {snapshot["controller"]["id"]: controller.id}
     for device in snapshot["devices"]:
-        registered.add(_async_register_device(registry, entry, device, controller.id).id)
+        via = registered.get(device["via_device"] or "", controller.id)
+        registered[device["id"]] = _async_register_device(registry, entry, device, via).id
     for device_entry in dr.async_entries_for_config_entry(registry, entry.entry_id):
-        if device_entry.id not in registered:
+        if device_entry.id not in registered.values():
             _LOGGER.debug("Removing %s, the controller no longer has it", device_entry.name)
             registry.async_remove_device(device_entry.id)
 

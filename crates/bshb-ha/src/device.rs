@@ -20,7 +20,8 @@ pub struct HaDevice {
     pub sw_version: Option<String>,
     /// Name of the SHC room of the device.
     pub suggested_area: Option<String>,
-    /// Id of the controller device.
+    /// Id of the device it is attached to: the parent device the controller sets
+    /// (`parentDeviceId`, e.g. the room climate control of a thermostat), else the controller.
     pub via_device: Option<String>,
 }
 
@@ -55,8 +56,10 @@ pub fn ha_device(device: &Value, rooms: &[Value]) -> Option<HaDevice> {
         serial_number,
         sw_version: None,
         suggested_area: room_name.map(str::to_owned),
-        via_device: text(device, "rootDeviceId")
-            .filter(|root| *root != id)
+        via_device: ["parentDeviceId", "rootDeviceId"]
+            .into_iter()
+            .filter_map(|key| text(device, key))
+            .find(|via| *via != id && !via.is_empty())
             .map(str::to_owned),
     })
 }
@@ -161,6 +164,27 @@ mod tests {
         assert_eq!(d.name, "Living room");
         assert_eq!(d.serial_number, None);
         assert_eq!(d.manufacturer, "Bosch");
+    }
+
+    #[test]
+    fn via_device_is_the_parent_device_if_the_controller_sets_one() {
+        let thermostat = |parent: Value| {
+            json!({
+                "rootDeviceId": "00-00-00-00-00-01", "id": "hdm:ZigBee:0000000000000002",
+                "deviceModel": "TRV_GEN2", "name": "Radiator", "parentDeviceId": parent
+            })
+        };
+        let via = |device: &Value| ha_device(device, &rooms()).expect("device").via_device;
+        assert_eq!(
+            via(&thermostat(json!("roomClimateControl_hz_1"))).as_deref(),
+            Some("roomClimateControl_hz_1")
+        );
+        for missing in [json!(null), json!(""), json!("hdm:ZigBee:0000000000000002")] {
+            assert_eq!(
+                via(&thermostat(missing)).as_deref(),
+                Some("00-00-00-00-00-01")
+            );
+        }
     }
 
     #[test]
