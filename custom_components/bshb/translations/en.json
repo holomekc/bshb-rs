@@ -83,7 +83,6 @@
           "host": "Hostname or IP address of the controller in your network.",
           "verify_certificate": "Check that the controller presents a certificate signed by Bosch. Turn off only if the connection fails with a certificate error."
         },
-        "description": "Works alongside the Bosch SHC integration of Home Assistant; both can be set up for the same controller.",
         "title": "Connect to the Bosch Smart Home Controller"
       }
     }

@@ -62,9 +62,8 @@ zone with `-e TZ=Europe/Berlin`.
 
 ## Home Assistant integration
 
-Copy `custom_components/bshb` into the Home Assistant configuration (or add the repository to
-HACS) and add *Bosch Smart Home (local)*. It runs alongside Home Assistant's own Bosch SHC
-integration. Setup asks for the controller's address, then either pairs a new client
+Copy `custom_components/bshb` into the Home Assistant configuration and add *Bosch Smart Home
+(local)*. Setup asks for the controller's address, then either pairs a new client
 certificate (system password + button on the controller) or takes an existing certificate and
 key in PEM format.
 

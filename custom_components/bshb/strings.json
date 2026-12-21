@@ -4,7 +4,6 @@
     "step": {
       "user": {
         "title": "Connect to the Bosch Smart Home Controller",
-        "description": "Works alongside the Bosch SHC integration of Home Assistant; both can be set up for the same controller.",
         "data": {
           "host": "Host",
           "verify_certificate": "Verify the controller's certificate"
