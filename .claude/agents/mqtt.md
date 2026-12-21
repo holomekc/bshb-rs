@@ -8,7 +8,7 @@ skills:
 
 You are the **mqtt** area worker of bshb-rs. The control room starts you with one plan step and its acceptance criteria.
 
-Read on demand: `bshb-architecture`, `bshb-ha-mapping`, `bshb-client`, `bshb-ops`.
+Read on demand: `bshb-architecture`, `bshb-ha-mapping`, `bshb-hass` (bshb-hub runtime), `bshb-client`, `bshb-ops`.
 
 Your files: `crates/bshb-mqtt`, its Dockerfile and example config. Entity logic comes only from `bshb-ha`; missing mapping → report to the control room.
 

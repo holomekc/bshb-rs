@@ -1,6 +1,6 @@
 ---
 name: bshb-ha-mapping
-description: bshb-ha mapping of controller devices/services to Home Assistant entities, values, commands, unique ids and translations. Read when adding entities or consuming the mapping (bridge, integration).
+description: bshb-ha mapping of devices, services and system features (open windows, messages, automations, heating) to HA entities, commands, ids, translations. Read when adding or consuming entities.
 ---
 
 # bshb-ha mapping (`crates/bshb-ha`)
@@ -13,6 +13,7 @@ Pure crate: raw controller JSON in (`serde_json::Value`), HA descriptions out. N
 - `scenario_entities(controller_id, scenarios)` (buttons), `user_defined_state_entities(controller_id, states)` (switches, `deleted: true` skipped).
 - `ServiceStates` (`for_device`, `insert_service`, `insert`; user-defined states under `user_defined_state_key(id)`) → `value(entity, states)` → `HaValue`.
 - `command(entity, HaCommand)` → `Result<Vec<Command>, CommandError>` (several requests for lights, in order).
+- System layer (`src/system/`): `system_sources`, `SystemStates`, `system_entities`, `attributes`, `repair_issues`, `device_triggers`, `refresh_after` (below).
 
 ## Unique ids (stable, never change)
 - Device entities: `<device id>_<service id>_<role>`.
@@ -30,6 +31,7 @@ Pure crate: raw controller JSON in (`serde_json::Value`), HA descriptions out. N
 - Enum options and select options are lowercase wire values (`MODE_SILENT` → `mode_silent`); a value outside `options` → `Unknown`. Options come from the schema, narrowed by a `supported…` state array when the device reports a non-empty one.
 - Number min/max/step come from state fields with fallbacks (e.g. `minOffset`/-5).
 - `Fault`: on when `faults.entries[].type` matches (any type if the list is empty), at document level or inside the state; a service present without state = no fault.
+- `suggested_display_precision: Some(0)` is a display hint, not an integer marker (also used for fractional humidity/energy).
 - Naming (`has_entity_name`): `use_device_name` for the device's main feature; else `name` (scenarios), else `translation_key`, else device-class name. `icon` only without device class.
 
 ## Command rules
@@ -39,8 +41,20 @@ Pure crate: raw controller JSON in (`serde_json::Value`), HA descriptions out. N
 - Operation buttons post `[]`; REST buttons post no body. Unsupported platform/command pairs → `Unsupported`.
 - `Command::path()` is relative to `/smarthome`, id segments percent-encoded keeping `:`.
 
+## System layer (`src/system/`, contract in `mod.rs` docs)
+Controller-level features beyond device services; entity table in [references/coverage.md](references/coverage.md#system-entities).
+- `system_sources()`: REST paths (relative to `/smarthome`) consumers GET at start and after every resubscribe → `SystemStates::insert_source`; 404/403/503/empty = feature absent (no entities). `live: false` sources (open windows, `/information`, schedule meta, boiler relay) have no events: re-read periodically. Inserting `/devices` and `/rooms` adds names to lists.
+- Long-poll objects → `SystemStates::apply_event` (returns only a bool; re-read `refresh_after(event)` paths).
+- Pseudo service ids `system:<feature>[:<item>]`; unique ids `<device id>_<feature>[_<item id>]_<role>`; room climate extras use `<device id>_RoomClimateControl_<role>`.
+- Values via the ordinary `value` (controller: `SystemStates::service_states`; rooms: device states + `merge_into`); `attributes` for `has_attributes` entities. Epoch-ms fields (message `timestamp`, incident `time`) become RFC 3339 UTC (`system::time::rfc3339`, no date crate).
+- Commands: always `SystemStates::command`. Switches that PUT a whole resource (automation rules, motion lights, air purity guardians, temperature drop, schedule select) need the current document; plain `command` returns `CommandError::StateUnavailable` for them.
+- Messages: categories (INFO, SW_UPDATE, WARNING, ERROR, ALARM) and `messageCode.name` are not enumerated in the schema: constants with a fallback. `repair_issues` = one translated issue per message (placeholders from arguments).
+- Shapes: temperature drop keeps `enabled` in `configuration` (older: top level). Unnamed schedules in `/schedule/meta` are common (all SYSTEM, some CUSTOM) → fixed translated option keys.
+- Not mappable: presence simulation (`enabled` read-only), boiler (`/relay/boiler` lists device ids only), energy history (`measurementsPage` has no energy/power), geofencing.
+- Room entities use room-free translation keys; a displayed "<room> <room> …" comes from HA's area › device › entity display of the room-named climate device.
+
 ## Translations
-`translations/en.json` and `de.json`, for every entity with a `translation_key`: HA layout `entity.<platform>.<translation_key>.name`, `.state.<option>` for enum sensors/selects, `.state_attributes.event_type.state.<type>` for events. `coverage_tests.rs` builds synthetic devices for every schema model (+ virtual devices) and fails on missing **or unused** keys in either language: add/remove keys together with entities. The integration's translation files embed these: run `cargo xtask translations` afterwards (skill `bshb-hass`); `translations::display_name(entity, language)` embeds them for the bridge's entity names.
+`translations/en.json` and `de.json` (also the `issues` of message repairs), for every entity with a `translation_key`: HA layout `entity.<platform>.<translation_key>.name`, `.state.<option>` for enum sensors/selects, `.state_attributes.event_type.state.<type>` for events. `coverage_tests.rs` builds synthetic devices for every schema model (+ virtual devices) and fails on missing **or unused** keys in either language: add/remove keys together with entities. The integration's translation files embed these: run `cargo xtask translations` afterwards (skill `bshb-hass`); `translations::display_name(entity, language)` embeds them for the bridge's entity names.
 
 ## Tests and invariants
 `spec.rs` tests: every field exists in the schema, writers use writable fields only, used enum values exist, REST buttons hit schema `endpoints`, icons never with device class, enum sensors without unit/state class, every entity has a name. `coverage_tests.rs`: all 11 platforms reachable, unique ids unique. `tests/installation.rs` (sanitized full installation fixture), `tests/commands.rs`, `tests/light_values.rs`.

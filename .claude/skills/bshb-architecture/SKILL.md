@@ -12,17 +12,17 @@ description: Crates, data flow and invariants of bshb-rs; tolerant decoding and 
 | `xtask` | `cargo xtask codegen [--check]` writes/compares `crates/bshb-model/src/generated/`. | - |
 | `bosch-smart-home-bridge` | Async client: certificates, pairing, mTLS REST, long polling. Responses decode into any serde type (usually `serde_json::Value`). Skill `bshb-client`. | no workspace crate |
 | `bshb-ha` | Pure mapping JSON documents → HA device/entity descriptions, values, commands, translations. Embeds the schema itself. Skill `bshb-ha-mapping`. | no workspace crate |
-| `bshb-mqtt` | Bridge daemon + Docker image: HA MQTT discovery/state/command topics. Skill `bshb-mqtt`. | client, `bshb-ha` |
-| `bshb-hub` | Live controller view for HA: cached documents, snapshot, update stream, commands, `testing` fake. Skill `bshb-hass`. | client, `bshb-ha` |
+| `bshb-mqtt` | Bridge daemon + Docker image: HA MQTT discovery/state/command topics. Skill `bshb-mqtt`. | `bshb-hub`, `bshb-ha` |
+| `bshb-hub` | The one controller runtime (bridge and wheel): cached documents + system sources, snapshot, update stream, commands, `testing` fake. Skill `bshb-hass`. | client, `bshb-ha` |
 | `bshb-py` | PyO3 abi3 wheel, Python package `bshb`, over `bshb-hub`. Skill `bshb-hass`. | `bshb-hub` |
 | `custom_components/bshb` | Native HA integration (domain `bshb`, Python), uses the `bshb` wheel. Skill `bshb-hass`. | `bshb` wheel |
 
 `xtask` also runs `cargo xtask translations [--check]` (integration translation files, skill `bshb-hass`).
 
 ## Data flow
-1. Client reads `/devices`, `/services`, `/rooms`, `/scenarios`, `/userdefinedstates`, `/information` and streams long-poll events (`PollItem::Event(Value)`).
-2. Consumers keep the latest documents (`bshb-hub::Installation` for the integration, the engine state in `bshb-mqtt`) and feed them to `bshb-ha` (`ha_device`, `entities`, `ServiceStates`, `value`).
-3. An HA command (MQTT `set` topic or integration entity) → `bshb-ha::command` → `Command` (`PutState` / `Operation` / `Rest`, path relative to `/smarthome`) → client `request`; the new state returns as an event.
+1. `bshb-hub` reads `/devices`, `/services`, `/rooms`, `/scenarios`, `/userdefinedstates`, `/information` plus `bshb_ha::system_sources()` and streams long-poll events (`PollItem::Event(Value)`).
+2. `bshb-hub::Installation` keeps the latest documents and feeds them to `bshb-ha` (`ha_device`, `entities`, `ServiceStates`, `SystemStates`, `value`); bridge and wheel only consume the hub.
+3. An HA command (MQTT `set` topic or integration entity) → `Hub::command` → `bshb-ha` (`SystemStates::command` covers all) → `Command` (`PutState` / `Operation` / `Rest`, path relative to `/smarthome`) → client `request`; the new state returns as an event.
 4. `PollItem::Subscribed` after the first subscribe or a resubscribe = events may be lost → consumers re-read all state.
 
 ## Invariants
@@ -32,6 +32,7 @@ description: Crates, data flow and invariants of bshb-rs; tolerant decoding and 
 - Generated code is never edited by hand: change `xtask/src/codegen/`, run `cargo xtask codegen`; `codegen --check` (also a unit test in xtask) fails when stale.
 - Pure crates (`bshb-model`, `bshb-ha`) do no I/O.
 - No `unwrap`/`expect`/`panic!` outside tests; `thiserror` errors; clippy pedantic.
+- `bshb-ha` public enums (`Platform`, `HaValue`, `HaCommand`, `Method`) are matched exhaustively in `bshb-mqtt` and `bshb-py`: a new variant updates those consumers in the same step.
 
 ## Tolerant decoding (bshb-model)
 Decoding goes through `serde_json::Value` (`src/wire.rs`, `Reader`/`Writer`):

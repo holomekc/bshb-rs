@@ -13,8 +13,9 @@ description: Build, checks, cross builds, the bshb wheel and the bshb-mqtt image
 
 ## Checks
 - Per crate: `cargo nextest run -p <crate>` (or `cargo test -p <crate>`), `cargo clippy -p <crate> --all-targets -- -D warnings`.
-- Full (before every commit): `cargo fmt --check`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test --workspace` (includes the xtask tests for `codegen --check` and `translations --check`), `cargo deny check` (`deny.toml`: permissive licenses only, add one deliberately), `cargo xtask codegen --check`; Python: `ruff check`, `mypy`, `pytest` (root `tests/`, and `crates/bshb-py/tests/`).
+- Full (before every commit): `cargo fmt --check`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test --workspace` (includes the xtask tests for `codegen --check` and `translations --check`), `cargo deny check` (`deny.toml`: permissive licenses only, add one deliberately), `cargo xtask codegen --check`; Python: `ruff check`, `python -m mypy` (`mypy.exe` in the uv venv fails: trampoline), `pytest` (root `tests/`) and `pytest crates/bshb-py/tests -p no:homeassistant -p no:socket -p no:pytest_homeassistant_custom_component` (the HA plugin blocks sockets).
 - Python environment: see `README.md` (Development): uv venv with Python 3.14, `requirements_test.txt`, `maturin develop` in `crates/bshb-py`.
+- Python scripts writing repo files on Windows: write bytes (text mode turns LF into CRLF).
 - Windows: the Home Assistant test stack imports Unix-only modules (`fcntl`, `resource`); running it on Windows needs local stub modules that are not part of the repo. Linux/CI needs none.
 
 ## Cross builds (`cargo zigbuild`)

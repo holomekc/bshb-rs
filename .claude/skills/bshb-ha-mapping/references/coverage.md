@@ -68,6 +68,19 @@ Unique id suffix = `<service>_<role>`. Abbreviations: cfg = entity category conf
 | VentilationDelay | ventilation_delay | sensor | diag |
 | OutdoorSirenPowerSupply | battery_level | sensor | diag, % |
 
+## System entities
+Controller-level unless noted; each only when its source answers (`src/system/<module>.rs`).
+| Feature (module) | Source | Entities |
+|---|---|---|
+| Firmware (`software`) | `/information` | `update` (install = `startSoftwareUpdate`), restart button (cfg, off) |
+| Doors/windows (`doors_windows`) | `/doors-windows/openwindows` | `open_doors`/`open_windows`/`open_others` count sensors (lists in attributes), `any_open` binary sensor |
+| Intrusion (`intrusion`) | `/intrusion/states/system`, `/intrusion/profiles` | security gaps sensor + problem binary sensor, `arming_time_remaining`, incidents event, profile names for the alarm panel |
+| Smoke/water systems (`alarms`) | `/smoke/states/system`, `/wateralarm` | state sensors, mute buttons |
+| Messages (`messages`) | `/messages` | count sensor + event entity; repair issues (native only) |
+| Heating (`heating`) | `/schedule/meta`, `/climate/temperaturedropservice`, `/heatsurplus/status` | per room: `next_setpoint`, `next_change`, schedule select, temperature drop switch; `away_mode` switch; heat surplus; temporary temperature = climate command |
+| Automations (`automation`) | `/automation/rules`, `/motionlights`, `/airquality/airpurityguardian` | per rule enable switch + trigger button; per device motion light / air purity guardian switch |
+| Device triggers (`triggers`) | Keypad / universal switch events | `button_short_press`, `button_long_press` per key |
+
 ## Known schema gaps
 - Room climate setpoint range/step is not in the schema (fixed 5-30 °C, 0.5).
 - Virtual devices (INTRUSION_DETECTION_SYSTEM, SMOKE_DETECTION_SYSTEM, VENTILATION_SERVICE) have no service list in the schema `devices`; coverage tests add them by hand.
