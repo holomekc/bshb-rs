@@ -1,4 +1,4 @@
-//! Access to the embedded API schema (`schema/schema.json`).
+//! Access to the embedded API schema (`crates/bshb-ha/schema.json`).
 //!
 //! The mapping never hard-codes API facts such as enum values, writable fields or state
 //! `@type`s: they are looked up here. The schema is parsed once on first use.
@@ -8,7 +8,7 @@ use std::sync::OnceLock;
 
 use serde::Deserialize;
 
-const SCHEMA_JSON: &str = include_str!("../../../schema/schema.json");
+const SCHEMA_JSON: &str = include_str!("../schema.json");
 
 #[derive(Debug, Default, Deserialize)]
 pub(crate) struct Schema {

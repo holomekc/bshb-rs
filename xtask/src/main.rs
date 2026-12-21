@@ -1,6 +1,6 @@
 //! Developer tasks (`cargo xtask <task>`).
 //!
-//! - `codegen` — regenerate `crates/bshb-model/src/generated/` from `schema/schema.json`.
+//! - `codegen` — regenerate `crates/bshb-model/src/generated/` from `crates/bshb-ha/schema.json`.
 //! - `codegen --check` — fail if the generated code is out of date.
 //! - `translations` — regenerate the translation files of `custom_components/bshb`.
 //! - `translations --check` — fail if they are out of date.

@@ -101,7 +101,7 @@ impl BshcClient {
     /// e.g. `ShutterControl/incrementOpenLevel`.
     ///
     /// Operations with parameters take them as a JSON array of positional arguments.
-    /// Available operations per service are listed in `schema/schema.json`.
+    /// Available operations per service are listed in `crates/bshb-ha/schema.json`.
     pub async fn device_service_operation<T: DeserializeOwned>(
         &self,
         device_id: &str,

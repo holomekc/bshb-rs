@@ -13,7 +13,6 @@ repository = "https://github.com/holomekc/bshb-rs"
 bosch-smart-home-bridge = { path = "crates/bosch-smart-home-bridge" }
 bshb-ha = { path = "crates/bshb-ha" }
 bshb-hub = { path = "crates/bshb-hub" }
-bshb-model = { path = "crates/bshb-model" }
 
 pyo3 = "0.30"
 pyo3-async-runtimes = "0.30"

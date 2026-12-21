@@ -3,7 +3,7 @@
 //! Pure crate: no I/O, no MQTT, no Python. One mapping is shared by the MQTT bridge (HA MQTT
 //! discovery) and the native Home Assistant integration. Inputs are the JSON documents of the
 //! SHC API (`/devices`, `/services`, `/rooms`, …); API facts (enum values, writable fields,
-//! state `@type`s, operations, endpoints) come from `schema/schema.json`.
+//! state `@type`s, operations, endpoints) come from `crates/bshb-ha/schema.json`.
 //!
 //! - [`ha_device`] / [`controller_device`]: device registry entries.
 //! - [`entities`]: entity descriptions of a device; [`scenario_entities`] and

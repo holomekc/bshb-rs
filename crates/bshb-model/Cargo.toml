@@ -1,6 +1,6 @@
 [package]
 name = "bshb-model"
-description = "Typed models of the Bosch Smart Home Controller API (generated from schema/schema.json)"
+description = "Typed models of the Bosch Smart Home Controller API (generated from crates/bshb-ha/schema.json)"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

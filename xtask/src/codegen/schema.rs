@@ -1,10 +1,10 @@
-//! The parts of `schema/schema.json` the generator reads.
+//! The parts of `crates/bshb-ha/schema.json` the generator reads.
 
 use std::collections::BTreeMap;
 
 use serde::Deserialize;
 
-/// The schema (`schema/schema.json`).
+/// The schema (`crates/bshb-ha/schema.json`).
 #[derive(Debug, Deserialize)]
 pub(crate) struct Schema {
     /// Device model → services it is expected to offer.
@@ -95,7 +95,7 @@ mod tests {
     #[test]
     fn parses_the_workspace_schema() {
         let text = std::fs::read_to_string(
-            std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../schema/schema.json"),
+            std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../crates/bshb-ha/schema.json"),
         )
         .unwrap();
         let schema: Schema = serde_json::from_str(&text).unwrap();

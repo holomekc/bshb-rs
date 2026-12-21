@@ -13,7 +13,7 @@ timeout = 120
 target-version = "py314"
 line-length = 100
 src = ["custom_components", "tests"]
-extend-exclude = ["crates", "xtask", "schema"]
+extend-exclude = ["crates", "xtask"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF", "ASYNC", "PT", "TC", "PL", "D"]

@@ -1,8 +1,8 @@
 //! Typed models of the Bosch Smart Home Controller (SHC) local API.
 //!
 //! Pure crate: no I/O. Service states and other `@type` objects are generated from
-//! `schema/schema.json` by `cargo xtask codegen`; devices, rooms, messages, scenarios, service
-//! data and long-poll events are written by hand.
+//! `crates/bshb-ha/schema.json` by `cargo xtask codegen`; devices, rooms, messages, scenarios,
+//! service data and long-poll events are written by hand.
 //!
 //! # Tolerant reading, strict writing
 //!

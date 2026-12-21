@@ -1,4 +1,4 @@
-//! `cargo xtask codegen`: generates `crates/bshb-model/src/generated/` from `schema/schema.json`.
+//! `cargo xtask codegen`: generates `crates/bshb-model/src/generated/` from `crates/bshb-ha/schema.json`.
 //!
 //! The generator reads the schema, plans names (deduplicating enums with identical values),
 //! emits Rust source and formats it with `rustfmt`, so `cargo fmt` leaves it unchanged.
@@ -12,7 +12,7 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
 /// Location of the schema, relative to the workspace root.
-const SCHEMA: &str = "schema/schema.json";
+const SCHEMA: &str = "crates/bshb-ha/schema.json";
 /// Location of the generated code, relative to the workspace root.
 const OUTPUT: &str = "crates/bshb-model/src/generated";
 
