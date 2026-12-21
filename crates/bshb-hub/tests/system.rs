@@ -370,3 +370,11 @@ async fn a_zero_refresh_interval_does_not_stop_the_hub() {
     }
     hub.close().await;
 }
+
+#[tokio::test]
+async fn a_controller_without_user_defined_states_connects() {
+    let fake = FakeController::new(with_system());
+    fake.fail_get("/userdefinedstates", Some(http(404)));
+    let hub = connect(&fake, HOUR).await;
+    assert!(has(&hub, OPEN_WINDOWS));
+}

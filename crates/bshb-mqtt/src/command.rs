@@ -1,6 +1,7 @@
 //! Parsing of MQTT command payloads into Home Assistant commands.
 
 use bshb_ha::{EntityDescription, HaCommand, HvacMode, LightOn, Platform};
+use jiff::{SignedDuration, Timestamp, ZonedDateTime};
 use serde::Deserialize;
 
 /// Command attribute topics (`<entity>/<sub>/set`).
@@ -8,6 +9,8 @@ pub const TEMPERATURE: &str = "temperature";
 pub const MODE: &str = "mode";
 pub const PRESET: &str = "preset";
 pub const POSITION: &str = "position";
+/// Temporary temperature of a climate entity (JSON, see [`parse`]).
+pub const TEMPORARY: &str = "temporary";
 
 /// Payloads of covers and alarm panels (Home Assistant defaults).
 pub const OPEN: &str = "OPEN";
@@ -30,10 +33,15 @@ pub enum ParseError {
 }
 
 /// The command an MQTT message on the command topic of `entity` (attribute `sub`) asks for.
+///
+/// A temporary temperature (`<climate>/temporary/set`) is
+/// `{"temperature": <°C>, "duration": <minutes>}` or `{"temperature": <°C>, "until": "<RFC 3339>"}`;
+/// `until` is computed from `now` and sent in its time zone.
 pub fn parse(
     entity: &EntityDescription,
     sub: Option<&str>,
     payload: &str,
+    now: &ZonedDateTime,
 ) -> Result<HaCommand, ParseError> {
     let text = payload.trim();
     let invalid = || ParseError::InvalidPayload(payload.to_owned());
@@ -60,6 +68,7 @@ pub fn parse(
         (Platform::Climate, Some(PRESET)) if !text.is_empty() => {
             Ok(HaCommand::SetPresetMode(text.to_owned()))
         }
+        (Platform::Climate, Some(TEMPORARY)) => temporary(text, now).ok_or_else(invalid),
         (Platform::AlarmControlPanel, None) => match text {
             ARM_HOME => Ok(HaCommand::ArmHome),
             ARM_AWAY => Ok(HaCommand::ArmAway),
@@ -92,6 +101,38 @@ pub fn parse(
         (_, Some(sub)) => Err(ParseError::UnknownAttribute(sub.to_owned())),
         (_, None) => Err(invalid()),
     }
+}
+
+/// Payload of a temporary temperature: exactly one of `duration` and `until`.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct TemporaryCommand {
+    temperature: f64,
+    /// Minutes from now.
+    duration: Option<u32>,
+    /// RFC 3339 timestamp with offset.
+    until: Option<String>,
+}
+
+fn temporary(text: &str, now: &ZonedDateTime) -> Option<HaCommand> {
+    let cmd: TemporaryCommand = serde_json::from_str(text).ok()?;
+    if !cmd.temperature.is_finite() {
+        return None;
+    }
+    let until = match (cmd.duration, cmd.until) {
+        (Some(minutes), None) if minutes > 0 => now
+            .checked_add(SignedDuration::from_mins(i64::from(minutes)))
+            .ok()?,
+        (None, Some(until)) => until
+            .parse::<Timestamp>()
+            .ok()?
+            .to_zoned_datetime(now.time_zone().clone()),
+        _ => return None,
+    };
+    (until > *now).then(|| HaCommand::SetTemporaryTemperature {
+        temperature: cmd.temperature,
+        until: until.strftime("%Y-%m-%dT%H:%M:%S%:z").to_string(),
+    })
 }
 
 fn float(text: &str) -> Option<f64> {
@@ -168,8 +209,16 @@ mod tests {
         e
     }
 
+    fn now() -> ZonedDateTime {
+        "2026-03-29T01:30:00+01:00[Europe/Berlin]".parse().unwrap()
+    }
+
     fn ok(platform: Platform, sub: Option<&str>, payload: &str) -> HaCommand {
-        parse(&entity(platform), sub, payload).unwrap()
+        parse(&entity(platform), sub, payload, &now()).unwrap()
+    }
+
+    fn err(platform: Platform, sub: Option<&str>, payload: &str) -> ParseError {
+        parse(&entity(platform), sub, payload, &now()).unwrap_err()
     }
 
     #[test]
@@ -182,21 +231,33 @@ mod tests {
             ok(Platform::Select, None, "reversed"),
             HaCommand::SelectOption("reversed".into())
         );
-        assert!(parse(&entity(Platform::Switch), None, "toggle").is_err());
-        assert!(parse(&entity(Platform::Number), None, "NaN").is_err());
-        assert!(parse(&entity(Platform::Number), None, "x").is_err());
-        assert!(parse(&entity(Platform::Select), None, "").is_err());
         assert_eq!(
-            parse(&entity(Platform::Sensor), None, "1"),
-            Err(ParseError::ReadOnly("sensor"))
+            err(Platform::Switch, None, "toggle"),
+            ParseError::InvalidPayload("toggle".into())
+        );
+        assert!(matches!(
+            err(Platform::Number, None, "NaN"),
+            ParseError::InvalidPayload(_)
+        ));
+        assert!(matches!(
+            err(Platform::Number, None, "x"),
+            ParseError::InvalidPayload(_)
+        ));
+        assert!(matches!(
+            err(Platform::Select, None, ""),
+            ParseError::InvalidPayload(_)
+        ));
+        assert_eq!(
+            err(Platform::Sensor, None, "1"),
+            ParseError::ReadOnly("sensor")
         );
         assert_eq!(
-            parse(&entity(Platform::Event), None, "1"),
-            Err(ParseError::ReadOnly("event"))
+            err(Platform::Event, None, "1"),
+            ParseError::ReadOnly("event")
         );
         assert_eq!(
-            parse(&entity(Platform::Switch), Some("x"), "ON"),
-            Err(ParseError::UnknownAttribute("x".into()))
+            err(Platform::Switch, Some("x"), "ON"),
+            ParseError::UnknownAttribute("x".into())
         );
     }
 
@@ -214,8 +275,60 @@ mod tests {
             ok(Platform::Climate, Some("preset"), "boost"),
             HaCommand::SetPresetMode("boost".into())
         );
-        assert!(parse(&entity(Platform::Climate), Some("mode"), "dry").is_err());
-        assert!(parse(&entity(Platform::Climate), None, "x").is_err());
+        assert!(matches!(
+            err(Platform::Climate, Some("mode"), "dry"),
+            ParseError::InvalidPayload(_)
+        ));
+        assert!(matches!(
+            err(Platform::Climate, None, "x"),
+            ParseError::InvalidPayload(_)
+        ));
+    }
+
+    #[test]
+    fn temporary_temperature() {
+        let temporary = |payload: &str| ok(Platform::Climate, Some("temporary"), payload);
+        // the duration crosses the change to daylight saving time: local time with offset
+        assert_eq!(
+            temporary(r#"{"temperature": 21.5, "duration": 90}"#),
+            HaCommand::SetTemporaryTemperature {
+                temperature: 21.5,
+                until: "2026-03-29T04:00:00+02:00".into()
+            }
+        );
+        // an explicit end is sent in local time
+        assert_eq!(
+            temporary(r#"{"temperature": 19, "until": "2026-03-29T10:00:00Z"}"#),
+            HaCommand::SetTemporaryTemperature {
+                temperature: 19.0,
+                until: "2026-03-29T12:00:00+02:00".into()
+            }
+        );
+        for bad in [
+            r#"{"temperature": 21}"#,
+            r#"{"duration": 60}"#,
+            r#"{"temperature": 21, "duration": 0}"#,
+            r#"{"temperature": 21, "duration": -5}"#,
+            r#"{"temperature": 21, "duration": 1.5}"#,
+            r#"{"temperature": 21, "duration": 60, "until": "2026-03-29T10:00:00Z"}"#,
+            r#"{"temperature": 21, "until": "2026-03-29T10:00:00"}"#,
+            r#"{"temperature": 21, "until": "2026-03-29T00:00:00Z"}"#,
+            r#"{"temperature": "warm", "duration": 60}"#,
+            r#"{"temperature": 21, "duration": 60, "mode": "x"}"#,
+            "21",
+        ] {
+            assert!(
+                matches!(
+                    err(Platform::Climate, Some("temporary"), bad),
+                    ParseError::InvalidPayload(_)
+                ),
+                "{bad}"
+            );
+        }
+        assert_eq!(
+            err(Platform::Switch, Some("temporary"), "{}"),
+            ParseError::UnknownAttribute("temporary".into())
+        );
     }
 
     #[test]
@@ -236,7 +349,10 @@ mod tests {
             ok(Platform::AlarmControlPanel, None, "DISARM"),
             HaCommand::Disarm
         );
-        assert!(parse(&entity(Platform::AlarmControlPanel), None, "ARM_NIGHT").is_err());
+        assert!(matches!(
+            err(Platform::AlarmControlPanel, None, "ARM_NIGHT"),
+            ParseError::InvalidPayload(_)
+        ));
         assert_eq!(ok(Platform::Cover, None, "OPEN"), HaCommand::OpenCover);
         assert_eq!(ok(Platform::Cover, None, "CLOSE"), HaCommand::CloseCover);
         assert_eq!(ok(Platform::Cover, None, "STOP"), HaCommand::StopCover);
@@ -244,7 +360,10 @@ mod tests {
             ok(Platform::Cover, Some("position"), "42"),
             HaCommand::SetCoverPosition(42)
         );
-        assert!(parse(&entity(Platform::Cover), Some("position"), "101").is_err());
+        assert!(matches!(
+            err(Platform::Cover, Some("position"), "101"),
+            ParseError::InvalidPayload(_)
+        ));
     }
 
     #[test]
@@ -269,7 +388,13 @@ mod tests {
                 rgb: Some([255, 0, 255]),
             })
         );
-        assert!(parse(&entity(Platform::Light), None, "ON").is_err());
-        assert!(parse(&entity(Platform::Light), None, r#"{"state":"BLINK"}"#).is_err());
+        assert!(matches!(
+            err(Platform::Light, None, "ON"),
+            ParseError::InvalidPayload(_)
+        ));
+        assert!(matches!(
+            err(Platform::Light, None, r#"{"state":"BLINK"}"#),
+            ParseError::InvalidPayload(_)
+        ));
     }
 }

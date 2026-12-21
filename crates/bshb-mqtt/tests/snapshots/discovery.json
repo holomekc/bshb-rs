@@ -62,6 +62,35 @@
     "state_topic": "bshb/bridge/state",
     "unique_id": "bshb_00-00-00-00-00-01_bridge"
   },
+  "homeassistant/binary_sensor/bshb/00-00-00-00-00-01_doors_windows_any_open/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      }
+    ],
+    "availability_mode": "all",
+    "device": {
+      "identifiers": [
+        "bshb_00-00-00-00-00-01"
+      ],
+      "manufacturer": "Bosch",
+      "model": "SMART_HOME_CONTROLLER",
+      "name": "Smart Home Controller",
+      "sw_version": "10.0.0"
+    },
+    "device_class": "opening",
+    "json_attributes_topic": "bshb/00-00-00-00-00-01/doors_windows_any_open/attributes",
+    "name": "Door or window open",
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "payload_off": "OFF",
+    "payload_on": "ON",
+    "state_topic": "bshb/00-00-00-00-00-01/doors_windows_any_open",
+    "unique_id": "bshb_00-00-00-00-00-01_doors_windows_any_open"
+  },
   "homeassistant/binary_sensor/bshb/hdm_ZigBee_0000000000000001_BatteryLevel_battery/config": {
     "availability": [
       {
@@ -977,6 +1006,61 @@
     "state_topic": "bshb/roomClimateControl_hz_3/RoomClimateControl_ventilation",
     "unique_id": "bshb_roomClimateControl_hz_3_RoomClimateControl_ventilation"
   },
+  "homeassistant/button/bshb/00-00-00-00-00-01_automation_rule_rule-1_automation_rule_trigger/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      }
+    ],
+    "availability_mode": "all",
+    "command_topic": "bshb/00-00-00-00-00-01/automation_rule_rule-1_automation_rule_trigger/set",
+    "device": {
+      "identifiers": [
+        "bshb_00-00-00-00-00-01"
+      ],
+      "manufacturer": "Bosch",
+      "model": "SMART_HOME_CONTROLLER",
+      "name": "Smart Home Controller",
+      "sw_version": "10.0.0"
+    },
+    "icon": "mdi:play-circle-outline",
+    "name": "Evening",
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "payload_press": "PRESS",
+    "unique_id": "bshb_00-00-00-00-00-01_automation_rule_rule-1_automation_rule_trigger"
+  },
+  "homeassistant/button/bshb/00-00-00-00-00-01_controller_restart/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      }
+    ],
+    "availability_mode": "all",
+    "command_topic": "bshb/00-00-00-00-00-01/controller_restart/set",
+    "device": {
+      "identifiers": [
+        "bshb_00-00-00-00-00-01"
+      ],
+      "manufacturer": "Bosch",
+      "model": "SMART_HOME_CONTROLLER",
+      "name": "Smart Home Controller",
+      "sw_version": "10.0.0"
+    },
+    "device_class": "restart",
+    "enabled_by_default": false,
+    "entity_category": "config",
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "payload_press": "PRESS",
+    "unique_id": "bshb_00-00-00-00-00-01_controller_restart"
+  },
   "homeassistant/button/bshb/00-00-00-00-00-01_scenario_sc1/config": {
     "availability": [
       {
@@ -1301,6 +1385,316 @@
     "state_topic": "bshb/hdm_ZigBee_00000000000000f1/ShutterControl_cover",
     "unique_id": "bshb_hdm:ZigBee:00000000000000f1_ShutterControl_cover",
     "value_template": "{{ value_json.state }}"
+  },
+  "homeassistant/device_automation/bshb/hdm_ZigBee_00000000000000f2_Keypad_button_lower_button_press_long/config": {
+    "automation_type": "trigger",
+    "device": {
+      "identifiers": [
+        "bshb_hdm:ZigBee:00000000000000f2"
+      ],
+      "manufacturer": "Bosch",
+      "model": "SWITCH2",
+      "name": "Switch",
+      "suggested_area": "Living room",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "payload": "lower_button_press_long",
+    "subtype": "lower_button",
+    "topic": "bshb/hdm_ZigBee_00000000000000f2/Keypad_button",
+    "type": "button_long_press",
+    "value_template": "{{ value_json.event_type }}"
+  },
+  "homeassistant/device_automation/bshb/hdm_ZigBee_00000000000000f2_Keypad_button_lower_button_press_short/config": {
+    "automation_type": "trigger",
+    "device": {
+      "identifiers": [
+        "bshb_hdm:ZigBee:00000000000000f2"
+      ],
+      "manufacturer": "Bosch",
+      "model": "SWITCH2",
+      "name": "Switch",
+      "suggested_area": "Living room",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "payload": "lower_button_press_short",
+    "subtype": "lower_button",
+    "topic": "bshb/hdm_ZigBee_00000000000000f2/Keypad_button",
+    "type": "button_short_press",
+    "value_template": "{{ value_json.event_type }}"
+  },
+  "homeassistant/device_automation/bshb/hdm_ZigBee_00000000000000f2_Keypad_button_lower_left_button_press_long/config": {
+    "automation_type": "trigger",
+    "device": {
+      "identifiers": [
+        "bshb_hdm:ZigBee:00000000000000f2"
+      ],
+      "manufacturer": "Bosch",
+      "model": "SWITCH2",
+      "name": "Switch",
+      "suggested_area": "Living room",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "payload": "lower_left_button_press_long",
+    "subtype": "lower_left_button",
+    "topic": "bshb/hdm_ZigBee_00000000000000f2/Keypad_button",
+    "type": "button_long_press",
+    "value_template": "{{ value_json.event_type }}"
+  },
+  "homeassistant/device_automation/bshb/hdm_ZigBee_00000000000000f2_Keypad_button_lower_left_button_press_short/config": {
+    "automation_type": "trigger",
+    "device": {
+      "identifiers": [
+        "bshb_hdm:ZigBee:00000000000000f2"
+      ],
+      "manufacturer": "Bosch",
+      "model": "SWITCH2",
+      "name": "Switch",
+      "suggested_area": "Living room",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "payload": "lower_left_button_press_short",
+    "subtype": "lower_left_button",
+    "topic": "bshb/hdm_ZigBee_00000000000000f2/Keypad_button",
+    "type": "button_short_press",
+    "value_template": "{{ value_json.event_type }}"
+  },
+  "homeassistant/device_automation/bshb/hdm_ZigBee_00000000000000f2_Keypad_button_lower_right_button_press_long/config": {
+    "automation_type": "trigger",
+    "device": {
+      "identifiers": [
+        "bshb_hdm:ZigBee:00000000000000f2"
+      ],
+      "manufacturer": "Bosch",
+      "model": "SWITCH2",
+      "name": "Switch",
+      "suggested_area": "Living room",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "payload": "lower_right_button_press_long",
+    "subtype": "lower_right_button",
+    "topic": "bshb/hdm_ZigBee_00000000000000f2/Keypad_button",
+    "type": "button_long_press",
+    "value_template": "{{ value_json.event_type }}"
+  },
+  "homeassistant/device_automation/bshb/hdm_ZigBee_00000000000000f2_Keypad_button_lower_right_button_press_short/config": {
+    "automation_type": "trigger",
+    "device": {
+      "identifiers": [
+        "bshb_hdm:ZigBee:00000000000000f2"
+      ],
+      "manufacturer": "Bosch",
+      "model": "SWITCH2",
+      "name": "Switch",
+      "suggested_area": "Living room",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "payload": "lower_right_button_press_short",
+    "subtype": "lower_right_button",
+    "topic": "bshb/hdm_ZigBee_00000000000000f2/Keypad_button",
+    "type": "button_short_press",
+    "value_template": "{{ value_json.event_type }}"
+  },
+  "homeassistant/device_automation/bshb/hdm_ZigBee_00000000000000f2_Keypad_button_upper_button_press_long/config": {
+    "automation_type": "trigger",
+    "device": {
+      "identifiers": [
+        "bshb_hdm:ZigBee:00000000000000f2"
+      ],
+      "manufacturer": "Bosch",
+      "model": "SWITCH2",
+      "name": "Switch",
+      "suggested_area": "Living room",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "payload": "upper_button_press_long",
+    "subtype": "upper_button",
+    "topic": "bshb/hdm_ZigBee_00000000000000f2/Keypad_button",
+    "type": "button_long_press",
+    "value_template": "{{ value_json.event_type }}"
+  },
+  "homeassistant/device_automation/bshb/hdm_ZigBee_00000000000000f2_Keypad_button_upper_button_press_short/config": {
+    "automation_type": "trigger",
+    "device": {
+      "identifiers": [
+        "bshb_hdm:ZigBee:00000000000000f2"
+      ],
+      "manufacturer": "Bosch",
+      "model": "SWITCH2",
+      "name": "Switch",
+      "suggested_area": "Living room",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "payload": "upper_button_press_short",
+    "subtype": "upper_button",
+    "topic": "bshb/hdm_ZigBee_00000000000000f2/Keypad_button",
+    "type": "button_short_press",
+    "value_template": "{{ value_json.event_type }}"
+  },
+  "homeassistant/device_automation/bshb/hdm_ZigBee_00000000000000f2_Keypad_button_upper_left_button_press_long/config": {
+    "automation_type": "trigger",
+    "device": {
+      "identifiers": [
+        "bshb_hdm:ZigBee:00000000000000f2"
+      ],
+      "manufacturer": "Bosch",
+      "model": "SWITCH2",
+      "name": "Switch",
+      "suggested_area": "Living room",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "payload": "upper_left_button_press_long",
+    "subtype": "upper_left_button",
+    "topic": "bshb/hdm_ZigBee_00000000000000f2/Keypad_button",
+    "type": "button_long_press",
+    "value_template": "{{ value_json.event_type }}"
+  },
+  "homeassistant/device_automation/bshb/hdm_ZigBee_00000000000000f2_Keypad_button_upper_left_button_press_short/config": {
+    "automation_type": "trigger",
+    "device": {
+      "identifiers": [
+        "bshb_hdm:ZigBee:00000000000000f2"
+      ],
+      "manufacturer": "Bosch",
+      "model": "SWITCH2",
+      "name": "Switch",
+      "suggested_area": "Living room",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "payload": "upper_left_button_press_short",
+    "subtype": "upper_left_button",
+    "topic": "bshb/hdm_ZigBee_00000000000000f2/Keypad_button",
+    "type": "button_short_press",
+    "value_template": "{{ value_json.event_type }}"
+  },
+  "homeassistant/device_automation/bshb/hdm_ZigBee_00000000000000f2_Keypad_button_upper_right_button_press_long/config": {
+    "automation_type": "trigger",
+    "device": {
+      "identifiers": [
+        "bshb_hdm:ZigBee:00000000000000f2"
+      ],
+      "manufacturer": "Bosch",
+      "model": "SWITCH2",
+      "name": "Switch",
+      "suggested_area": "Living room",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "payload": "upper_right_button_press_long",
+    "subtype": "upper_right_button",
+    "topic": "bshb/hdm_ZigBee_00000000000000f2/Keypad_button",
+    "type": "button_long_press",
+    "value_template": "{{ value_json.event_type }}"
+  },
+  "homeassistant/device_automation/bshb/hdm_ZigBee_00000000000000f2_Keypad_button_upper_right_button_press_short/config": {
+    "automation_type": "trigger",
+    "device": {
+      "identifiers": [
+        "bshb_hdm:ZigBee:00000000000000f2"
+      ],
+      "manufacturer": "Bosch",
+      "model": "SWITCH2",
+      "name": "Switch",
+      "suggested_area": "Living room",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "payload": "upper_right_button_press_short",
+    "subtype": "upper_right_button",
+    "topic": "bshb/hdm_ZigBee_00000000000000f2/Keypad_button",
+    "type": "button_short_press",
+    "value_template": "{{ value_json.event_type }}"
+  },
+  "homeassistant/event/bshb/00-00-00-00-00-01_messages_message/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      }
+    ],
+    "availability_mode": "all",
+    "device": {
+      "identifiers": [
+        "bshb_00-00-00-00-00-01"
+      ],
+      "manufacturer": "Bosch",
+      "model": "SMART_HOME_CONTROLLER",
+      "name": "Smart Home Controller",
+      "sw_version": "10.0.0"
+    },
+    "event_types": [
+      "info",
+      "sw_update",
+      "warning",
+      "error",
+      "alarm"
+    ],
+    "icon": "mdi:message-badge-outline",
+    "json_attributes_topic": "bshb/00-00-00-00-00-01/messages_message/attributes",
+    "name": "Message",
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "state_topic": "bshb/00-00-00-00-00-01/messages_message",
+    "unique_id": "bshb_00-00-00-00-00-01_messages_message"
   },
   "homeassistant/event/bshb/hdm_ZigBee_000000000000000e_LatestMotion_motion/config": {
     "availability": [
@@ -2425,6 +2819,62 @@
     },
     "state_topic": "bshb/hdm_ZigBee_000000000000000f/TerminalConfiguration_terminal_type",
     "unique_id": "bshb_hdm:ZigBee:000000000000000f_TerminalConfiguration_terminal_type"
+  },
+  "homeassistant/sensor/bshb/00-00-00-00-00-01_doors_windows_open_windows/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      }
+    ],
+    "availability_mode": "all",
+    "device": {
+      "identifiers": [
+        "bshb_00-00-00-00-00-01"
+      ],
+      "manufacturer": "Bosch",
+      "model": "SMART_HOME_CONTROLLER",
+      "name": "Smart Home Controller",
+      "sw_version": "10.0.0"
+    },
+    "icon": "mdi:window-open-variant",
+    "json_attributes_topic": "bshb/00-00-00-00-00-01/doors_windows_open_windows/attributes",
+    "name": "Open windows",
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "state_class": "measurement",
+    "state_topic": "bshb/00-00-00-00-00-01/doors_windows_open_windows",
+    "unique_id": "bshb_00-00-00-00-00-01_doors_windows_open_windows"
+  },
+  "homeassistant/sensor/bshb/00-00-00-00-00-01_messages_messages/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      }
+    ],
+    "availability_mode": "all",
+    "device": {
+      "identifiers": [
+        "bshb_00-00-00-00-00-01"
+      ],
+      "manufacturer": "Bosch",
+      "model": "SMART_HOME_CONTROLLER",
+      "name": "Smart Home Controller",
+      "sw_version": "10.0.0"
+    },
+    "icon": "mdi:message-alert-outline",
+    "json_attributes_topic": "bshb/00-00-00-00-00-01/messages_messages/attributes",
+    "name": "Messages",
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "state_class": "measurement",
+    "state_topic": "bshb/00-00-00-00-00-01/messages_messages",
+    "unique_id": "bshb_00-00-00-00-00-01_messages_messages"
   },
   "homeassistant/sensor/bshb/hdm_ZigBee_0000000000000001_CommunicationQuality_communication_quality/config": {
     "availability": [
@@ -3998,6 +4448,67 @@
     "state_topic": "bshb/intrusionDetectionSystem/SurveillanceAlarm_alarm_state",
     "unique_id": "bshb_intrusionDetectionSystem_SurveillanceAlarm_alarm_state"
   },
+  "homeassistant/sensor/bshb/roomClimateControl_hz_1_RoomClimateControl_next_change/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/roomClimateControl_hz_1/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "device": {
+      "identifiers": [
+        "bshb_roomClimateControl_hz_1"
+      ],
+      "manufacturer": "Bosch",
+      "model": "ROOM_CLIMATE_CONTROL",
+      "name": "Living room",
+      "suggested_area": "Living room",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "device_class": "timestamp",
+    "name": "Next temperature change",
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "state_topic": "bshb/roomClimateControl_hz_1/RoomClimateControl_next_change",
+    "unique_id": "bshb_roomClimateControl_hz_1_RoomClimateControl_next_change"
+  },
+  "homeassistant/sensor/bshb/roomClimateControl_hz_1_RoomClimateControl_next_setpoint/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/roomClimateControl_hz_1/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "device": {
+      "identifiers": [
+        "bshb_roomClimateControl_hz_1"
+      ],
+      "manufacturer": "Bosch",
+      "model": "ROOM_CLIMATE_CONTROL",
+      "name": "Living room",
+      "suggested_area": "Living room",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "device_class": "temperature",
+    "name": "Next target temperature",
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "state_topic": "bshb/roomClimateControl_hz_1/RoomClimateControl_next_setpoint",
+    "unique_id": "bshb_roomClimateControl_hz_1_RoomClimateControl_next_setpoint",
+    "unit_of_measurement": "°C"
+  },
   "homeassistant/sensor/bshb/roomClimateControl_hz_1_TemperatureLevel_temperature/config": {
     "availability": [
       {
@@ -4030,6 +4541,67 @@
     "unique_id": "bshb_roomClimateControl_hz_1_TemperatureLevel_temperature",
     "unit_of_measurement": "°C"
   },
+  "homeassistant/sensor/bshb/roomClimateControl_hz_2_RoomClimateControl_next_change/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/roomClimateControl_hz_2/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "device": {
+      "identifiers": [
+        "bshb_roomClimateControl_hz_2"
+      ],
+      "manufacturer": "Bosch",
+      "model": "ROOM_CLIMATE_CONTROL",
+      "name": "Bathroom",
+      "suggested_area": "Bathroom",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "device_class": "timestamp",
+    "name": "Next temperature change",
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "state_topic": "bshb/roomClimateControl_hz_2/RoomClimateControl_next_change",
+    "unique_id": "bshb_roomClimateControl_hz_2_RoomClimateControl_next_change"
+  },
+  "homeassistant/sensor/bshb/roomClimateControl_hz_2_RoomClimateControl_next_setpoint/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/roomClimateControl_hz_2/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "device": {
+      "identifiers": [
+        "bshb_roomClimateControl_hz_2"
+      ],
+      "manufacturer": "Bosch",
+      "model": "ROOM_CLIMATE_CONTROL",
+      "name": "Bathroom",
+      "suggested_area": "Bathroom",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "device_class": "temperature",
+    "name": "Next target temperature",
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "state_topic": "bshb/roomClimateControl_hz_2/RoomClimateControl_next_setpoint",
+    "unique_id": "bshb_roomClimateControl_hz_2_RoomClimateControl_next_setpoint",
+    "unit_of_measurement": "°C"
+  },
   "homeassistant/sensor/bshb/roomClimateControl_hz_2_TemperatureLevel_temperature/config": {
     "availability": [
       {
@@ -4060,6 +4632,67 @@
     "state_topic": "bshb/roomClimateControl_hz_2/TemperatureLevel_temperature",
     "suggested_display_precision": 1,
     "unique_id": "bshb_roomClimateControl_hz_2_TemperatureLevel_temperature",
+    "unit_of_measurement": "°C"
+  },
+  "homeassistant/sensor/bshb/roomClimateControl_hz_3_RoomClimateControl_next_change/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/roomClimateControl_hz_3/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "device": {
+      "identifiers": [
+        "bshb_roomClimateControl_hz_3"
+      ],
+      "manufacturer": "Bosch",
+      "model": "ROOM_CLIMATE_CONTROL",
+      "name": "Bedroom",
+      "suggested_area": "Bedroom",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "device_class": "timestamp",
+    "name": "Next temperature change",
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "state_topic": "bshb/roomClimateControl_hz_3/RoomClimateControl_next_change",
+    "unique_id": "bshb_roomClimateControl_hz_3_RoomClimateControl_next_change"
+  },
+  "homeassistant/sensor/bshb/roomClimateControl_hz_3_RoomClimateControl_next_setpoint/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/roomClimateControl_hz_3/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "device": {
+      "identifiers": [
+        "bshb_roomClimateControl_hz_3"
+      ],
+      "manufacturer": "Bosch",
+      "model": "ROOM_CLIMATE_CONTROL",
+      "name": "Bedroom",
+      "suggested_area": "Bedroom",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "device_class": "temperature",
+    "name": "Next target temperature",
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "state_topic": "bshb/roomClimateControl_hz_3/RoomClimateControl_next_setpoint",
+    "unique_id": "bshb_roomClimateControl_hz_3_RoomClimateControl_next_setpoint",
     "unit_of_measurement": "°C"
   },
   "homeassistant/sensor/bshb/roomClimateControl_hz_3_TemperatureLevel_temperature/config": {
@@ -4159,6 +4792,35 @@
     },
     "state_topic": "bshb/ventilationService/VentilationDelay_ventilation_delay",
     "unique_id": "bshb_ventilationService_VentilationDelay_ventilation_delay"
+  },
+  "homeassistant/switch/bshb/00-00-00-00-00-01_automation_rule_rule-1_automation_rule/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      }
+    ],
+    "availability_mode": "all",
+    "command_topic": "bshb/00-00-00-00-00-01/automation_rule_rule-1_automation_rule/set",
+    "device": {
+      "identifiers": [
+        "bshb_00-00-00-00-00-01"
+      ],
+      "manufacturer": "Bosch",
+      "model": "SMART_HOME_CONTROLLER",
+      "name": "Smart Home Controller",
+      "sw_version": "10.0.0"
+    },
+    "icon": "mdi:robot-outline",
+    "name": "Evening",
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "payload_off": "OFF",
+    "payload_on": "ON",
+    "state_topic": "bshb/00-00-00-00-00-01/automation_rule_rule-1_automation_rule",
+    "unique_id": "bshb_00-00-00-00-00-01_automation_rule_rule-1_automation_rule"
   },
   "homeassistant/switch/bshb/00-00-00-00-00-01_userdefinedstate_uds1/config": {
     "availability": [
@@ -4777,6 +5439,39 @@
     "state_topic": "bshb/hdm_ZigBee_000000000000000f/Thermostat_child_lock",
     "unique_id": "bshb_hdm:ZigBee:000000000000000f_Thermostat_child_lock"
   },
+  "homeassistant/switch/bshb/roomClimateControl_hz_1_RoomClimateControl_away_mode/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/roomClimateControl_hz_1/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "command_topic": "bshb/roomClimateControl_hz_1/RoomClimateControl_away_mode/set",
+    "device": {
+      "identifiers": [
+        "bshb_roomClimateControl_hz_1"
+      ],
+      "manufacturer": "Bosch",
+      "model": "ROOM_CLIMATE_CONTROL",
+      "name": "Living room",
+      "suggested_area": "Living room",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "icon": "mdi:home-export-outline",
+    "name": "Away mode",
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "payload_off": "OFF",
+    "payload_on": "ON",
+    "state_topic": "bshb/roomClimateControl_hz_1/RoomClimateControl_away_mode",
+    "unique_id": "bshb_roomClimateControl_hz_1_RoomClimateControl_away_mode"
+  },
   "homeassistant/switch/bshb/roomClimateControl_hz_1_RoomClimateControl_summer_mode/config": {
     "availability": [
       {
@@ -4810,6 +5505,39 @@
     "payload_on": "ON",
     "state_topic": "bshb/roomClimateControl_hz_1/RoomClimateControl_summer_mode",
     "unique_id": "bshb_roomClimateControl_hz_1_RoomClimateControl_summer_mode"
+  },
+  "homeassistant/switch/bshb/roomClimateControl_hz_2_RoomClimateControl_away_mode/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/roomClimateControl_hz_2/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "command_topic": "bshb/roomClimateControl_hz_2/RoomClimateControl_away_mode/set",
+    "device": {
+      "identifiers": [
+        "bshb_roomClimateControl_hz_2"
+      ],
+      "manufacturer": "Bosch",
+      "model": "ROOM_CLIMATE_CONTROL",
+      "name": "Bathroom",
+      "suggested_area": "Bathroom",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "icon": "mdi:home-export-outline",
+    "name": "Away mode",
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "payload_off": "OFF",
+    "payload_on": "ON",
+    "state_topic": "bshb/roomClimateControl_hz_2/RoomClimateControl_away_mode",
+    "unique_id": "bshb_roomClimateControl_hz_2_RoomClimateControl_away_mode"
   },
   "homeassistant/switch/bshb/roomClimateControl_hz_2_RoomClimateControl_summer_mode/config": {
     "availability": [
@@ -4845,6 +5573,39 @@
     "state_topic": "bshb/roomClimateControl_hz_2/RoomClimateControl_summer_mode",
     "unique_id": "bshb_roomClimateControl_hz_2_RoomClimateControl_summer_mode"
   },
+  "homeassistant/switch/bshb/roomClimateControl_hz_3_RoomClimateControl_away_mode/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      },
+      {
+        "topic": "bshb/roomClimateControl_hz_3/availability"
+      }
+    ],
+    "availability_mode": "all",
+    "command_topic": "bshb/roomClimateControl_hz_3/RoomClimateControl_away_mode/set",
+    "device": {
+      "identifiers": [
+        "bshb_roomClimateControl_hz_3"
+      ],
+      "manufacturer": "Bosch",
+      "model": "ROOM_CLIMATE_CONTROL",
+      "name": "Bedroom",
+      "suggested_area": "Bedroom",
+      "via_device": "bshb_00-00-00-00-00-01"
+    },
+    "icon": "mdi:home-export-outline",
+    "name": "Away mode",
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "payload_off": "OFF",
+    "payload_on": "ON",
+    "state_topic": "bshb/roomClimateControl_hz_3/RoomClimateControl_away_mode",
+    "unique_id": "bshb_roomClimateControl_hz_3_RoomClimateControl_away_mode"
+  },
   "homeassistant/switch/bshb/roomClimateControl_hz_3_RoomClimateControl_summer_mode/config": {
     "availability": [
       {
@@ -4878,5 +5639,33 @@
     "payload_on": "ON",
     "state_topic": "bshb/roomClimateControl_hz_3/RoomClimateControl_summer_mode",
     "unique_id": "bshb_roomClimateControl_hz_3_RoomClimateControl_summer_mode"
+  },
+  "homeassistant/update/bshb/00-00-00-00-00-01_controller_firmware/config": {
+    "availability": [
+      {
+        "topic": "bshb/bridge/state"
+      }
+    ],
+    "availability_mode": "all",
+    "command_topic": "bshb/00-00-00-00-00-01/controller_firmware/set",
+    "device": {
+      "identifiers": [
+        "bshb_00-00-00-00-00-01"
+      ],
+      "manufacturer": "Bosch",
+      "model": "SMART_HOME_CONTROLLER",
+      "name": "Smart Home Controller",
+      "sw_version": "10.0.0"
+    },
+    "device_class": "firmware",
+    "name": "Firmware",
+    "origin": {
+      "name": "bshb-mqtt",
+      "support_url": "https://github.com/holomekc/bshb-rs",
+      "sw_version": "0.0.0-test"
+    },
+    "payload_install": "INSTALL",
+    "state_topic": "bshb/00-00-00-00-00-01/controller_firmware",
+    "unique_id": "bshb_00-00-00-00-00-01_controller_firmware"
   }
 }

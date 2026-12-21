@@ -6,10 +6,13 @@
 //!   device class.
 //! - Availability: the bridge state and, for devices of the controller, the device's own
 //!   availability topic (`availability_mode: all`).
+//! - Entities with extra state attributes read them from `json_attributes_topic`.
+//! - Device triggers (key presses) are `device_automation` configs that listen to the state
+//!   topic of their event entity.
 
 use bshb_ha::{
-    ColorMode, EntityCategory, EntityDescription, Features, HaDevice, HvacMode, Language, Platform,
-    StateClass, display_name,
+    ColorMode, DeviceTrigger, EntityCategory, EntityDescription, Features, HaDevice, HvacMode,
+    Language, Platform, StateClass, display_name,
 };
 use serde_json::{Map, Value, json};
 
@@ -24,6 +27,8 @@ use crate::topics::{EntityPath, Topics};
 pub const ID_PREFIX: &str = "bshb_";
 
 const ORIGIN_NAME: &str = "bshb-mqtt";
+/// Discovery component of device triggers.
+const DEVICE_AUTOMATION: &str = "device_automation";
 const SUPPORT_URL: &str = env!("CARGO_PKG_REPOSITORY");
 
 /// Settings shared by all discovery payloads.
@@ -79,6 +84,12 @@ impl Discovery<'_> {
         }
         if !entity.enabled_by_default {
             c.insert("enabled_by_default".into(), json!(false));
+        }
+        if entity.has_attributes {
+            c.insert(
+                "json_attributes_topic".into(),
+                json!(self.topics.attributes(&path)),
+            );
         }
         let state = self.topics.state(&path);
         let command = |sub: Option<&str>| json!(self.topics.command(&path, sub));
@@ -146,6 +157,34 @@ impl Discovery<'_> {
                 .topics
                 .discovery(entity.platform.as_str(), &entity.unique_id),
             payload: Value::Object(c),
+        }
+    }
+
+    /// Device trigger `trigger` of the event entity `event` of `device`: fires when the event
+    /// entity publishes an event of the trigger's event type.
+    pub fn device_trigger(
+        &self,
+        trigger: &DeviceTrigger,
+        event: &EntityDescription,
+        device: &HaDevice,
+    ) -> Config {
+        let path = EntityPath::of(event);
+        let payload = json!({
+            "automation_type": "trigger",
+            "type": trigger.trigger_type,
+            "subtype": trigger.subtype,
+            "topic": self.topics.state(&path),
+            "value_template": field("event_type"),
+            "payload": trigger.event_type,
+            "device": device_block(device),
+            "origin": self.origin(),
+        });
+        Config {
+            topic: self.topics.discovery(
+                DEVICE_AUTOMATION,
+                &format!("{}_{}", event.unique_id, trigger.event_type),
+            ),
+            payload,
         }
     }
 
@@ -409,7 +448,7 @@ fn light(c: &mut Map<String, Value>, entity: &EntityDescription, state: &str, co
 
 #[cfg(test)]
 mod tests {
-    use bshb_ha::{controller_device, entities, ha_device};
+    use bshb_ha::{controller_device, device_triggers, entities, ha_device};
 
     use super::*;
 
@@ -471,6 +510,59 @@ mod tests {
             json!(["bshb_00-01"])
         );
         assert!(config.payload.get("availability").is_none());
+    }
+
+    #[test]
+    fn attributes_topic_only_with_attributes() {
+        let topics = Topics::new("bshb", "homeassistant");
+        let device = json!({"id": "hdm:ZigBee:1", "deviceModel": "TWINGUARD",
+            "deviceServiceIds": ["TemperatureLevel"]});
+        let ha = ha_device(&device, &[]).unwrap();
+        let mut e = entities(&device, &[]).remove(0);
+        assert!(!e.has_attributes);
+        let config = discovery(&topics).entity(&e, &ha, None);
+        assert!(config.payload.get("json_attributes_topic").is_none());
+        e.has_attributes = true;
+        let config = discovery(&topics).entity(&e, &ha, None);
+        assert_eq!(
+            config.payload["json_attributes_topic"],
+            "bshb/hdm_ZigBee_1/TemperatureLevel_temperature/attributes"
+        );
+    }
+
+    #[test]
+    fn device_trigger_listens_to_the_event_entity() {
+        let topics = Topics::new("bshb", "homeassistant");
+        let device = json!({"id": "hdm:ZigBee:2", "rootDeviceId": "00-01", "name": "Switch",
+            "deviceModel": "SWITCH2", "deviceServiceIds": ["Keypad"]});
+        let ha = ha_device(&device, &[]).unwrap();
+        let event = entities(&device, &[])
+            .into_iter()
+            .find(|e| e.platform == Platform::Event)
+            .unwrap();
+        let trigger = device_triggers(&event).remove(0);
+        let config = discovery(&topics).device_trigger(&trigger, &event, &ha);
+        assert_eq!(
+            config.topic,
+            format!(
+                "homeassistant/device_automation/bshb/{}/config",
+                crate::topics::sanitize(&format!("{}_{}", event.unique_id, trigger.event_type))
+            )
+        );
+        let path = EntityPath::of(&event);
+        assert_eq!(
+            config.payload,
+            json!({
+                "automation_type": "trigger",
+                "type": trigger.trigger_type,
+                "subtype": trigger.subtype,
+                "topic": topics.state(&path),
+                "value_template": "{{ value_json.event_type }}",
+                "payload": trigger.event_type,
+                "device": device_block(&ha),
+                "origin": {"name": "bshb-mqtt", "sw_version": "1.2.3", "support_url": SUPPORT_URL},
+            })
+        );
     }
 
     #[test]

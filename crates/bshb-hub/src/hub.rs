@@ -252,12 +252,19 @@ async fn load(
             ))),
         }
     };
+    // Older controllers have no user-defined states (404): none, not an error.
+    let user_defined_states = || async {
+        match list("/smarthome/userdefinedstates").await {
+            Err(ControllerError::Http { status: 404, .. }) => Ok(Vec::new()),
+            other => other,
+        }
+    };
     let (devices, services, rooms, scenarios, user_defined_states) = tokio::try_join!(
         list("/smarthome/devices"),
         list("/smarthome/services"),
         list("/smarthome/rooms"),
         list("/smarthome/scenarios"),
-        list("/smarthome/userdefinedstates"),
+        user_defined_states(),
     )?;
     let paths: Vec<&'static str> = bshb_ha::system_sources().iter().map(|s| s.path).collect();
     let responses = join_all(paths.iter().map(|path| fetch_source(controller, path))).await;

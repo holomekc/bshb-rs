@@ -1,16 +1,41 @@
-//! The engine against a fake controller and a fake MQTT publisher.
+//! The engine against the hub's fake controller and a fake MQTT publisher.
 
 mod support;
 
-use bshb_ha::{Command, Method, Platform};
-use bshb_mqtt::controller::ControllerEvent;
-use bshb_mqtt::topics::EntityPath;
 use std::collections::BTreeSet;
 
+use bshb_ha::{Method, Platform};
+use bshb_hub::testing::Request;
+use bshb_mqtt::topics::{EntityPath, sanitize};
+use jiff::{Timestamp, ZonedDateTime};
 use serde_json::{Value, json};
 use support::{
-    CONTROLLER, Harness, KEYPAD, LAMP, PLUG, WINDOW, entity, installation, keypad_state,
+    CONTROLLER, Harness, KEYPAD, LAMP, PLUG, ROOM_CLIMATE, WINDOW, automation_rule, installation,
+    keypad_state, open_windows,
 };
+
+fn state_topic(path: &EntityPath) -> String {
+    format!("bshb/{}/{}", path.node, path.key)
+}
+
+fn command_topic(path: &EntityPath, sub: Option<&str>) -> String {
+    match sub {
+        Some(sub) => format!("bshb/{}/{}/{sub}/set", path.node, path.key),
+        None => format!("bshb/{}/{}/set", path.node, path.key),
+    }
+}
+
+fn window_open(open: bool) -> Value {
+    json!({"@type": "DeviceServiceData", "id": "ShutterContact", "deviceId": WINDOW,
+        "state": {"@type": "shutterContactState", "value": if open { "OPEN" } else { "CLOSED" }}})
+}
+
+fn paths(requests: &[Request]) -> Vec<(Method, &str)> {
+    requests
+        .iter()
+        .map(|r| (r.method, r.path.as_str()))
+        .collect()
+}
 
 #[tokio::test]
 async fn startup_publishes_discovery_states_and_availability() {
@@ -25,19 +50,16 @@ async fn startup_publishes_discovery_states_and_availability() {
         h.publisher.last("bshb/bridge/state").as_deref(),
         Some("online")
     );
-    let plug = entity(&h.snapshot(), PLUG, Platform::Switch);
+    let plug = h.entity(PLUG, Platform::Switch);
     let path = EntityPath::of(&plug);
     let config = h
         .publisher
         .last_json(&format!(
             "homeassistant/switch/bshb/{}/config",
-            bshb_mqtt::topics::sanitize(&plug.unique_id)
+            sanitize(&plug.unique_id)
         ))
         .expect("switch config");
-    assert_eq!(
-        config["command_topic"],
-        format!("bshb/{}/{}/set", path.node, path.key)
-    );
+    assert_eq!(config["command_topic"], command_topic(&path, None));
     assert_eq!(
         h.publisher
             .last(&format!("bshb/{}/availability", path.node))
@@ -55,7 +77,8 @@ async fn startup_publishes_discovery_states_and_availability() {
         .publisher
         .last_json("bshb/bridge/info")
         .expect("bridge info");
-    assert_eq!(info["devices"], 26);
+    // devices with entities, without the controller
+    assert_eq!(info["devices"], 24);
     assert!(info["entities"].as_u64().unwrap() > 50);
     assert_eq!(info["controller_version"], "10.0.0");
     // the bridge connectivity sensor attaches the controller device
@@ -76,29 +99,22 @@ async fn startup_publishes_discovery_states_and_availability() {
 }
 
 #[tokio::test]
-async fn unchanged_refresh_publishes_nothing() {
+async fn resubscribing_unchanged_publishes_nothing() {
     let mut h = Harness::new(installation());
     h.start().await;
     h.publisher.take();
-    h.engine.refresh().await;
+    h.controller.resubscribe();
+    h.settle().await;
     assert_eq!(h.publisher.take(), vec![]);
-    h.engine
-        .on_controller_event(ControllerEvent::Subscribed)
-        .await;
-    assert_eq!(h.publisher.take(), vec![]);
-    assert_eq!(h.controller.snapshots(), 3);
 }
 
 #[tokio::test]
 async fn service_events_publish_changed_states_only() {
     let mut h = Harness::new(installation());
     h.start().await;
+    h.event(window_open(false)).await;
     h.publisher.take();
-    let event = json!({"@type": "DeviceServiceData", "id": "ShutterContact", "deviceId": WINDOW,
-        "state": {"@type": "shutterContactState", "value": "OPEN"}});
-    h.engine
-        .on_controller_event(ControllerEvent::Event(event.clone()))
-        .await;
+    h.event(window_open(true)).await;
     let msgs = h.publisher.take();
     assert_eq!(msgs.len(), 1, "{msgs:?}");
     assert_eq!(
@@ -108,16 +124,10 @@ async fn service_events_publish_changed_states_only() {
     assert_eq!(msgs[0].payload, "ON");
     assert!(msgs[0].retain);
     // the same event again changes nothing
-    h.engine
-        .on_controller_event(ControllerEvent::Event(event))
-        .await;
+    h.event(window_open(true)).await;
     assert_eq!(h.publisher.take(), vec![]);
     // unknown event types are ignored
-    h.engine
-        .on_controller_event(ControllerEvent::Event(
-            json!({"@type": "message", "id": "1"}),
-        ))
-        .await;
+    h.event(json!({"@type": "somethingNew", "id": "1"})).await;
     assert_eq!(h.publisher.take(), vec![]);
 }
 
@@ -129,9 +139,7 @@ async fn removed_devices_are_removed_from_home_assistant() {
     h.publisher.take();
     let mut device = h.device(PLUG);
     device["deleted"] = json!(true);
-    h.engine
-        .on_controller_event(ControllerEvent::Event(device))
-        .await;
+    h.event(device).await;
     let msgs = h.publisher.take();
     let node = "hdm_ZigBee_0000000000000005";
     let owned: Vec<&String> = before
@@ -150,25 +158,18 @@ async fn removed_devices_are_removed_from_home_assistant() {
 }
 
 #[tokio::test]
-async fn new_devices_are_added_after_a_refresh() {
-    let mut snapshot = installation();
-    let lamp = snapshot
+async fn new_devices_are_added() {
+    let mut documents = installation();
+    let lamp = documents
         .devices
         .iter()
         .position(|d| d["id"] == LAMP)
-        .map(|i| snapshot.devices.remove(i))
+        .map(|i| documents.devices.remove(i))
         .unwrap();
-    let mut h = Harness::new(snapshot);
+    let mut h = Harness::new(documents);
     h.start().await;
     h.publisher.take();
-    h.engine
-        .on_controller_event(ControllerEvent::Event(lamp.clone()))
-        .await;
-    assert!(h.engine.needs_refresh());
-    assert_eq!(h.publisher.take(), vec![]);
-    h.controller.update(|s| s.devices.push(lamp));
-    h.engine.refresh().await;
-    assert!(!h.engine.needs_refresh());
+    h.event(lamp).await;
     let msgs = h.publisher.take();
     assert!(
         msgs.iter()
@@ -187,9 +188,7 @@ async fn device_status_changes_availability() {
     h.publisher.take();
     let mut device = h.device(PLUG);
     device["status"] = json!("AVAILABLE");
-    h.engine
-        .on_controller_event(ControllerEvent::Event(device))
-        .await;
+    h.event(device).await;
     let msgs = h.publisher.take();
     assert!(
         msgs.iter().any(
@@ -203,56 +202,46 @@ async fn device_status_changes_availability() {
 async fn commands_reach_the_controller() {
     let mut h = Harness::new(installation());
     h.start().await;
-    let plug = entity(&h.snapshot(), PLUG, Platform::Switch);
-    let path = EntityPath::of(&plug);
-    let topic = format!("bshb/{}/{}/set", path.node, path.key);
-    h.engine.on_message(&topic, b"ON", false).await;
+    let path = EntityPath::of(&h.entity(PLUG, Platform::Switch));
+    let topic = command_topic(&path, None);
+    h.message(&topic, "ON").await;
     assert_eq!(
-        h.controller.executed(),
-        vec![Command::PutState {
-            device_id: PLUG.into(),
-            service_id: "PowerSwitch".into(),
-            patch: json!({"@type": "powerSwitchState", "switchState": "ON"}),
+        h.controller.requests(),
+        [Request {
+            method: Method::Put,
+            path: format!("/smarthome/devices/{PLUG}/services/PowerSwitch/state"),
+            body: Some(json!({"@type": "powerSwitchState", "switchState": "ON"})),
         }]
     );
+    // the controller's event updates the state
+    assert_eq!(h.publisher.last(&state_topic(&path)).as_deref(), Some("ON"));
     // invalid payloads, unknown entities and read-only entities send nothing
-    h.engine.on_message(&topic, b"toggle", false).await;
-    h.engine
-        .on_message("bshb/nope/nope/set", b"ON", false)
-        .await;
-    let window = entity(&h.snapshot(), WINDOW, Platform::BinarySensor);
-    let p = EntityPath::of(&window);
-    h.engine
-        .on_message(&format!("bshb/{}/{}/set", p.node, p.key), b"ON", false)
-        .await;
-    assert_eq!(h.controller.executed().len(), 1);
+    h.message(&topic, "toggle").await;
+    h.message("bshb/nope/nope/set", "ON").await;
+    let window = EntityPath::of(&h.entity(WINDOW, Platform::BinarySensor));
+    h.message(&command_topic(&window, None), "ON").await;
+    assert_eq!(h.controller.requests().len(), 1);
     // a failing request is logged, not fatal
-    h.controller.fail_commands(true);
-    h.engine.on_message(&topic, b"OFF", false).await;
-    assert_eq!(h.controller.executed().len(), 2);
+    h.controller.set_paired(false);
+    h.message(&topic, "OFF").await;
+    assert_eq!(h.controller.requests().len(), 1);
 }
 
 #[tokio::test]
 async fn light_commands_send_every_request() {
     let mut h = Harness::new(installation());
     h.start().await;
-    let lamp = entity(&h.snapshot(), LAMP, Platform::Light);
-    let p = EntityPath::of(&lamp);
-    h.engine
-        .on_message(
-            &format!("bshb/{}/{}/set", p.node, p.key),
-            br#"{"state":"ON","brightness":255,"color_temp":2700}"#,
-            false,
-        )
-        .await;
+    let p = EntityPath::of(&h.entity(LAMP, Platform::Light));
+    h.message(
+        &command_topic(&p, None),
+        r#"{"state":"ON","brightness":255,"color_temp":2700}"#,
+    )
+    .await;
     let services: Vec<String> = h
         .controller
-        .executed()
+        .requests()
         .iter()
-        .map(|c| match c {
-            Command::PutState { service_id, .. } => service_id.clone(),
-            other => panic!("{other:?}"),
-        })
+        .map(|r| r.path.rsplit('/').nth(1).unwrap().to_owned())
         .collect();
     assert_eq!(
         services,
@@ -264,12 +253,8 @@ async fn light_commands_send_every_request() {
 async fn controller_entities() {
     let mut h = Harness::new(installation());
     h.start().await;
-    assert_eq!(
-        h.publisher
-            .last(&format!("bshb/{CONTROLLER}/userdefinedstate_uds1"))
-            .as_deref(),
-        Some("OFF")
-    );
+    let guests = format!("bshb/{CONTROLLER}/userdefinedstate_uds1");
+    assert_eq!(h.publisher.last(&guests).as_deref(), Some("OFF"));
     let config = h
         .publisher
         .last_json(&format!(
@@ -281,47 +266,30 @@ async fn controller_entities() {
         config["availability"],
         json!([{"topic": "bshb/bridge/state"}])
     );
-    h.engine
-        .on_message(
-            &format!("bshb/{CONTROLLER}/scenario_sc1/set"),
-            b"PRESS",
-            false,
-        )
+    h.message(&format!("bshb/{CONTROLLER}/scenario_sc1/set"), "PRESS")
         .await;
-    h.engine
-        .on_message(
-            &format!("bshb/{CONTROLLER}/userdefinedstate_uds1/set"),
-            b"ON",
-            false,
-        )
-        .await;
-    let executed = h.controller.executed();
-    assert_eq!(executed[0].method(), Method::Post);
-    assert_eq!(executed[0].path(), "/scenarios/sc1/triggers");
-    assert_eq!(executed[1].path(), "/userdefinedstates/uds1/state");
-    assert_eq!(executed[1].body(), Some(&json!(true)));
     h.publisher.take();
-    h.engine
-        .on_controller_event(ControllerEvent::Event(
-            json!({"@type": "userDefinedState", "id": "uds1", "name": "Guests", "state": true}),
-        ))
-        .await;
+    h.message(&format!("{guests}/set"), "ON").await;
+    let requests = h.controller.requests();
+    assert_eq!(
+        paths(&requests),
+        [
+            (Method::Post, "/smarthome/scenarios/sc1/triggers"),
+            (Method::Put, "/smarthome/userdefinedstates/uds1/state")
+        ]
+    );
+    assert_eq!(requests[1].body, Some(json!(true)));
+    // the controller's event comes back as the only change
     assert_eq!(
         h.publisher
             .take()
             .iter()
             .map(|m| (m.topic.as_str(), m.payload.as_str()))
             .collect::<Vec<_>>(),
-        [(
-            format!("bshb/{CONTROLLER}/userdefinedstate_uds1").as_str(),
-            "ON"
-        )]
+        [(guests.as_str(), "ON")]
     );
     // deleting the scenario removes its button
-    h.engine
-        .on_controller_event(ControllerEvent::Event(
-            json!({"@type": "scenario", "id": "sc1", "deleted": true}),
-        ))
+    h.event(json!({"@type": "scenario", "id": "sc1", "deleted": true}))
         .await;
     let msgs = h.publisher.take();
     assert!(msgs.iter().any(|m| m.topic
@@ -330,18 +298,218 @@ async fn controller_entities() {
 }
 
 #[tokio::test]
+async fn update_entity() {
+    let mut h = Harness::new(installation());
+    h.start().await;
+    let unique_id = format!("{CONTROLLER}_controller_firmware");
+    let config = h
+        .publisher
+        .last_json(&format!("homeassistant/update/bshb/{unique_id}/config"))
+        .expect("update config");
+    assert_eq!(config["device_class"], "firmware");
+    assert_eq!(config["payload_install"], "INSTALL");
+    assert_eq!(
+        config["availability"],
+        json!([{"topic": "bshb/bridge/state"}])
+    );
+    let state = config["state_topic"].as_str().unwrap();
+    assert_eq!(state, format!("bshb/{CONTROLLER}/controller_firmware"));
+    assert_eq!(
+        h.publisher.last_json(state),
+        Some(
+            json!({"installed_version": "10.0.0", "latest_version": "10.1.0",
+            "in_progress": false})
+        )
+    );
+    h.message(config["command_topic"].as_str().unwrap(), "INSTALL")
+        .await;
+    assert_eq!(
+        paths(&h.controller.requests()),
+        [(Method::Post, "/smarthome/rootdevices/startSoftwareUpdate")]
+    );
+}
+
+#[tokio::test]
+async fn attributes_are_published_on_their_topic() {
+    let mut h = Harness::new(installation());
+    h.start().await;
+    let unique_id = format!("{CONTROLLER}_doors_windows_open_windows");
+    let config = h
+        .publisher
+        .last_json(&format!("homeassistant/sensor/bshb/{unique_id}/config"))
+        .expect("open windows sensor");
+    let topic = config["json_attributes_topic"].as_str().unwrap().to_owned();
+    assert_eq!(
+        topic,
+        format!("{}/attributes", config["state_topic"].as_str().unwrap())
+    );
+    let attributes = h.publisher.last_json(&topic).unwrap();
+    assert_eq!(attributes["open"][0]["room"], "Living room");
+    // entities without attributes have no attributes topic
+    let plug = h.entity(PLUG, Platform::Switch);
+    let plug_config = h
+        .publisher
+        .last_json(&format!(
+            "homeassistant/switch/bshb/{}/config",
+            sanitize(&plug.unique_id)
+        ))
+        .unwrap();
+    assert!(plug_config.get("json_attributes_topic").is_none());
+    // closing the window re-reads the open windows
+    h.controller
+        .set_system_document("/doors-windows/openwindows", Some(open_windows(false)));
+    h.publisher.take();
+    h.event(window_open(false)).await;
+    assert_eq!(h.publisher.last_json(&topic).unwrap()["open"], json!([]));
+    assert_eq!(
+        h.publisher
+            .last(config["state_topic"].as_str().unwrap())
+            .as_deref(),
+        Some("0.0")
+    );
+}
+
+#[tokio::test]
+async fn device_triggers_fire_with_the_keypad_event() {
+    let mut h = Harness::new(installation());
+    h.start().await;
+    let keypad = h.entity(KEYPAD, Platform::Event);
+    let event_topic = state_topic(&EntityPath::of(&keypad));
+    let triggers: Vec<(String, Value)> = h
+        .publisher
+        .retained()
+        .into_iter()
+        .filter(|(t, _)| t.starts_with("homeassistant/device_automation/bshb/"))
+        .map(|(t, p)| (t, serde_json::from_str(&p).unwrap()))
+        .collect();
+    assert_eq!(triggers.len(), 12, "every key and press of the keypad");
+    let (topic, trigger) = triggers
+        .iter()
+        .find(|(_, c)| c["payload"] == "upper_button_press_short")
+        .expect("upper button short press");
+    assert_eq!(
+        *topic,
+        format!(
+            "homeassistant/device_automation/bshb/{}_upper_button_press_short/config",
+            sanitize(&keypad.unique_id)
+        )
+    );
+    assert_eq!(trigger["automation_type"], "trigger");
+    assert_eq!(trigger["type"], "button_short_press");
+    assert_eq!(trigger["subtype"], "upper_button");
+    assert_eq!(trigger["topic"], event_topic);
+    assert_eq!(
+        trigger["device"]["identifiers"],
+        json!([format!("bshb_{KEYPAD}")])
+    );
+    // the event entity publishes what the trigger matches
+    h.publisher.take();
+    h.event(keypad_state("UPPER_BUTTON", "PRESS_SHORT", 2))
+        .await;
+    let fired = h.publisher.take();
+    assert_eq!(fired.len(), 1, "{fired:?}");
+    assert_eq!(fired[0].topic, event_topic);
+    let payload: Value = serde_json::from_str(&fired[0].payload).unwrap();
+    assert_eq!(payload["event_type"], trigger["payload"]);
+    // removing the keypad removes its triggers
+    let mut device = h.device(KEYPAD);
+    device["deleted"] = json!(true);
+    h.event(device).await;
+    assert!(
+        h.publisher
+            .retained()
+            .keys()
+            .all(|t| !t.starts_with("homeassistant/device_automation/"))
+    );
+}
+
+#[tokio::test]
+async fn entity_list_changes_update_discovery() {
+    let mut h = Harness::new(installation());
+    h.start().await;
+    let config = |id: &str| {
+        format!(
+            "homeassistant/switch/bshb/{CONTROLLER}_automation_rule_{id}_automation_rule/config"
+        )
+    };
+    assert!(h.publisher.retained().contains_key(&config("rule-1")));
+    h.event(automation_rule("rule-2", "Night", false)).await;
+    assert!(h.publisher.retained().contains_key(&config("rule-2")));
+    h.event(automation_rule("rule-2", "Night", true)).await;
+    h.event(json!({"@type": "automationRule", "id": "rule-1", "deleted": true}))
+        .await;
+    let retained = h.publisher.retained();
+    assert!(!retained.contains_key(&config("rule-1")));
+    assert!(!retained.contains_key(&config("rule-2")));
+}
+
+#[tokio::test]
+async fn temporary_temperature() {
+    let mut h = Harness::new(installation());
+    h.start().await;
+    let climate = h.entity(ROOM_CLIMATE, Platform::Climate);
+    let topic = command_topic(&EntityPath::of(&climate), Some("temporary"));
+    let operation = format!(
+        "/smarthome/devices/{ROOM_CLIMATE}/services/RoomClimateControl/operation/startCustomDuration"
+    );
+
+    let before = Timestamp::now();
+    h.message(&topic, r#"{"temperature": 21.5, "duration": 90}"#)
+        .await;
+    let requests = h.controller.requests();
+    assert_eq!(paths(&requests), [(Method::Post, operation.as_str())]);
+    let body = requests[0].body.clone().unwrap();
+    assert_eq!(body[0], 21.5);
+    let until = body[1].as_str().unwrap();
+    let local = ZonedDateTime::now();
+    assert!(
+        until.ends_with(&local.strftime("%:z").to_string()),
+        "{until} is local time"
+    );
+    let minutes = until.parse::<Timestamp>().unwrap().duration_since(before);
+    assert!(
+        (89 * 60..=91 * 60).contains(&minutes.as_secs()),
+        "{until} is 90 minutes ahead"
+    );
+
+    h.controller.clear_requests();
+    let end = Timestamp::now()
+        .checked_add(jiff::SignedDuration::from_hours(2))
+        .unwrap();
+    h.message(
+        &topic,
+        &json!({"temperature": 19, "until": end.to_string()}).to_string(),
+    )
+    .await;
+    let requests = h.controller.requests();
+    assert_eq!(requests.len(), 1);
+    let until = requests[0].body.as_ref().unwrap()[1].as_str().unwrap();
+    assert_eq!(
+        until.parse::<Timestamp>().unwrap().as_second(),
+        end.as_second()
+    );
+
+    h.controller.clear_requests();
+    for invalid in [
+        r#"{"temperature": 21}"#,
+        r#"{"temperature": 21, "duration": 0}"#,
+        r#"{"temperature": 21, "until": "tomorrow"}"#,
+        "21",
+    ] {
+        h.message(&topic, invalid).await;
+    }
+    assert_eq!(h.controller.requests(), vec![]);
+}
+
+#[tokio::test]
 async fn home_assistant_birth_republishes_everything() {
     let mut h = Harness::new(installation());
     h.start().await;
     let first = h.publisher.retained().len();
     h.publisher.take();
-    h.engine
-        .on_message("homeassistant/status", b"offline", false)
-        .await;
+    h.message("homeassistant/status", "offline").await;
     assert_eq!(h.publisher.take(), vec![]);
-    h.engine
-        .on_message("homeassistant/status", b"online", false)
-        .await;
+    h.message("homeassistant/status", "online").await;
     assert_eq!(h.publisher.take().len(), first);
 }
 
@@ -349,14 +517,11 @@ async fn home_assistant_birth_republishes_everything() {
 async fn reconnect_republishes_and_disconnect_queues_nothing() {
     let mut h = Harness::new(installation());
     h.start().await;
+    h.event(window_open(false)).await;
     let first = h.publisher.retained().len();
     h.publisher.take();
     h.engine.on_disconnected();
-    let event = json!({"@type": "DeviceServiceData", "id": "ShutterContact", "deviceId": WINDOW,
-        "state": {"@type": "shutterContactState", "value": "OPEN"}});
-    h.engine
-        .on_controller_event(ControllerEvent::Event(event))
-        .await;
+    h.event(window_open(true)).await;
     assert_eq!(h.publisher.take(), vec![]);
     h.engine.on_connected();
     let msgs = h.publisher.take();
@@ -374,53 +539,61 @@ async fn publish_failures_are_retried_on_the_next_change() {
     h.start().await;
     assert_eq!(h.publisher.retained().len(), 0);
     h.publisher.fail(false);
-    let event = json!({"@type": "DeviceServiceData", "id": "ShutterContact", "deviceId": WINDOW,
-        "state": {"@type": "shutterContactState", "value": "OPEN"}});
-    h.engine
-        .on_controller_event(ControllerEvent::Event(event))
-        .await;
+    h.event(window_open(false)).await;
     assert!(h.publisher.retained().len() > 100);
 }
 
 #[tokio::test]
-async fn unreachable_controller_takes_the_bridge_offline() {
+async fn unreachable_controller_at_start() {
     let mut h = Harness::new(installation());
-    h.controller.fail_snapshots(true);
-    h.start().await;
+    h.controller.set_reachable(false);
+    h.connect();
+    assert!(!h.attach().await);
     assert_eq!(
         h.publisher.last("bshb/bridge/state").as_deref(),
         Some("offline")
     );
-    assert!(h.engine.needs_refresh());
     assert_eq!(h.publisher.retained().len(), 1, "only the bridge state");
-    h.controller.fail_snapshots(false);
-    h.engine.refresh().await;
+    h.controller.set_reachable(true);
+    assert!(h.attach().await);
     assert_eq!(
         h.publisher.last("bshb/bridge/state").as_deref(),
         Some("online")
     );
-    // a failed poll only schedules a refresh; the refresh decides about reachability
-    h.engine
-        .on_controller_event(ControllerEvent::Error("timeout".into()))
-        .await;
+    assert!(h.publisher.retained().len() > 100);
+}
+
+#[tokio::test]
+async fn unreachable_controller_keeps_the_last_view() {
+    let mut h = Harness::new(installation());
+    h.start().await;
+    let before = h.publisher.retained();
+    h.publisher.take();
+    h.controller.set_reachable(false);
+    h.settle().await;
+    let msgs = h.publisher.take();
     assert_eq!(
-        h.publisher.last("bshb/bridge/state").as_deref(),
-        Some("online")
+        msgs.iter()
+            .map(|m| (m.topic.as_str(), m.payload.as_str()))
+            .collect::<Vec<_>>(),
+        [("bshb/bridge/state", "offline")],
+        "only the bridge goes offline"
     );
-    assert!(h.engine.needs_refresh());
-    h.controller.fail_snapshots(true);
-    h.engine.refresh().await;
+    // Home Assistant restarts meanwhile: the last view is published again
+    h.message("homeassistant/status", "online").await;
+    let mut expected = before.clone();
+    expected.insert("bshb/bridge/state".into(), "offline".into());
+    assert_eq!(h.publisher.retained(), expected);
+    assert_eq!(h.publisher.take().len(), before.len());
+    h.controller.set_reachable(true);
+    h.settle().await;
     assert_eq!(
-        h.publisher.last("bshb/bridge/state").as_deref(),
-        Some("offline")
-    );
-    h.controller.fail_snapshots(false);
-    h.engine
-        .on_controller_event(ControllerEvent::Subscribed)
-        .await;
-    assert_eq!(
-        h.publisher.last("bshb/bridge/state").as_deref(),
-        Some("online")
+        h.publisher
+            .take()
+            .iter()
+            .map(|m| (m.topic.as_str(), m.payload.as_str()))
+            .collect::<Vec<_>>(),
+        [("bshb/bridge/state", "online")]
     );
 }
 
@@ -428,15 +601,13 @@ async fn unreachable_controller_takes_the_bridge_offline() {
 async fn events_are_published_on_change_only_and_not_retained() {
     let mut h = Harness::new(installation());
     h.start().await;
-    let keypad = entity(&h.snapshot(), KEYPAD, Platform::Event);
-    let p = EntityPath::of(&keypad);
-    let topic = format!("bshb/{}/{}", p.node, p.key);
+    let topic = state_topic(&EntityPath::of(&h.entity(KEYPAD, Platform::Event)));
     assert!(
         h.publisher.take().iter().all(|m| m.topic != topic),
         "no event at startup"
     );
-    let press = |ts: i64| ControllerEvent::Event(keypad_state("UPPER_BUTTON", "PRESS_SHORT", ts));
-    h.engine.on_controller_event(press(2)).await;
+    h.event(keypad_state("UPPER_BUTTON", "PRESS_SHORT", 2))
+        .await;
     let msgs = h.publisher.take();
     assert_eq!(msgs.len(), 1, "{msgs:?}");
     assert_eq!(msgs[0].topic, topic);
@@ -445,21 +616,21 @@ async fn events_are_published_on_change_only_and_not_retained() {
         serde_json::from_str::<Value>(&msgs[0].payload).unwrap(),
         json!({"event_type": "upper_button_press_short"})
     );
-    h.engine.on_controller_event(press(2)).await;
+    h.event(keypad_state("UPPER_BUTTON", "PRESS_SHORT", 2))
+        .await;
     assert_eq!(h.publisher.take(), vec![]);
     // a refresh records the latest event without replaying it
-    h.controller.update(|s| {
-        for service in &mut s.services {
-            if service["deviceId"] == KEYPAD && service["id"] == "Keypad" {
-                *service = keypad_state("LOWER_BUTTON", "PRESS_LONG", 3);
-            }
-        }
-    });
-    h.engine.refresh().await;
+    h.controller.set_service_state(
+        KEYPAD,
+        "Keypad",
+        keypad_state("LOWER_BUTTON", "PRESS_LONG", 3)["state"].clone(),
+    );
+    h.controller.resubscribe();
+    h.settle().await;
     assert!(h.publisher.take().iter().all(|m| m.topic != topic));
-    h.engine
-        .on_message("homeassistant/status", b"online", false)
-        .await;
+    h.message("homeassistant/status", "online").await;
+    assert!(h.publisher.take().iter().all(|m| m.topic != topic));
+    h.event(keypad_state("LOWER_BUTTON", "PRESS_LONG", 3)).await;
     assert!(h.publisher.take().iter().all(|m| m.topic != topic));
 }
 
@@ -468,10 +639,10 @@ async fn stale_discovery_configs_are_removed() {
     let mut h = Harness::new(installation());
     h.connect();
     let stale = "homeassistant/sensor/bshb/old_device_x/config";
-    // retained configs arrive before the first snapshot
-    h.engine.on_message(stale, b"{}", false).await;
+    // retained configs arrive before the controller is read
+    h.message(stale, "{}").await;
     assert_eq!(h.publisher.last(stale), None);
-    h.engine.refresh().await;
+    assert!(h.attach().await);
     assert_eq!(h.publisher.last(stale).as_deref(), Some(""));
     // later: own configs are kept, unknown ones removed, empty ones ignored
     h.publisher.take();
@@ -479,15 +650,13 @@ async fn stale_discovery_configs_are_removed() {
         .publisher
         .retained()
         .into_keys()
-        .find(|t| t.starts_with("homeassistant/switch/"))
+        .find(|t| t.starts_with("homeassistant/device_automation/"))
         .unwrap();
-    h.engine.on_message(&own, b"{}", false).await;
-    h.engine
-        .on_message("homeassistant/sensor/bshb/other/config", b"", false)
+    h.message(&own, "{}").await;
+    h.message("homeassistant/sensor/bshb/other/config", "")
         .await;
     assert_eq!(h.publisher.take(), vec![]);
-    h.engine
-        .on_message("homeassistant/sensor/bshb/gone/config", b"{}", false)
+    h.message("homeassistant/sensor/bshb/gone/config", "{}")
         .await;
     let msgs = h.publisher.take();
     assert_eq!(msgs.len(), 1);
@@ -508,47 +677,34 @@ async fn discovery_can_be_disabled() {
     );
     // the birth message is not handled
     h.publisher.take();
-    h.engine
-        .on_message("homeassistant/status", b"online", false)
-        .await;
+    h.message("homeassistant/status", "online").await;
     assert_eq!(h.publisher.take(), vec![]);
 }
 
 #[tokio::test]
-async fn shutdown_publishes_offline_and_unsubscribes() {
+async fn shutdown_publishes_offline_unsubscribes_and_closes_the_session() {
     let mut h = Harness::new(installation());
     h.start().await;
+    assert_eq!(h.controller.subscribers(), 1);
     h.publisher.take();
-    h.engine.shutdown();
+    h.engine.shutdown().await;
     assert_eq!(
         h.publisher.last("bshb/bridge/state").as_deref(),
         Some("offline")
     );
     assert_eq!(h.publisher.unsubscriptions().len(), 4);
+    assert_eq!(h.controller.subscribers(), 0);
 }
 
 #[tokio::test]
 async fn retained_commands_are_ignored() {
     let mut h = Harness::new(installation());
     h.start().await;
-    let plug = entity(&h.snapshot(), PLUG, Platform::Switch);
-    let path = EntityPath::of(&plug);
-    let topic = format!("bshb/{}/{}/set", path.node, path.key);
-    h.engine.on_message(&topic, b"ON", true).await;
-    assert_eq!(h.controller.executed(), vec![]);
-}
-
-#[tokio::test]
-async fn failed_user_defined_state_read_keeps_them() {
-    let mut h = Harness::new(installation());
-    h.start().await;
-    h.publisher.take();
-    h.controller.update(|s| {
-        s.user_defined_states = None;
-        s.information = None;
-    });
-    h.engine.refresh().await;
-    assert_eq!(h.publisher.take(), vec![]);
+    let path = EntityPath::of(&h.entity(PLUG, Platform::Switch));
+    h.engine
+        .on_message(&command_topic(&path, None), b"ON", true)
+        .await;
+    assert_eq!(h.controller.requests(), vec![]);
 }
 
 #[tokio::test]
@@ -558,9 +714,7 @@ async fn topics_removed_while_disconnected_are_cleared_on_reconnect() {
     h.engine.on_disconnected();
     let mut device = h.device(PLUG);
     device["deleted"] = json!(true);
-    h.engine
-        .on_controller_event(ControllerEvent::Event(device))
-        .await;
+    h.event(device).await;
     h.engine.on_connected();
     let left: Vec<String> = h
         .publisher
@@ -572,42 +726,15 @@ async fn topics_removed_while_disconnected_are_cleared_on_reconnect() {
 }
 
 #[tokio::test]
-async fn services_of_unknown_devices_trigger_one_refresh() {
-    let mut h = Harness::new(installation());
-    h.start().await;
-    let event = json!({"@type": "DeviceServiceData", "id": "Thing", "deviceId": "virtual:1",
-        "state": {"@type": "thingState"}});
-    h.engine
-        .on_controller_event(ControllerEvent::Event(event.clone()))
-        .await;
-    assert!(h.engine.needs_refresh());
-    h.engine.refresh().await;
-    h.engine
-        .on_controller_event(ControllerEvent::Event(event.clone()))
-        .await;
-    assert!(!h.engine.needs_refresh());
-    h.engine.refresh().await;
-    h.engine
-        .on_controller_event(ControllerEvent::Event(event))
-        .await;
-    assert!(!h.engine.needs_refresh());
-}
-
-#[tokio::test]
 async fn devices_with_colliding_topics_are_skipped() {
-    let mut snapshot = installation();
+    let mut documents = installation();
     // sorts after the original, which therefore keeps the topics
     let twin_id = WINDOW.replace(':', "_");
-    let mut twin = snapshot
-        .devices
-        .iter()
-        .find(|d| d["id"] == WINDOW)
-        .cloned()
-        .unwrap();
+    let mut twin = support::device(&documents, WINDOW);
     twin["id"] = json!(twin_id);
     twin["name"] = json!("Twin");
     twin["status"] = json!("UNAVAILABLE");
-    let services: Vec<Value> = snapshot
+    let services: Vec<Value> = documents
         .services
         .iter()
         .filter(|s| s["deviceId"] == WINDOW)
@@ -617,9 +744,9 @@ async fn devices_with_colliding_topics_are_skipped() {
             s
         })
         .collect();
-    snapshot.devices.push(twin);
-    snapshot.services.extend(services);
-    let mut h = Harness::new(snapshot);
+    documents.devices.push(twin);
+    documents.services.extend(services);
+    let mut h = Harness::new(documents);
     h.start().await;
     let configs = h.publisher.retained();
     let owners: BTreeSet<String> = configs
@@ -638,25 +765,6 @@ async fn devices_with_colliding_topics_are_skipped() {
         h.publisher
             .last("bshb/hdm_ZigBee_0000000000000001/availability")
             .as_deref(),
-        Some("online")
-    );
-}
-
-#[tokio::test]
-async fn controller_entities_wait_for_the_controller_id() {
-    let mut snapshot = installation();
-    snapshot.devices.clear();
-    let mut h = Harness::new(snapshot);
-    h.start().await;
-    let retained = h.publisher.retained();
-    assert!(
-        retained.keys().all(|t| !t.contains("scenario")
-            && !t.contains("userdefinedstate")
-            && !t.ends_with("_bridge/config")),
-        "{retained:?}"
-    );
-    assert_eq!(
-        h.publisher.last("bshb/bridge/state").as_deref(),
         Some("online")
     );
 }

@@ -55,6 +55,12 @@ fn str_list(v: &Value) -> Vec<&str> {
 async fn every_config_is_complete_and_consistent() {
     let retained = retained().await;
     let configs = configs(&retained);
+    assert!(
+        configs
+            .values()
+            .any(|c| c.get("json_attributes_topic").is_some()),
+        "no entity with attributes"
+    );
     let mut unique_ids = BTreeSet::new();
     let mut platforms = BTreeSet::new();
     for (topic, c) in &configs {
@@ -62,6 +68,24 @@ async fn every_config_is_complete_and_consistent() {
         assert_eq!(levels.len(), 5, "{topic}");
         let platform = levels[1];
         platforms.insert(platform);
+        assert!(!str_list(&c["device"]["identifiers"]).is_empty(), "{topic}");
+        if platform == "device_automation" {
+            // device triggers listen to the state topic of their event entity
+            assert_eq!(c["automation_type"], "trigger");
+            assert!(c["type"].as_str().is_some_and(|t| !t.is_empty()));
+            assert!(c["subtype"].as_str().is_some_and(|t| !t.is_empty()));
+            assert!(c["payload"].as_str().is_some_and(|t| !t.is_empty()));
+            let event = c["topic"].as_str().unwrap();
+            let listened = configs
+                .values()
+                .find(|other| other["state_topic"] == event)
+                .unwrap_or_else(|| panic!("{topic}: no entity publishes {event}"));
+            assert!(
+                str_list(&listened["event_types"]).contains(&c["payload"].as_str().unwrap()),
+                "{topic}"
+            );
+            continue;
+        }
         let unique_id = c["unique_id"].as_str().unwrap();
         assert!(unique_ids.insert(unique_id), "duplicate {unique_id}");
         assert!(unique_id.starts_with("bshb_"), "{topic}");
@@ -70,7 +94,6 @@ async fn every_config_is_complete_and_consistent() {
             bshb_mqtt::topics::sanitize(unique_id.trim_start_matches("bshb_")),
             "{topic}"
         );
-        assert!(!str_list(&c["device"]["identifiers"]).is_empty(), "{topic}");
         assert!(
             c["device"]["name"].as_str().is_some_and(|n| !n.is_empty()),
             "{topic}"
@@ -93,6 +116,11 @@ async fn every_config_is_complete_and_consistent() {
                 .to_owned()
         };
         let state = |key: &str| retained.get(&topic_of(key)).cloned();
+        if c.get("json_attributes_topic").is_some() {
+            let attributes: Value =
+                serde_json::from_str(&state("json_attributes_topic").unwrap()).unwrap();
+            assert!(attributes.is_object(), "{topic}");
+        }
         let command = |key: &str| {
             let t = topic_of(key);
             assert!(
@@ -158,6 +186,12 @@ async fn every_config_is_complete_and_consistent() {
                 );
             }
             "button" => command("command_topic"),
+            "update" => {
+                command("command_topic");
+                assert_eq!(c["payload_install"], "INSTALL");
+                let value: Value = serde_json::from_str(&state("state_topic").unwrap()).unwrap();
+                assert!(value["installed_version"].is_string(), "{topic}");
+            }
             "event" => {
                 assert!(!str_list(&c["event_types"]).is_empty(), "{topic}");
                 assert!(
@@ -212,12 +246,14 @@ async fn every_config_is_complete_and_consistent() {
         "button",
         "climate",
         "cover",
+        "device_automation",
         "event",
         "light",
         "number",
         "select",
         "sensor",
         "switch",
+        "update",
     ] {
         assert!(
             platforms.contains(platform),

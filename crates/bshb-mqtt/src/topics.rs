@@ -5,6 +5,7 @@
 //! <base>/bridge/info                       version and counts (retained)
 //! <base>/<node>/availability               online | offline of one device (retained)
 //! <base>/<node>/<key>                      entity state (retained; events not retained)
+//! <base>/<node>/<key>/attributes           extra state attributes, JSON (retained)
 //! <base>/<node>/<key>/set                  entity command
 //! <base>/<node>/<key>/<sub>/set            entity command of one attribute, e.g. `mode`
 //! <prefix>/<component>/<base node>/<object>/config   discovery (retained)
@@ -106,6 +107,11 @@ impl Topics {
     /// State topic of an entity.
     pub fn state(&self, path: &EntityPath) -> String {
         format!("{}/{}/{}", self.base, path.node, path.key)
+    }
+
+    /// Extra state attributes of an entity.
+    pub fn attributes(&self, path: &EntityPath) -> String {
+        format!("{}/{}/{}/attributes", self.base, path.node, path.key)
     }
 
     /// Command topic of an entity, optionally for one attribute.
@@ -214,6 +220,7 @@ mod tests {
         assert_eq!(t.bridge_info(), "bshb/bridge/info");
         assert_eq!(t.availability("n"), "bshb/n/availability");
         assert_eq!(t.state(&path), "bshb/n/k");
+        assert_eq!(t.attributes(&path), "bshb/n/k/attributes");
         assert_eq!(t.command(&path, None), "bshb/n/k/set");
         assert_eq!(t.command(&path, Some("mode")), "bshb/n/k/mode/set");
         assert_eq!(

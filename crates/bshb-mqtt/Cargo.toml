@@ -15,8 +15,10 @@ path = "src/main.rs"
 anyhow = "1"
 bosch-smart-home-bridge = { path = "../bosch-smart-home-bridge" }
 bshb-ha.workspace = true
+bshb-hub.workspace = true
 clap = { version = "4", features = ["derive", "env"] }
-futures-util = { version = "0.3", default-features = false, features = ["std"] }
+# Local time of temporary temperatures; the tz database is bundled for images without one.
+jiff = { version = "1", default-features = false, features = ["std", "tz-system", "tzdb-zoneinfo", "tzdb-bundle-always"] }
 rumqttc = { version = "0.25", default-features = false, features = ["use-rustls-no-provider"] }
 rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12", "logging"] }
 rustls-pki-types = { version = "1", features = ["std"] }
@@ -28,6 +30,9 @@ toml = { version = "1", default-features = false, features = ["parse", "serde"] 
 tracing.workspace = true
 tracing-subscriber = { version = "0.3", default-features = false, features = ["env-filter", "fmt", "ansi", "std"] }
 webpki-roots = "1"
+
+[dev-dependencies]
+bshb-hub = { workspace = true, features = ["testing"] }
 
 [lints]
 workspace = true

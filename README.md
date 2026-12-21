@@ -17,8 +17,9 @@ Status: early, not usable yet.
 
 ## bshb-mqtt
 
-Mirrors devices, rooms, scenarios and user-defined states to MQTT and announces them to Home
-Assistant via MQTT discovery.
+Mirrors devices, rooms, scenarios, user-defined states and controller features (messages, open
+windows, automation rules, software update, …) to MQTT and announces them to Home Assistant via
+MQTT discovery, including device triggers for key presses.
 
 ```sh
 # once: create the client certificate and pair it (press the controller button when asked)
@@ -47,9 +48,17 @@ Topics (base `bshb`):
 | `bshb/bridge/state` | `online` / `offline` (retained, last will) |
 | `bshb/bridge/info` | version, controller version, counts |
 | `bshb/<device>/availability` | `online` / `offline` |
-| `bshb/<device>/<entity>` | state: `ON`/`OFF`, number, text, JSON for climate, cover and light; `None` = unknown |
+| `bshb/<device>/<entity>` | state: `ON`/`OFF`, number, text, JSON for climate, cover, light and update; `None` = unknown |
+| `bshb/<device>/<entity>/attributes` | extra state attributes (JSON) |
 | `bshb/<device>/<entity>[/<attribute>]/set` | commands |
-| `homeassistant/<component>/bshb/<entity>/config` | discovery |
+| `bshb/<device>/<climate>/temporary/set` | temporary temperature, see below |
+| `homeassistant/<component>/bshb/<entity>/config` | discovery (`device_automation` for device triggers) |
+
+Temporary temperature of a room (back to the schedule afterwards): publish
+`{"temperature": 21.5, "duration": 90}` (minutes) or
+`{"temperature": 21.5, "until": "2026-12-21T18:00:00+01:00"}` (RFC 3339 with offset) to the
+room's `temporary/set` topic. The bridge sends the end in local time; in Docker set the time
+zone with `-e TZ=Europe/Berlin`.
 
 ## Home Assistant integration
 

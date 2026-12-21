@@ -10,3 +10,7 @@
 - [hass] Awaiting inside a `tokio::select!` arm keeps the other branches' outputs (e.g. a `watch::Ref`) alive and makes the spawned future non-`Send`: return an enum from `select!` and await afterwards -> bshb-hass
 - [hass] `SystemStates::apply_event` only returns a bool; the hub diffs the documents (clone only for non-device `@type`s) to know which paths changed. Returning the changed path from bshb-ha would avoid the clone -> bshb-ha-mapping
 - [hass] Python scripts writing files on Windows turn LF into CRLF (text mode): write bytes or normalize afterwards -> bshb-ops
+- [mqtt] bshb-mqtt now runs on `bshb_hub::Hub` (own cache/refresh/long-poll engine removed); the bridge skill still says "not bshb-hub" -> bshb-mqtt
+- [mqtt] Local time with offset: `time` 0.3 cannot read the local offset in multi-threaded Linux processes (returns an error); jiff 1.x (`ZonedDateTime::now`, bundled tzdb for scratch images, `TZ` env) works; jiff 1.x names are `ZonedDateTime`/`to_zoned_datetime`, not 0.x `Zoned`/`to_zoned` -> bshb-mqtt
+- [mqtt] While the hub is offline the bridge freezes its last published view and only flips `bshb/bridge/state` (availability topics reference it), instead of publishing every device offline -> bshb-mqtt
+- [mqtt] Device triggers as MQTT `device_automation` reuse the event entity's state topic (`value_template` on `event_type`, `payload` = event type); they carry no unique_id/availability, so discovery consistency checks must special-case them -> bshb-mqtt

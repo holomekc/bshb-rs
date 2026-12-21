@@ -1,21 +1,21 @@
 //! Wiring of controller, MQTT connection and engine.
 
+use std::sync::Arc;
 use std::time::Duration;
 
 use anyhow::Context as _;
-use bosch_smart_home_bridge::PollItem;
-use futures_util::StreamExt as _;
-use tokio::time::{Instant, MissedTickBehavior};
+use bshb_hub::{HubConfig, ShcController, Update};
+use tokio::sync::mpsc::UnboundedReceiver;
+use tokio::time::MissedTickBehavior;
 
 use crate::config::Config;
-use crate::controller::ControllerEvent;
 use crate::engine::{Engine, Settings};
 use crate::mqtt::{self, MqttEvent};
 use crate::pairing;
 use crate::topics::Topics;
 
-/// How often a pending refresh (controller unreachable, unknown device) is retried.
-const REFRESH_INTERVAL: Duration = Duration::from_secs(10);
+/// How often an unreadable controller is tried again (at start and while it is unreachable).
+const RETRY_INTERVAL: Duration = Duration::from_secs(10);
 /// How long the MQTT connection may take to flush the last messages on shutdown.
 const SHUTDOWN_TIMEOUT: Duration = Duration::from_secs(5);
 
@@ -40,46 +40,42 @@ pub async fn run(config: Config) -> anyhow::Result<()> {
         bridge_info: config.bridge_info,
         language: config.language,
         version: env!("CARGO_PKG_VERSION").to_owned(),
+        hub: HubConfig {
+            probe_interval: RETRY_INTERVAL,
+            ..HubConfig::default()
+        },
     };
-    let mut engine = Engine::new(client.clone(), mqtt_client.clone(), settings);
-    let mut events = client.events();
-    let mut retry = tokio::time::interval_at(Instant::now() + REFRESH_INTERVAL, REFRESH_INTERVAL);
+    let controller = Arc::new(ShcController::new(client));
+    let mut engine = Engine::new(controller, mqtt_client.clone(), settings);
+    let mut updates: Option<UnboundedReceiver<Update>> = None;
+    let mut retry = tokio::time::interval(RETRY_INTERVAL);
     retry.set_missed_tick_behavior(MissedTickBehavior::Delay);
     let shutdown = shutdown_signal();
     tokio::pin!(shutdown);
 
-    loop {
+    let result = loop {
         tokio::select! {
             () = &mut shutdown => {
                 tracing::info!("shutting down");
-                break;
+                break Ok(());
             }
-            item = events.next() => {
-                if let Some(event) = item.and_then(controller_event) {
-                    engine.on_controller_event(event).await;
-                }
-            }
+            update = next_update(&mut updates) => match update {
+                Some(update) => engine.on_update(&update),
+                None => break Err(anyhow::anyhow!("the controller session ended")),
+            },
             event = mqtt_events.recv() => match event {
                 Some(MqttEvent::Connected) => engine.on_connected(),
                 Some(MqttEvent::Disconnected) => engine.on_disconnected(),
                 Some(MqttEvent::Message { topic, payload, retain }) => {
                     engine.on_message(&topic, &payload, retain).await;
                 }
-                None => {
-                    tracing::error!("MQTT connection task ended");
-                    break;
-                }
+                None => break Err(anyhow::anyhow!("the MQTT connection task ended")),
             },
-            _ = retry.tick() => {
-                if engine.needs_refresh() {
-                    engine.refresh().await;
-                }
-            }
+            _ = retry.tick(), if updates.is_none() => updates = engine.connect().await,
         }
-    }
+    };
 
-    engine.shutdown();
-    events.close().await;
+    engine.shutdown().await;
     if let Err(error) = mqtt_client.disconnect().await {
         tracing::debug!(%error, "MQTT disconnect failed");
     }
@@ -89,15 +85,14 @@ pub async fn run(config: Config) -> anyhow::Result<()> {
     {
         tracing::warn!("MQTT connection did not close in time");
     }
-    Ok(())
+    result
 }
 
-fn controller_event(item: PollItem) -> Option<ControllerEvent> {
-    match item {
-        PollItem::Subscribed { .. } => Some(ControllerEvent::Subscribed),
-        PollItem::Event(event) => Some(ControllerEvent::Event(event)),
-        PollItem::Error(error) => Some(ControllerEvent::Error(error.to_string())),
-        _ => None,
+/// The next update of the controller session; waits forever while there is none.
+async fn next_update(updates: &mut Option<UnboundedReceiver<Update>>) -> Option<Update> {
+    match updates {
+        Some(updates) => updates.recv().await,
+        None => std::future::pending().await,
     }
 }
 

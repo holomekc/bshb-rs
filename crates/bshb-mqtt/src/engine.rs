@@ -1,27 +1,27 @@
-//! The bridge engine: keeps the controller model, renders it to MQTT topics and routes
+//! The bridge engine: renders the hub's view of the controller to MQTT topics and routes
 //! commands back to the controller.
 //!
 //! Every change renders the complete set of retained topics (discovery configs, states,
-//! availability, bridge state and info) and publishes only what differs from what was
-//! published before; topics that disappeared are cleared with an empty retained message,
-//! which removes the entity from Home Assistant. Events are published (not retained) when
-//! their id changes.
+//! attributes, availability, bridge state and info) and publishes only what differs from what
+//! was published before; topics that disappeared are cleared with an empty retained message,
+//! which removes the entity (or device trigger) from Home Assistant. Events are published (not
+//! retained) when their id changes. While the controller is unreachable the last view stays
+//! and only the bridge state turns `offline`.
 
 use std::collections::{BTreeMap, BTreeSet};
+use std::sync::Arc;
 
-use bshb_ha::{
-    EntityDescription, HaDevice, Language, Platform, ServiceStates, controller_device, entities,
-    ha_device, is_available, scenario_entities, user_defined_state_entities,
-    user_defined_state_key,
-};
+use bshb_ha::{EntityDescription, HaDevice, HaValue, Language, Platform};
+use bshb_hub::{Controller, Hub, HubConfig, Update};
+use jiff::ZonedDateTime;
 use serde_json::{Value, json};
+use tokio::sync::mpsc::UnboundedReceiver;
 
 use crate::command;
-use crate::controller::{Controller, ControllerEvent, Snapshot};
 use crate::discovery::Discovery;
 use crate::mqtt::Publisher;
 use crate::state::{self, StatePayload};
-use crate::topics::{EntityPath, Topics};
+use crate::topics::{EntityPath, Topics, sanitize};
 
 const ONLINE: &str = "online";
 const OFFLINE: &str = "offline";
@@ -38,138 +38,8 @@ pub struct Settings {
     pub language: Language,
     /// Bridge version.
     pub version: String,
-}
-
-/// The controller configuration and states the bridge mirrors.
-#[derive(Debug, Clone, Default)]
-struct Model {
-    devices: BTreeMap<String, Value>,
-    services: Vec<Value>,
-    rooms: Vec<Value>,
-    scenarios: Vec<Value>,
-    user_defined_states: Vec<Value>,
-    information: Option<Value>,
-    /// Device ids of service events that a refresh did not resolve; they do not trigger
-    /// another refresh.
-    unknown_devices: BTreeSet<String>,
-}
-
-/// Result of applying an event to the model.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum Applied {
-    Changed,
-    /// The model cannot be updated from the event alone (e.g. a new device).
-    NeedsRefresh,
-    Ignored,
-}
-
-fn text<'a>(value: &'a Value, key: &str) -> Option<&'a str> {
-    value.get(key).and_then(Value::as_str)
-}
-
-fn deleted(value: &Value) -> bool {
-    value.get("deleted").and_then(Value::as_bool) == Some(true)
-}
-
-/// Replaces or removes the element of `list` with the same `id`.
-fn upsert_by_id(list: &mut Vec<Value>, item: &Value) -> Applied {
-    let Some(id) = text(item, "id") else {
-        return Applied::Ignored;
-    };
-    let position = list.iter().position(|x| text(x, "id") == Some(id));
-    match (position, deleted(item)) {
-        (Some(i), true) => {
-            list.remove(i);
-        }
-        (None, true) => return Applied::Ignored,
-        (Some(i), false) => list[i] = item.clone(),
-        (None, false) => list.push(item.clone()),
-    }
-    Applied::Changed
-}
-
-impl Model {
-    /// The model of a new snapshot. Parts the snapshot could not read are taken from the
-    /// previous model.
-    fn from_snapshot(snapshot: Snapshot, previous: Option<Self>) -> Self {
-        let previous = previous.unwrap_or_default();
-        Self {
-            devices: snapshot
-                .devices
-                .into_iter()
-                .filter_map(|d| Some((text(&d, "id")?.to_owned(), d)))
-                .collect(),
-            services: snapshot.services,
-            rooms: snapshot.rooms,
-            scenarios: snapshot.scenarios,
-            user_defined_states: snapshot
-                .user_defined_states
-                .unwrap_or(previous.user_defined_states),
-            information: snapshot.information.or(previous.information),
-            unknown_devices: previous.unknown_devices,
-        }
-    }
-
-    /// The controller's id, known once a device reports its `rootDeviceId`.
-    fn controller_id(&self) -> Option<&str> {
-        self.devices.values().find_map(|d| text(d, "rootDeviceId"))
-    }
-
-    fn apply(&mut self, event: &Value) -> Applied {
-        match text(event, "@type") {
-            Some("DeviceServiceData") => self.apply_service(event),
-            Some("device") => self.apply_device(event),
-            Some("room") => upsert_by_id(&mut self.rooms, event),
-            Some("scenario") => upsert_by_id(&mut self.scenarios, event),
-            Some("userDefinedState") => upsert_by_id(&mut self.user_defined_states, event),
-            _ => Applied::Ignored,
-        }
-    }
-
-    fn apply_service(&mut self, event: &Value) -> Applied {
-        let (Some(device_id), Some(id)) = (text(event, "deviceId"), text(event, "id")) else {
-            return Applied::Ignored;
-        };
-        if !self.devices.contains_key(device_id) {
-            return if self.unknown_devices.insert(device_id.to_owned()) {
-                Applied::NeedsRefresh
-            } else {
-                Applied::Ignored
-            };
-        }
-        let existing = self
-            .services
-            .iter_mut()
-            .find(|s| text(s, "deviceId") == Some(device_id) && text(s, "id") == Some(id));
-        match existing {
-            Some(service) => *service = event.clone(),
-            None => self.services.push(event.clone()),
-        }
-        Applied::Changed
-    }
-
-    fn apply_device(&mut self, event: &Value) -> Applied {
-        let Some(id) = text(event, "id") else {
-            return Applied::Ignored;
-        };
-        if deleted(event) {
-            if self.devices.remove(id).is_none() {
-                return Applied::Ignored;
-            }
-            self.services.retain(|s| text(s, "deviceId") != Some(id));
-            return Applied::Changed;
-        }
-        let Some(known) = self.devices.get_mut(id) else {
-            return Applied::NeedsRefresh;
-        };
-        let services_changed = known.get("deviceServiceIds") != event.get("deviceServiceIds");
-        *known = event.clone();
-        if services_changed {
-            Applied::NeedsRefresh
-        } else {
-            Applied::Changed
-        }
-    }
+    /// Settings of the controller session.
+    pub hub: HubConfig,
 }
 
 /// An event entity's state topic, payload and event id.
@@ -180,7 +50,7 @@ struct RenderedEvent {
     payload: String,
 }
 
-/// Everything the model maps to.
+/// Everything the hub's view maps to.
 #[derive(Debug, Default)]
 struct Rendered {
     retained: BTreeMap<String, String>,
@@ -195,14 +65,13 @@ struct Rendered {
 
 /// The bridge engine.
 #[derive(Debug)]
-pub struct Engine<C, P> {
-    controller: C,
+pub struct Engine<P> {
+    controller: Arc<dyn Controller>,
+    /// The controller session, once it could be read.
+    hub: Option<Hub>,
     publisher: P,
     settings: Settings,
-    model: Option<Model>,
-    reachable: bool,
     connected: bool,
-    refresh_pending: bool,
     /// Retained topics and the payloads last published to them.
     published: BTreeMap<String, String>,
     /// Last seen event id per event entity.
@@ -212,16 +81,14 @@ pub struct Engine<C, P> {
     stale_configs: BTreeSet<String>,
 }
 
-impl<C: Controller, P: Publisher> Engine<C, P> {
-    pub fn new(controller: C, publisher: P, settings: Settings) -> Self {
+impl<P: Publisher> Engine<P> {
+    pub fn new(controller: Arc<dyn Controller>, publisher: P, settings: Settings) -> Self {
         Self {
             controller,
+            hub: None,
             publisher,
             settings,
-            model: None,
-            reachable: false,
             connected: false,
-            refresh_pending: true,
             published: BTreeMap::new(),
             event_ids: BTreeMap::new(),
             routes: BTreeMap::new(),
@@ -229,78 +96,44 @@ impl<C: Controller, P: Publisher> Engine<C, P> {
         }
     }
 
-    pub fn settings(&self) -> &Settings {
-        &self.settings
+    /// Reads the controller and starts following it; call until it returns the updates, which
+    /// go to [`on_update`](Self::on_update). Until then the bridge is `offline`.
+    pub async fn connect(&mut self) -> Option<UnboundedReceiver<Update>> {
+        let hub = Hub::connect(self.controller.clone(), self.settings.hub)
+            .await
+            .inspect_err(|error| tracing::warn!(%error, "cannot read the controller"))
+            .ok();
+        let Some(hub) = hub else {
+            self.sync(false);
+            return None;
+        };
+        let updates = hub
+            .start()
+            .inspect_err(|error| tracing::error!(%error, "cannot follow the controller"))
+            .ok()?;
+        tracing::info!(
+            entities = hub.snapshot().entities.len(),
+            "controller connected"
+        );
+        self.hub = Some(hub);
+        self.sync(false);
+        self.remove_stale_configs();
+        Some(updates)
     }
 
-    /// Whether [`refresh`](Self::refresh) should run: no snapshot yet, controller
-    /// unreachable or an event the model could not apply.
-    pub fn needs_refresh(&self) -> bool {
-        self.refresh_pending
-    }
-
-    /// Reads a new snapshot and publishes all changes.
-    pub async fn refresh(&mut self) {
-        match self.controller.snapshot().await {
-            Ok(snapshot) => {
-                tracing::info!(
-                    devices = snapshot.devices.len(),
-                    services = snapshot.services.len(),
-                    scenarios = snapshot.scenarios.len(),
-                    "controller snapshot read"
-                );
-                self.model = Some(Model::from_snapshot(snapshot, self.model.take()));
-                self.reachable = true;
-                self.refresh_pending = false;
-                self.sync(false);
-                self.remove_stale_configs();
-            }
-            Err(error) => {
-                tracing::warn!(%error, "cannot read the controller");
-                self.set_unreachable();
-            }
+    /// Publishes what an update of the hub changed. Reloaded states are not new events.
+    pub fn on_update(&mut self, update: &Update) {
+        if update.structure_changed {
+            tracing::debug!("controller entities changed");
         }
-    }
-
-    /// Handles one long-poll result.
-    pub async fn on_controller_event(&mut self, event: ControllerEvent) {
-        match event {
-            ControllerEvent::Subscribed => {
-                tracing::debug!("subscribed to controller events");
-                self.refresh().await;
-            }
-            ControllerEvent::Error(error) => {
-                // The event stream retries on its own; a refresh catches up on missed events
-                // and decides whether the controller is reachable.
-                tracing::warn!(%error, "polling the controller failed");
-                self.refresh_pending = true;
-            }
-            ControllerEvent::Event(event) => {
-                tracing::trace!(%event, "controller event");
-                let Some(model) = self.model.as_mut() else {
-                    self.refresh_pending = true;
-                    return;
-                };
-                match model.apply(&event) {
-                    Applied::Changed => self.sync(true),
-                    Applied::NeedsRefresh => self.refresh_pending = true,
-                    Applied::Ignored => {}
-                }
-            }
-        }
+        self.sync(!update.refreshed);
     }
 
     /// The MQTT connection is (re)established: subscribe and publish everything.
     pub fn on_connected(&mut self) {
         tracing::info!("connected to the MQTT broker");
         self.connected = true;
-        let topics = &self.settings.topics;
-        let mut filters = topics.command_filters().to_vec();
-        if self.settings.discovery {
-            filters.push(topics.ha_status());
-            filters.push(topics.discovery_filter());
-        }
-        for filter in filters {
+        for filter in self.filters() {
             if let Err(error) = self.publisher.subscribe(&filter) {
                 tracing::warn!(%error, filter, "cannot subscribe");
             }
@@ -337,74 +170,76 @@ impl<C: Controller, P: Publisher> Engine<C, P> {
         }
     }
 
-    /// Publishes `offline` and unsubscribes; call before disconnecting.
-    pub fn shutdown(&mut self) {
+    /// Unsubscribes, publishes `offline` and stops following the controller; call before
+    /// disconnecting.
+    pub async fn shutdown(&mut self) {
+        for filter in self.filters() {
+            if let Err(error) = self.publisher.unsubscribe(&filter) {
+                tracing::debug!(%error, filter, "cannot unsubscribe");
+            }
+        }
+        if let Err(error) =
+            self.publisher
+                .publish(&self.settings.topics.bridge_state(), OFFLINE, true)
+        {
+            tracing::warn!(%error, "cannot publish the bridge state");
+        }
+        self.connected = false;
+        if let Some(hub) = &self.hub {
+            hub.close().await;
+        }
+    }
+
+    fn filters(&self) -> Vec<String> {
         let topics = &self.settings.topics;
         let mut filters = topics.command_filters().to_vec();
         if self.settings.discovery {
             filters.push(topics.ha_status());
             filters.push(topics.discovery_filter());
         }
-        for filter in filters {
-            if let Err(error) = self.publisher.unsubscribe(&filter) {
-                tracing::debug!(%error, filter, "cannot unsubscribe");
-            }
-        }
-        if let Err(error) = self
-            .publisher
-            .publish(&topics.bridge_state(), OFFLINE, true)
-        {
-            tracing::warn!(%error, "cannot publish the bridge state");
-        }
-        self.connected = false;
+        filters
     }
 
     async fn on_command(&mut self, route: &str, sub: Option<&str>, payload: &str) {
-        let Some(entity) = self.routes.get(route) else {
+        let (Some(hub), Some(entity)) = (&self.hub, self.routes.get(route)) else {
             tracing::warn!(route, "command for an unknown entity");
             return;
         };
-        let ha_command = match command::parse(entity, sub, payload) {
+        let ha_command = match command::parse(entity, sub, payload, &ZonedDateTime::now()) {
             Ok(c) => c,
             Err(error) => {
                 tracing::warn!(%error, entity = entity.unique_id, "invalid command");
                 return;
             }
         };
-        let requests = match bshb_ha::command(entity, &ha_command) {
-            Ok(r) => r,
-            Err(error) => {
-                tracing::warn!(%error, entity = entity.unique_id, "command not executable");
-                return;
-            }
-        };
         tracing::info!(entity = entity.unique_id, command = ?ha_command, "executing command");
-        for request in &requests {
-            if let Err(error) = self.controller.execute(request).await {
-                tracing::warn!(%error, path = request.path(), "command failed");
-                return;
-            }
+        if let Err(error) = hub.command(&entity.unique_id, &ha_command).await {
+            tracing::warn!(%error, entity = entity.unique_id, "command failed");
         }
     }
 
     /// A retained discovery config of this bridge exists on the broker: remove it if the
-    /// current model does not produce it (left over from an earlier run).
+    /// current view does not produce it (left over from an earlier run).
     fn on_existing_config(&mut self, topic: &str) {
-        if self.model.is_none() {
+        if self.hub.is_none() {
             self.stale_configs.insert(topic.to_owned());
-        } else if !self.published.contains_key(topic) && !self.render().retained.contains_key(topic)
-        {
+        } else if !self.published.contains_key(topic) && !self.renders(topic) {
             self.clear(topic);
         }
+    }
+
+    /// Whether the current view has `topic` (while offline: the last published view).
+    fn renders(&self, topic: &str) -> bool {
+        self.render()
+            .is_some_and(|rendered| rendered.retained.contains_key(topic))
     }
 
     fn remove_stale_configs(&mut self) {
         if self.stale_configs.is_empty() || !self.connected {
             return;
         }
-        let rendered = self.render();
         for topic in std::mem::take(&mut self.stale_configs) {
-            if !rendered.retained.contains_key(&topic) {
+            if !self.renders(&topic) {
                 self.clear(&topic);
             }
         }
@@ -417,20 +252,12 @@ impl<C: Controller, P: Publisher> Engine<C, P> {
         }
     }
 
-    fn set_unreachable(&mut self) {
-        self.refresh_pending = true;
-        if self.reachable {
-            self.reachable = false;
-            self.sync(false);
-        }
-    }
-
     /// Publishes everything again and clears what is no longer rendered.
     fn republish(&mut self) {
         self.sync_topics(false, true);
     }
 
-    /// Publishes the differences between the rendered model and what was published.
+    /// Publishes the differences between the rendered view and what was published.
     /// Events are published only if `emit_events` (not for refreshes and republishing).
     fn sync(&mut self, emit_events: bool) {
         self.sync_topics(emit_events, false);
@@ -438,7 +265,15 @@ impl<C: Controller, P: Publisher> Engine<C, P> {
 
     /// Like [`sync`](Self::sync); with `force`, unchanged topics are published as well.
     fn sync_topics(&mut self, emit_events: bool, force: bool) {
-        let rendered = self.render();
+        let Some(rendered) = self.render() else {
+            // Controller unreachable: the last view stays, the bridge goes offline.
+            let mut retained = self.published.clone();
+            retained.insert(self.settings.topics.bridge_state(), OFFLINE.to_owned());
+            if self.connected {
+                self.publish_retained(retained, force);
+            }
+            return;
+        };
         self.routes = rendered.routes;
         if !self.connected {
             return;
@@ -457,17 +292,7 @@ impl<C: Controller, P: Publisher> Engine<C, P> {
                 Err(error) => tracing::warn!(%error, topic, "cannot clear topic"),
             }
         }
-        for (topic, payload) in rendered.retained {
-            if !force && self.published.get(&topic) == Some(&payload) {
-                continue;
-            }
-            match self.publisher.publish(&topic, &payload, true) {
-                Ok(()) => {
-                    self.published.insert(topic, payload);
-                }
-                Err(error) => tracing::warn!(%error, topic, "cannot publish"),
-            }
-        }
+        self.publish_retained(rendered.retained, force);
         let mut seen = BTreeMap::new();
         for (unique_id, event) in rendered.events {
             let id = event.as_ref().map(|e| e.id.clone()).unwrap_or_default();
@@ -483,110 +308,120 @@ impl<C: Controller, P: Publisher> Engine<C, P> {
         self.event_ids = seen;
     }
 
-    fn render(&self) -> Rendered {
+    /// Publishes retained topics whose payload changed (all with `force`).
+    fn publish_retained(&mut self, retained: BTreeMap<String, String>, force: bool) {
+        for (topic, payload) in retained {
+            if !force && self.published.get(&topic) == Some(&payload) {
+                continue;
+            }
+            match self.publisher.publish(&topic, &payload, true) {
+                Ok(()) => {
+                    self.published.insert(topic, payload);
+                }
+                Err(error) => tracing::warn!(%error, topic, "cannot publish"),
+            }
+        }
+    }
+
+    /// The view of the hub; `None` while the controller is unreachable (the last view
+    /// stays). Before the controller was read, only the bridge state (`offline`).
+    fn render(&self) -> Option<Rendered> {
         let topics = &self.settings.topics;
         let mut out = Rendered::default();
-        let bridge_state = if self.reachable { ONLINE } else { OFFLINE };
-        out.retained
-            .insert(topics.bridge_state(), bridge_state.to_owned());
-        let Some(model) = &self.model else {
-            return out;
+        let Some(hub) = &self.hub else {
+            out.retained
+                .insert(topics.bridge_state(), OFFLINE.to_owned());
+            return Some(out);
         };
+        if !hub.online() {
+            return None;
+        }
+        out.retained
+            .insert(topics.bridge_state(), ONLINE.to_owned());
+        let snapshot = hub.snapshot();
         let discovery = Discovery {
             topics,
             language: self.settings.language,
             version: &self.settings.version,
         };
+        // Device id → device and its availability topic (none for the controller).
+        let mut devices: BTreeMap<&str, (&HaDevice, Option<String>)> = BTreeMap::new();
         let mut nodes = BTreeSet::new();
-        for device in model.devices.values() {
-            let Some(ha) = ha_device(device, &model.rooms) else {
-                continue;
-            };
-            let node = crate::topics::sanitize(&ha.id);
+        for device in &snapshot.devices {
+            let node = sanitize(&device.id);
             if !nodes.insert(node.clone()) {
                 tracing::warn!(
-                    device = ha.id,
+                    device = device.id,
                     node,
                     "device topic already in use, skipping"
                 );
                 continue;
             }
             let availability = topics.availability(&node);
-            let online = if is_available(device) {
+            let state = if hub.is_available(&device.id) {
                 ONLINE
             } else {
                 OFFLINE
             };
-            out.retained.insert(availability.clone(), online.to_owned());
-            let states = ServiceStates::for_device(&ha.id, &model.services);
-            for entity in entities(device, &model.services) {
-                self.render_entity(
-                    &mut out,
-                    &discovery,
-                    entity,
-                    &ha,
-                    Some(&availability),
-                    &states,
-                );
-            }
+            out.retained.insert(availability.clone(), state.to_owned());
+            devices.insert(&device.id, (device, Some(availability)));
         }
-        if let Some(controller_id) = model.controller_id() {
-            self.render_controller(&mut out, &discovery, model, controller_id);
+        let controller = &snapshot.controller;
+        devices.insert(&controller.id, (controller, None));
+        if self.settings.discovery {
+            let bridge = discovery.bridge(controller);
+            out.retained
+                .insert(bridge.topic, bridge.payload.to_string());
+        }
+        let mut event_entities = BTreeMap::new();
+        for entity in snapshot.entities {
+            let Some((device, availability)) = devices.get(entity.device_id.as_str()) else {
+                tracing::debug!(unique_id = entity.unique_id, "entity without device");
+                continue;
+            };
+            if entity.platform == Platform::Event {
+                event_entities.insert(entity.unique_id.clone(), entity.clone());
+            }
+            self.render_entity(
+                &mut out,
+                &discovery,
+                hub,
+                entity,
+                device,
+                availability.as_deref(),
+            );
+        }
+        if self.settings.discovery {
+            for (device, _) in devices.values() {
+                for (unique_id, trigger) in hub.device_triggers(&device.id) {
+                    if let Some(event) = event_entities.get(&unique_id) {
+                        let config = discovery.device_trigger(&trigger, event, device);
+                        out.retained
+                            .insert(config.topic, config.payload.to_string());
+                    }
+                }
+            }
         }
         if self.settings.bridge_info {
             let info = json!({
                 "version": self.settings.version,
-                "controller_version": model.information.as_ref().and_then(|i| text(i, "version")),
-                "devices": model.devices.len(),
+                "controller_version": controller.sw_version,
+                "devices": snapshot.devices.len(),
                 "entities": out.entity_count,
             });
             out.retained.insert(topics.bridge_info(), info.to_string());
         }
-        out
-    }
-
-    /// The bridge connectivity sensor, scenarios and user-defined states.
-    fn render_controller(
-        &self,
-        out: &mut Rendered,
-        discovery: &Discovery,
-        model: &Model,
-        controller_id: &str,
-    ) {
-        let controller = controller_device(controller_id, model.information.as_ref());
-        if self.settings.discovery {
-            let bridge = discovery.bridge(&controller);
-            out.retained
-                .insert(bridge.topic, bridge.payload.to_string());
-        }
-        let keys: Vec<(String, &Value)> = model
-            .user_defined_states
-            .iter()
-            .filter_map(|s| Some((user_defined_state_key(text(s, "id")?), s)))
-            .collect();
-        let mut states = ServiceStates::new();
-        for (key, state) in &keys {
-            states.insert(key, state);
-        }
-        let controller_entities = scenario_entities(controller_id, &model.scenarios)
-            .into_iter()
-            .chain(user_defined_state_entities(
-                controller_id,
-                &model.user_defined_states,
-            ));
-        for entity in controller_entities {
-            self.render_entity(out, discovery, entity, &controller, None, &states);
-        }
+        Some(out)
     }
 
     fn render_entity(
         &self,
         out: &mut Rendered,
         discovery: &Discovery,
+        hub: &Hub,
         entity: EntityDescription,
         device: &HaDevice,
         availability: Option<&str>,
-        states: &ServiceStates,
     ) {
         let topics = &self.settings.topics;
         let path = EntityPath::of(&entity);
@@ -605,7 +440,14 @@ impl<C: Controller, P: Publisher> Engine<C, P> {
             out.retained
                 .insert(config.topic, config.payload.to_string());
         }
-        let value = bshb_ha::value(&entity, states);
+        if entity.has_attributes {
+            let attributes = hub.attributes(&entity.unique_id).unwrap_or_default();
+            out.retained.insert(
+                topics.attributes(&path),
+                Value::Object(attributes).to_string(),
+            );
+        }
+        let value = hub.value(&entity.unique_id).unwrap_or(HaValue::Unknown);
         match state::payload(&entity, &value) {
             StatePayload::Retained(payload) => {
                 out.retained.insert(topics.state(&path), payload);
