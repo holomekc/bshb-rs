@@ -240,6 +240,9 @@ class BshbConfigFlow(ConfigFlow, domain=DOMAIN):
                 )
             except bshb.InvalidCertificate:
                 errors["base"] = "invalid_certificate"
+            except Exception:
+                _LOGGER.exception("Unexpected error while reading the certificate")
+                errors["base"] = "invalid_certificate"
             else:
                 error = await _async_validate(self._host, certificate, self._verify)
                 if error is None:
@@ -271,6 +274,11 @@ class BshbConfigFlow(ConfigFlow, domain=DOMAIN):
         entry = self._get_reauth_entry()
         self._host = entry.data[CONF_HOST]
         self._verify = entry.options.get(CONF_VERIFY_CERTIFICATE, DEFAULT_VERIFY_CERTIFICATE)
+        # Another controller at the old address must not take over the entry. If none
+        # answers, pairing fails later anyway.
+        info, _ = await _async_information(self._host, self._verify)
+        if info is not None and format_mac(info["macAddress"]) != entry.unique_id:
+            return self.async_abort(reason="wrong_controller")
         return await self.async_step_reauth_confirm()
 
     async def async_step_reauth_confirm(

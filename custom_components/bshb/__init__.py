@@ -9,7 +9,7 @@ import bshb
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.const import CONF_HOST, EVENT_HOMEASSISTANT_STOP
 from homeassistant.exceptions import ConfigEntryAuthFailed, ConfigEntryNotReady
-from homeassistant.helpers import device_registry as dr, issue_registry as ir
+from homeassistant.helpers import device_registry as dr
 
 from .const import (
     CONF_CERTIFICATE,
@@ -18,12 +18,20 @@ from .const import (
     DEFAULT_VERIFY_CERTIFICATE,
     DOMAIN,
     MANUFACTURER,
+    OFFLINE_ISSUE_DELAY,
     PLATFORMS,
     PROBE_INTERVAL,
     REQUEST_TIMEOUT,
 )
 from .entity import device_identifier
-from .hub import BshbConfigEntry, BshbHub, BshbRuntime, offline_issue_id
+from .hub import (
+    BshbConfigEntry,
+    BshbHub,
+    BshbRuntime,
+    async_mark_offline,
+    async_mark_online,
+    async_raise_offline_issue,
+)
 
 if TYPE_CHECKING:
     from bshb.types import Device
@@ -72,13 +80,14 @@ async def async_setup_entry(hass: HomeAssistant, entry: BshbConfigEntry) -> bool
             translation_domain=DOMAIN, translation_key="not_paired"
         ) from err
     except bshb.BshbError as err:
+        if async_mark_offline(hass, entry) >= OFFLINE_ISSUE_DELAY:
+            async_raise_offline_issue(hass, entry, str(err).replace(entry.data[CONF_HOST], "-"))
         raise ConfigEntryNotReady(
             translation_domain=DOMAIN,
             translation_key="cannot_connect",
             translation_placeholders={"error": str(err)},
         ) from err
-    # Connected: a repair issue of an earlier outage no longer applies.
-    ir.async_delete_issue(hass, DOMAIN, offline_issue_id(entry))
+    async_mark_online(hass, entry)
     hub = BshbHub(hass, entry, library_hub)
     try:
         snapshot = library_hub.snapshot()
@@ -120,8 +129,8 @@ async def async_remove_config_entry_device(
 
 
 async def async_remove_entry(hass: HomeAssistant, entry: BshbConfigEntry) -> None:
-    """The entry is deleted: its repair issue goes with it."""
-    ir.async_delete_issue(hass, DOMAIN, offline_issue_id(entry))
+    """The entry is deleted: its outage and repair issue go with it."""
+    async_mark_online(hass, entry)
 
 
 def _async_register_devices(hass: HomeAssistant, entry: BshbConfigEntry) -> None:

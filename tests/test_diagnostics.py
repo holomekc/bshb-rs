@@ -30,3 +30,15 @@ async def test_diagnostics_are_redacted(
     assert data["online"] is True
     assert data["entry"]["data"]["host"] == "**REDACTED**"
     assert data["installation"]["devices"]
+
+
+async def test_diagnostics_without_a_connection(
+    hass: HomeAssistant, fake: FakeController, entry: MockConfigEntry
+) -> None:
+    fake.set_reachable(False)
+    entry.add_to_hass(hass)
+    assert not await hass.config_entries.async_setup(entry.entry_id)
+    data = await async_get_config_entry_diagnostics(hass, entry)
+    assert data["online"] is False
+    assert data["installation"] is None
+    assert "BEGIN CERTIFICATE" not in json.dumps(data)

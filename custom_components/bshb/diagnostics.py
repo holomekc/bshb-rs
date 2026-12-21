@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Any
 
 from homeassistant.components.diagnostics import async_redact_data
+from homeassistant.config_entries import ConfigEntryState
 from homeassistant.const import CONF_HOST
 
 from .const import CONF_CERTIFICATE, CONF_PRIVATE_KEY
@@ -21,8 +22,11 @@ async def async_get_config_entry_diagnostics(
     hass: HomeAssistant, entry: BshbConfigEntry
 ) -> dict[str, Any]:
     """Diagnostics of one controller. Device ids are replaced by the library."""
-    hub = entry.runtime_data.hub
-    error = hub.last_error
+    online, error, installation = False, None, None
+    # Without a connection (setup failed or retrying) there is only the entry.
+    if entry.state is ConfigEntryState.LOADED:
+        hub = entry.runtime_data.hub
+        online, error, installation = hub.online, hub.last_error, hub.hub.diagnostics()
     if error is not None:
         # Errors may name the host.
         error = error.replace(entry.data[CONF_HOST], "**REDACTED**")
@@ -33,9 +37,9 @@ async def async_get_config_entry_diagnostics(
                 "data": dict(entry.data),
                 "options": dict(entry.options),
             },
-            "online": hub.online,
+            "online": online,
             "last_error": error,
-            "installation": hub.hub.diagnostics(),
+            "installation": installation,
         },
         TO_REDACT,
     )

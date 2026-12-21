@@ -77,6 +77,7 @@
     },
     "abort": {
       "already_configured": "This controller is already configured.",
+      "already_in_progress": "This controller is already being set up.",
       "reauth_successful": "The controller accepts the new client certificate.",
       "reconfigure_successful": "The new address works.",
       "wrong_controller": "A different controller answers at this address.",

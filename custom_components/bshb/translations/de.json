@@ -2,6 +2,7 @@
   "config": {
     "abort": {
       "already_configured": "Dieser Controller ist bereits eingerichtet.",
+      "already_in_progress": "Dieser Controller wird bereits eingerichtet.",
       "reauth_successful": "Der Controller akzeptiert das neue Client-Zertifikat.",
       "reconfigure_successful": "Die neue Adresse funktioniert.",
       "unknown": "Unerwarteter Fehler",

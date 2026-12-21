@@ -45,14 +45,21 @@ class BshbEvent(BshbEntity, EventEntity):
         self._attr_event_types = (
             list(features["event_types"]) if features["kind"] == "event" else []
         )
-        # The event known at setup is history, not a new event.
-        self._last_id: object = self._dict().get("id")
+        self._last_id: object = None
+
+    async def async_added_to_hass(self) -> None:
+        """Subscribe; the event known now is history, not a new event."""
+        self._last_id = self._dict().get("id")
+        await super().async_added_to_hass()
 
     @callback
     def _handle_update(self) -> None:
         value = self._dict()
         event_id, event_type = value.get("id"), value.get("event_type")
-        if (
+        if self._hub.refreshed:
+            # Reloaded states (after an outage) may hold presses that are long past.
+            self._last_id = event_id
+        elif (
             event_id is not None
             and event_id != self._last_id
             and isinstance(event_type, str)

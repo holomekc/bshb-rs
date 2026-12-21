@@ -31,6 +31,13 @@ def device_identifier(entry: ConfigEntry, device_id: str) -> str:
     return f"{controller_identifier(entry)}_{device_id}"
 
 
+def _entity_category(category: str | None) -> EntityCategory | None:
+    try:
+        return EntityCategory(category) if category else None
+    except ValueError:
+        return None
+
+
 class BshbEntity(Entity):
     """Common behaviour: names, push updates, availability, commands."""
 
@@ -54,8 +61,7 @@ class BshbEntity(Entity):
         if description["icon"]:
             self._attr_icon = description["icon"]
         self._attr_entity_registry_enabled_default = description["enabled_by_default"]
-        category = description["entity_category"]
-        self._attr_entity_category = EntityCategory(category) if category else None
+        self._attr_entity_category = _entity_category(description["entity_category"])
         # Registered at setup with all details; this only links the entity.
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, device_identifier(entry, self._device_id))}

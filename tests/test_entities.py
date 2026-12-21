@@ -283,3 +283,26 @@ async def test_recovery_after_outage(
     await until(hass, lambda: state(hass, switch).state == STATE_UNAVAILABLE)
     fake.set_reachable(True)
     await until(hass, lambda: state(hass, switch).state == "off")
+
+
+async def test_reloaded_states_are_not_events(
+    hass: HomeAssistant, fake: FakeController, loaded: MockConfigEntry
+) -> None:
+    event = entity_id(hass, "event", f"{SWITCH}_Keypad_button")
+    switch = entity_id(hass, "switch", f"{PLUG}_PowerSwitch_switch")
+    # A press during an outage, seen only when the states are reloaded.
+    fake.set_service_state(
+        SWITCH,
+        "Keypad",
+        {
+            "@type": "keypadState",
+            "keyCode": 2,
+            "keyName": "UPPER_BUTTON",
+            "eventType": "PRESS_LONG",
+            "eventTimestamp": 3000,
+        },
+    )
+    fake.set_service_state(PLUG, "PowerSwitch", {"@type": "powerSwitchState", "switchState": "ON"})
+    fake.resubscribe()
+    await until(hass, lambda: state(hass, switch).state == "on")
+    assert state(hass, event).state == STATE_UNKNOWN

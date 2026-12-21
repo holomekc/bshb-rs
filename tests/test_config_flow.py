@@ -210,3 +210,20 @@ async def test_options_reload_the_entry(
     assert result["type"] is FlowResultType.CREATE_ENTRY
     await hass.async_block_till_done()
     assert loaded.options == {CONF_VERIFY_CERTIFICATE: False}
+
+
+async def test_reauth_refuses_another_controller(
+    hass: HomeAssistant, fake: FakeController, loaded: MockConfigEntry
+) -> None:
+    fake.set_public_information({"macAddress": "00-00-00-00-00-99"})
+    result = await loaded.start_reauth_flow(hass)
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == "wrong_controller"
+
+
+async def test_reauth_while_unreachable_still_offers_pairing(
+    hass: HomeAssistant, fake: FakeController, loaded: MockConfigEntry
+) -> None:
+    fake.set_reachable(False)
+    result = await loaded.start_reauth_flow(hass)
+    assert result["type"] is FlowResultType.MENU

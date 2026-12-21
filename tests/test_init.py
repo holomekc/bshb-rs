@@ -182,3 +182,58 @@ async def test_setup_clears_an_old_outage_issue(
     )
     assert await hass.config_entries.async_setup(entry.entry_id)
     assert ir.async_get(hass).async_get_issue(DOMAIN, issue_id) is None
+
+
+async def test_revoked_certificate_is_no_outage(
+    hass: HomeAssistant,
+    fake: FakeController,
+    loaded: MockConfigEntry,
+    freezer: FrozenDateTimeFactory,
+) -> None:
+    fake.set_paired(False)
+    await until(hass, lambda: hass.config_entries.flow.async_progress_by_handler(DOMAIN))
+    freezer.tick(timedelta(minutes=31))
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+    issue_id = f"controller_offline_{loaded.entry_id}"
+    assert ir.async_get(hass).async_get_issue(DOMAIN, issue_id) is None
+
+
+async def test_unload_clears_the_outage_issue(
+    hass: HomeAssistant,
+    fake: FakeController,
+    loaded: MockConfigEntry,
+    freezer: FrozenDateTimeFactory,
+) -> None:
+    switch = entity_id(hass, "switch", SWITCH)
+    fake.set_reachable(False)
+    await until(hass, lambda: hass.states.get(switch).state == STATE_UNAVAILABLE)
+    freezer.tick(timedelta(minutes=31))
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+    issue_id = f"controller_offline_{loaded.entry_id}"
+    assert ir.async_get(hass).async_get_issue(DOMAIN, issue_id) is not None
+    assert await hass.config_entries.async_unload(loaded.entry_id)
+    assert ir.async_get(hass).async_get_issue(DOMAIN, issue_id) is None
+
+
+async def test_long_outage_across_setup_retries_raises_the_issue(
+    hass: HomeAssistant,
+    fake: FakeController,
+    entry: MockConfigEntry,
+    freezer: FrozenDateTimeFactory,
+) -> None:
+    fake.set_reachable(False)
+    entry.add_to_hass(hass)
+    issue_id = f"controller_offline_{entry.entry_id}"
+    issues = ir.async_get(hass)
+    assert not await hass.config_entries.async_setup(entry.entry_id)
+    assert issues.async_get_issue(DOMAIN, issue_id) is None
+    freezer.tick(timedelta(minutes=31))
+    async_fire_time_changed(hass)
+    await until(hass, lambda: issues.async_get_issue(DOMAIN, issue_id) is not None)
+    fake.set_reachable(True)
+    freezer.tick(timedelta(minutes=10))
+    async_fire_time_changed(hass)
+    await until(hass, lambda: entry.state is ConfigEntryState.LOADED)
+    assert issues.async_get_issue(DOMAIN, issue_id) is None

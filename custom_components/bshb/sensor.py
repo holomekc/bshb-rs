@@ -38,12 +38,19 @@ async def async_setup_entry(
 
 
 def _device_class(description: EntityDescription) -> SensorDeviceClass | None:
-    try:
-        if description["device_class"]:
+    if description["device_class"]:
+        try:
             return SensorDeviceClass(description["device_class"])
+        except ValueError:
+            pass
+    return SensorDeviceClass.ENUM if description["options"] else None
+
+
+def _state_class(description: EntityDescription) -> SensorStateClass | None:
+    try:
+        return SensorStateClass(description["state_class"]) if description["state_class"] else None
     except ValueError:
         return None
-    return SensorDeviceClass.ENUM if description["options"] else None
 
 
 class BshbSensor(BshbEntity, SensorEntity):
@@ -55,8 +62,7 @@ class BshbSensor(BshbEntity, SensorEntity):
         self._attr_device_class = _device_class(description)
         if self._attr_device_class is SensorDeviceClass.ENUM:
             self._attr_options = list(description["options"])
-        if description["state_class"]:
-            self._attr_state_class = SensorStateClass(description["state_class"])
+        self._attr_state_class = _state_class(description)
         self._attr_native_unit_of_measurement = description["unit"]
         self._attr_suggested_display_precision = description["suggested_display_precision"]
         if self._attr_entity_category is EntityCategory.CONFIG:

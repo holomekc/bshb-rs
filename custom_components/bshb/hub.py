@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from datetime import datetime, timedelta
 import logging
 from typing import TYPE_CHECKING, Any
 
@@ -12,12 +13,11 @@ from homeassistant.core import CALLBACK_TYPE, HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.event import async_call_later
+from homeassistant.util import dt as dt_util
 
 from .const import DOMAIN, OFFLINE_ISSUE_DELAY, RELOAD_DELAY
 
 if TYPE_CHECKING:
-    from datetime import datetime
-
     from bshb.types import Command, EntityDescription, Snapshot, Value
 
 _LOGGER = logging.getLogger(__name__)
@@ -43,6 +43,40 @@ def offline_issue_id(entry: ConfigEntry) -> str:
     return f"controller_offline_{entry.entry_id}"
 
 
+def _offline_since(hass: HomeAssistant) -> dict[str, datetime]:
+    """Since when each entry's controller is unreachable; survives reloads."""
+    data: dict[str, datetime] = hass.data.setdefault(DOMAIN, {})
+    return data
+
+
+@callback
+def async_mark_offline(hass: HomeAssistant, entry: ConfigEntry) -> timedelta:
+    """Record the outage (if new); how long it has lasted."""
+    now = dt_util.utcnow()
+    return now - _offline_since(hass).setdefault(entry.entry_id, now)
+
+
+@callback
+def async_mark_online(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    """End the outage and remove its repair issue."""
+    _offline_since(hass).pop(entry.entry_id, None)
+    ir.async_delete_issue(hass, DOMAIN, offline_issue_id(entry))
+
+
+@callback
+def async_raise_offline_issue(hass: HomeAssistant, entry: ConfigEntry, error: str | None) -> None:
+    """Tell the user the controller has been unreachable for long."""
+    ir.async_create_issue(
+        hass,
+        DOMAIN,
+        offline_issue_id(entry),
+        is_fixable=False,
+        severity=ir.IssueSeverity.ERROR,
+        translation_key="controller_offline",
+        translation_placeholders={"title": entry.title, "error": error or "-"},
+    )
+
+
 class BshbHub:
     """Wraps the library's hub: per-entity listeners, availability, commands, repairs."""
 
@@ -54,6 +88,9 @@ class BshbHub:
         self._listeners: dict[str, list[CALLBACK_TYPE]] = {}
         self._closing = False
         self._reauth_started = False
+        self._reload_scheduled = False
+        # True while listeners handle reloaded states (not new events).
+        self.refreshed = False
         self._cancel_offline_issue: CALLBACK_TYPE | None = None
         self.online = hub.online
         self.last_error: str | None = None
@@ -95,9 +132,11 @@ class BshbHub:
             self._async_restart(None)
 
     async def async_close(self) -> None:
-        """Close the session; never raises."""
+        """Close the session and its repair issue; never raises."""
         self._closing = True
         self._cancel_offline_timer()
+        # Raised again after the next setup if the controller is still unreachable.
+        ir.async_delete_issue(self._hass, DOMAIN, offline_issue_id(self._entry))
         try:
             await self.hub.close()
         except bshb.BshbError as err:
@@ -127,52 +166,60 @@ class BshbHub:
             self._reauth_started = True
             _LOGGER.warning("The controller no longer accepts the client certificate")
             self._entry.async_start_reauth(self._hass)
-        if update.structure_changed and not self._closing:
+        if update.structure_changed:
             _LOGGER.info("Devices of %s changed, reloading", self._entry.title)
-            self._hass.config_entries.async_schedule_reload(self._entry.entry_id)
-        if update.online != self.online:
-            self._set_online(update.online)
-            for listeners in list(self._listeners.values()):
-                for listener in list(listeners):
+            self._schedule_reload()
+        self.refreshed = update.refreshed
+        try:
+            if update.online != self.online:
+                self._set_online(update.online, update.not_paired)
+                self._notify_all()
+                return
+            for unique_id in update.changed:
+                for listener in list(self._listeners.get(unique_id, ())):
                     _call(listener)
-            return
-        for unique_id in update.changed:
-            for listener in list(self._listeners.get(unique_id, ())):
+        finally:
+            self.refreshed = False
+
+    @callback
+    def _notify_all(self) -> None:
+        for listeners in list(self._listeners.values()):
+            for listener in list(listeners):
                 _call(listener)
 
     @callback
-    def _set_online(self, online: bool) -> None:
+    def _schedule_reload(self) -> None:
+        """Reload the entry once; later requests until then are covered by it."""
+        if self._closing or self._reload_scheduled:
+            return
+        self._reload_scheduled = True
+        self._hass.config_entries.async_schedule_reload(self._entry.entry_id)
+
+    @callback
+    def _set_online(self, online: bool, not_paired: bool = False) -> None:
         self.online = online
         if not online:
-            if not self._closing:
+            # A rejected certificate is handled by reauthentication, not as an outage.
+            if not self._closing and not not_paired:
                 _LOGGER.info("Controller %s is unavailable: %s", self._entry.title, self.last_error)
                 self._cancel_offline_timer()
+                lasted = async_mark_offline(self._hass, self._entry)
                 self._cancel_offline_issue = async_call_later(
-                    self._hass, OFFLINE_ISSUE_DELAY, self._offline_for_long
+                    self._hass,
+                    max(OFFLINE_ISSUE_DELAY - lasted, timedelta(0)),
+                    self._offline_for_long,
                 )
             return
         _LOGGER.info("Controller %s is available again", self._entry.title)
         self._cancel_offline_timer()
-        # Also clears an issue raised before the entry was reloaded.
-        ir.async_delete_issue(self._hass, DOMAIN, offline_issue_id(self._entry))
+        async_mark_online(self._hass, self._entry)
 
     @callback
     def _offline_for_long(self, _: datetime) -> None:
         self._cancel_offline_issue = None
         if self.online or self._closing:
             return
-        ir.async_create_issue(
-            self._hass,
-            DOMAIN,
-            offline_issue_id(self._entry),
-            is_fixable=False,
-            severity=ir.IssueSeverity.ERROR,
-            translation_key="controller_offline",
-            translation_placeholders={
-                "title": self._entry.title,
-                "error": self.last_error or "-",
-            },
-        )
+        async_raise_offline_issue(self._hass, self._entry, self.last_error)
 
     @callback
     def _cancel_offline_timer(self) -> None:
@@ -190,11 +237,14 @@ class BshbHub:
             err or "the update stream ended",
             RELOAD_DELAY,
         )
+        # Nothing updates the entities any more: show them unavailable until the reload.
+        if self.online:
+            self._set_online(False)
+            self._notify_all()
 
         @callback
         def _reload(_: datetime) -> None:
-            if not self._closing:
-                self._hass.config_entries.async_schedule_reload(self._entry.entry_id)
+            self._schedule_reload()
 
         self._entry.async_on_unload(async_call_later(self._hass, RELOAD_DELAY, _reload))
 
