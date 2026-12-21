@@ -12,14 +12,17 @@ const SCHEMA_JSON: &str = include_str!("../../../schema/schema.json");
 
 #[derive(Debug, Default, Deserialize)]
 pub(crate) struct Schema {
+    #[cfg(test)]
     #[serde(default)]
     pub(crate) devices: BTreeMap<String, DeviceSchema>,
     #[serde(default)]
     pub(crate) services: BTreeMap<String, ServiceSchema>,
+    #[cfg(test)]
     #[serde(default)]
     pub(crate) endpoints: Vec<String>,
 }
 
+#[cfg(test)]
 #[derive(Debug, Default, Deserialize)]
 pub(crate) struct DeviceSchema {
     #[serde(default)]
@@ -96,10 +99,11 @@ pub(crate) fn has_operation(service_id: &str, operation: &str) -> bool {
     service(service_id).is_some_and(|s| s.operations.iter().any(|o| o == operation))
 }
 
+#[cfg(test)]
 /// Whether `method path` (path relative to the API root, ids as `{id}`) is a known endpoint.
 pub(crate) fn has_endpoint(method: &str, path: &str) -> bool {
     let wanted = format!("{method} {path}");
-    schema().endpoints.iter().any(|e| *e == wanted)
+    schema().endpoints.contains(&wanted)
 }
 
 #[cfg(test)]

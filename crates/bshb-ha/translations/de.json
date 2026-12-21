@@ -1,0 +1,360 @@
+{
+  "entity": {
+    "binary_sensor": {
+      "child_lock": {
+        "name": "Kindersicherung"
+      },
+      "heat_demand": {
+        "name": "Wärmebedarf"
+      },
+      "presence_simulation": {
+        "name": "Anwesenheitssimulation"
+      },
+      "privacy_mode": {
+        "name": "Privatsphäre-Modus"
+      },
+      "ventilation": {
+        "name": "Lüften"
+      }
+    },
+    "button": {
+      "mute": {
+        "name": "Alarm stummschalten"
+      },
+      "reset_energy": {
+        "name": "Energiezähler zurücksetzen"
+      },
+      "start_leakage_test": {
+        "name": "Wassermeldertest starten"
+      }
+    },
+    "event": {
+      "button": {
+        "name": "Taste",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "lower_button_press_long": "Untere Taste, lang gedrückt",
+              "lower_button_press_short": "Untere Taste, kurz gedrückt",
+              "lower_left_button_press_long": "Taste unten links, lang gedrückt",
+              "lower_left_button_press_short": "Taste unten links, kurz gedrückt",
+              "lower_right_button_press_long": "Taste unten rechts, lang gedrückt",
+              "lower_right_button_press_short": "Taste unten rechts, kurz gedrückt",
+              "upper_button_press_long": "Obere Taste, lang gedrückt",
+              "upper_button_press_short": "Obere Taste, kurz gedrückt",
+              "upper_left_button_press_long": "Taste oben links, lang gedrückt",
+              "upper_left_button_press_short": "Taste oben links, kurz gedrückt",
+              "upper_right_button_press_long": "Taste oben rechts, lang gedrückt",
+              "upper_right_button_press_short": "Taste oben rechts, kurz gedrückt"
+            }
+          }
+        }
+      }
+    },
+    "number": {
+      "display_brightness": {
+        "name": "Display-Helligkeit"
+      },
+      "display_on_time": {
+        "name": "Display-Leuchtdauer"
+      },
+      "led_brightness": {
+        "name": "LED-Helligkeit"
+      },
+      "temperature_offset": {
+        "name": "Temperatur-Offset"
+      }
+    },
+    "select": {
+      "display_direction": {
+        "name": "Display-Ausrichtung",
+        "state": {
+          "normal": "Normal",
+          "reversed": "Gedreht"
+        }
+      },
+      "displayed_temperature": {
+        "name": "Angezeigte Temperatur",
+        "state": {
+          "measured": "Gemessen",
+          "setpoint": "Soll"
+        }
+      },
+      "heater_type": {
+        "name": "Heizkörpertyp",
+        "state": {
+          "convector_active": "Aktiver Konvektor",
+          "convector_passive": "Passiver Konvektor",
+          "floor_heating": "Fußbodenheizung",
+          "floor_heating_low_energy": "Niedrigenergie-Fußbodenheizung",
+          "radiator": "Heizkörper",
+          "volt_free_heating": "Potentialfreie Heizung"
+        }
+      },
+      "motion_sensitivity": {
+        "name": "Bewegungsempfindlichkeit",
+        "state": {
+          "high": "Hoch",
+          "low": "Niedrig",
+          "middle": "Mittel",
+          "unknown": "Unbekannt"
+        }
+      },
+      "smoke_sensitivity": {
+        "name": "Rauchempfindlichkeit",
+        "state": {
+          "high": "Hoch",
+          "low": "Niedrig",
+          "middle": "Mittel"
+        }
+      },
+      "state_after_power_outage": {
+        "name": "Zustand nach Stromausfall",
+        "state": {
+          "last_state": "Letzter Zustand",
+          "off": "Aus",
+          "on": "An"
+        }
+      },
+      "switch_program": {
+        "name": "Schaltprogramm",
+        "state": {
+          "manual": "Manuell",
+          "schedule": "Zeitplan"
+        }
+      },
+      "terminal_type": {
+        "name": "Anschlussklemme",
+        "state": {
+          "floor_sensor_connected": "Bodenfühler angeschlossen",
+          "floor_sensor_displayed": "Bodenfühler angezeigt",
+          "floor_sensor_displayed_and_used_for_regulation": "Bodenfühler angezeigt und zur Regelung",
+          "floor_sensor_used_for_regulation": "Bodenfühler zur Regelung",
+          "not_connected": "Nicht angeschlossen",
+          "outdoor_sensor_connected": "Außenfühler angeschlossen",
+          "volt_free_sensor_connected": "Potentialfreier Kontakt angeschlossen",
+          "volt_free_sensor_connected_and_used_for_operation": "Potentialfreier Kontakt zur Steuerung"
+        }
+      },
+      "valve_type": {
+        "name": "Ventiltyp",
+        "state": {
+          "normally_close": "Stromlos geschlossen",
+          "normally_open": "Stromlos offen"
+        }
+      },
+      "vibration_sensitivity": {
+        "name": "Erschütterungsempfindlichkeit",
+        "state": {
+          "high": "Hoch",
+          "low": "Niedrig",
+          "medium": "Mittel",
+          "very_high": "Sehr hoch",
+          "very_low": "Sehr niedrig"
+        }
+      }
+    },
+    "sensor": {
+      "air_quality": {
+        "name": "Luftqualität",
+        "state": {
+          "bad": "Schlecht",
+          "good": "Gut",
+          "medium": "Mittel"
+        }
+      },
+      "air_quality_description": {
+        "name": "Raumklima",
+        "state": {
+          "cold": "Kalt",
+          "cold_dry": "Kalt und trocken",
+          "cold_dry_stuffy": "Kalt, trocken und stickig",
+          "cold_humid": "Kalt und feucht",
+          "cold_humid_stuffy": "Kalt, feucht und stickig",
+          "cold_stuffy": "Kalt und stickig",
+          "dry": "Trocken",
+          "dry_stuffy": "Trocken und stickig",
+          "humid": "Feucht",
+          "humid_stuffy": "Feucht und stickig",
+          "little_cold": "Etwas kalt",
+          "little_dry": "Etwas trocken",
+          "little_humid": "Etwas feucht",
+          "little_stuffy": "Etwas stickig",
+          "little_warm": "Etwas warm",
+          "ok": "OK",
+          "stuffy": "Stickig",
+          "warm": "Warm",
+          "warm_dry": "Warm und trocken",
+          "warm_dry_stuffy": "Warm, trocken und stickig",
+          "warm_humid": "Warm und feucht",
+          "warm_humid_stuffy": "Warm, feucht und stickig",
+          "warm_stuffy": "Warm und stickig"
+        }
+      },
+      "alarm_state": {
+        "name": "Alarm",
+        "state": {
+          "alarm_muted": "Alarm stumm",
+          "alarm_off": "Kein Alarm",
+          "alarm_on": "Alarm",
+          "pre_alarm": "Voralarm"
+        }
+      },
+      "communication_quality": {
+        "name": "Verbindungsqualität",
+        "state": {
+          "bad": "Schlecht",
+          "fetching": "Wird ermittelt",
+          "good": "Gut",
+          "normal": "Normal",
+          "not_supported": "Nicht unterstützt"
+        }
+      },
+      "energy_yield": {
+        "name": "Energieertrag"
+      },
+      "floor_temperature": {
+        "name": "Bodentemperatur"
+      },
+      "humidity_rating": {
+        "name": "Bewertung Luftfeuchtigkeit",
+        "state": {
+          "bad": "Schlecht",
+          "good": "Gut",
+          "medium": "Mittel"
+        }
+      },
+      "last_motion": {
+        "name": "Letzte Bewegung"
+      },
+      "leakage_test": {
+        "name": "Wassermeldertest",
+        "state": {
+          "failed": "Fehlgeschlagen",
+          "none": "Keiner",
+          "success": "Erfolgreich"
+        }
+      },
+      "purity_rating": {
+        "name": "Bewertung Luftreinheit",
+        "state": {
+          "bad": "Schlecht",
+          "good": "Gut",
+          "medium": "Mittel"
+        }
+      },
+      "smoke_alarm_state": {
+        "name": "Alarm",
+        "state": {
+          "idle_off": "Kein Alarm",
+          "intrusion_alarm": "Einbruchalarm",
+          "intrusion_alarm_off_requested": "Einbruchalarm aus angefordert",
+          "intrusion_alarm_on_requested": "Einbruchalarm an angefordert",
+          "mute_secondary_alarm_requested": "Stummschaltung angefordert",
+          "primary_alarm": "Rauchalarm",
+          "secondary_alarm": "Alarm eines anderen Melders"
+        }
+      },
+      "smoke_test": {
+        "name": "Rauchtest",
+        "state": {
+          "communication_test_ok": "Kommunikationstest OK",
+          "communication_test_requested": "Kommunikationstest angefordert",
+          "communication_test_sent": "Kommunikationstest gesendet",
+          "none": "Keiner",
+          "smoke_test_failed": "Rauchtest fehlgeschlagen",
+          "smoke_test_ok": "Rauchtest OK",
+          "smoke_test_requested": "Rauchtest angefordert"
+        }
+      },
+      "temperature_rating": {
+        "name": "Bewertung Temperatur",
+        "state": {
+          "bad": "Schlecht",
+          "good": "Gut",
+          "medium": "Mittel"
+        }
+      },
+      "valve_position": {
+        "name": "Ventilstellung"
+      },
+      "valve_status": {
+        "name": "Ventilstatus",
+        "state": {
+          "error": "Fehler",
+          "fix_motor_logic_in_progress": "Motorkorrektur läuft",
+          "fix_motor_logic_requested": "Motorkorrektur angefordert",
+          "fix_motor_logic_successful": "Motorkorrektur erfolgreich",
+          "in_start_position": "In Startposition",
+          "no_motor_error": "Motorfehler",
+          "no_valve_body_error": "Kein Ventilkörper",
+          "not_available": "Nicht verfügbar",
+          "range_too_big": "Hub zu groß",
+          "range_too_small": "Hub zu klein",
+          "run_to_start_position": "Fährt in Startposition",
+          "start_position_requested": "Startposition angefordert",
+          "valve_adaption_in_progress": "Ventiladaption läuft",
+          "valve_adaption_requested": "Ventiladaption angefordert",
+          "valve_adaption_successful": "Ventiladaption erfolgreich",
+          "valve_too_tight": "Ventil zu schwergängig"
+        }
+      },
+      "ventilation_delay": {
+        "name": "Lüftungsverzögerung"
+      }
+    },
+    "switch": {
+      "acoustic_signal": {
+        "name": "Akustisches Signal"
+      },
+      "bypass": {
+        "name": "Alarm-Überbrückung"
+      },
+      "camera_light": {
+        "name": "Kameralicht"
+      },
+      "camera_notifications": {
+        "name": "Benachrichtigungen"
+      },
+      "child_lock": {
+        "name": "Kindersicherung"
+      },
+      "decalcification_protection": {
+        "name": "Verkalkungsschutz"
+      },
+      "energy_saving_mode": {
+        "name": "Energiesparmodus"
+      },
+      "humidity_warning": {
+        "name": "Feuchtigkeitswarnung"
+      },
+      "nightly_promise": {
+        "name": "Nachtversprechen"
+      },
+      "pet_immunity": {
+        "name": "Haustierimmunität"
+      },
+      "pre_alarm": {
+        "name": "Voralarm"
+      },
+      "push_notifications": {
+        "name": "Push-Benachrichtigungen"
+      },
+      "routing": {
+        "name": "Routing"
+      },
+      "silent_mode": {
+        "name": "Flüstermodus"
+      },
+      "summer_mode": {
+        "name": "Sommermodus"
+      },
+      "tamper_protection": {
+        "name": "Sabotageschutz"
+      },
+      "vibration_detection": {
+        "name": "Erschütterungserkennung"
+      }
+    }
+  }
+}

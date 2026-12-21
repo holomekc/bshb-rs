@@ -2,17 +2,42 @@
 //!
 //! Pure crate: no I/O, no MQTT, no Python. One mapping is shared by the MQTT bridge (HA MQTT
 //! discovery) and the native Home Assistant integration. Inputs are the JSON documents of the
-//! SHC API (`/devices`, `/services`, `/rooms`, …); API facts come from `schema/schema.json`.
+//! SHC API (`/devices`, `/services`, `/rooms`, …); API facts (enum values, writable fields,
+//! state `@type`s, operations, endpoints) come from `schema/schema.json`.
+//!
+//! - [`ha_device`] / [`controller_device`]: device registry entries.
+//! - [`entities`]: entity descriptions of a device; [`scenario_entities`] and
+//!   [`user_defined_state_entities`] for controller-level entities.
+//! - [`value`]: current value of an entity from its device's [`ServiceStates`].
+//! - [`command`]: SHC requests for a Home Assistant command.
+//! - `translations/en.json`, `translations/de.json`: entity names and enum states.
 
+mod alarm;
+mod climate;
+mod command;
+mod controller;
+mod cover;
 mod device;
+mod entities;
+mod event;
+mod light;
 mod model;
 mod schema;
+mod spec;
 mod states;
+mod value;
 
+pub use command::command;
+pub use controller::{scenario_entities, user_defined_state_entities, user_defined_state_key};
 pub use device::{CONTROLLER_MODEL, HaDevice, controller_device, ha_device, is_available};
+pub use entities::entities;
 pub use model::{
     AlarmState, ClimateValue, ColorMode, Command, CommandError, CoverState, CoverValue,
     EntityCategory, EntityDescription, EventValue, Features, HaCommand, HaValue, HvacAction,
     HvacMode, LightOn, LightValue, Method, Platform, StateClass,
 };
 pub use states::ServiceStates;
+pub use value::value;
+
+#[cfg(test)]
+mod coverage_tests;

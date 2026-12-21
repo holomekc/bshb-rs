@@ -1,0 +1,97 @@
+//! Current values of entities.
+
+use serde_json::Value;
+
+use crate::entities::option_key;
+use crate::model::{EntityDescription, HaValue};
+use crate::spec::{self, Kind};
+use crate::states::ServiceStates;
+use crate::{alarm, climate, controller, cover, event, light};
+
+/// Current Home Assistant value of `entity`, computed from the states of its device (see
+/// [`EntityDescription::sources`]). Missing or unexpected data yields [`HaValue::Unknown`].
+pub fn value(entity: &EntityDescription, states: &ServiceStates) -> HaValue {
+    if let Some(spec) = spec::find(&entity.service_id, &entity.role) {
+        return simple(spec.service, spec.kind, entity, states);
+    }
+    match (entity.service_id.as_str(), entity.role.as_str()) {
+        (climate::SERVICE, climate::ROLE) => climate::value(entity, states),
+        (alarm::SERVICE, alarm::ROLE) => alarm::value(states),
+        (cover::SERVICE, cover::ROLE) => cover::value(states),
+        (event::KEYPAD, event::KEYPAD_ROLE) => event::keypad_value(entity, states),
+        (event::MOTION, event::MOTION_ROLE) => event::motion_value(states),
+        (_, light::ROLE) => light::value(entity, states),
+        (_, controller::USER_DEFINED_STATE_ROLE) => {
+            controller::user_defined_state_value(entity, states)
+        }
+        _ => HaValue::Unknown,
+    }
+}
+
+fn simple(
+    service: &str,
+    kind: Kind,
+    entity: &EntityDescription,
+    states: &ServiceStates,
+) -> HaValue {
+    let value = match kind {
+        Kind::Measure(field) | Kind::Number { field, .. } => {
+            states.number(service, field).map(HaValue::Number)
+        }
+        Kind::Enum(field) | Kind::Select { field, .. } => states
+            .text(service, field)
+            .map(option_key)
+            .filter(|key| entity.options.contains(key))
+            .map(HaValue::Text),
+        Kind::Timestamp(field) => states
+            .text(service, field)
+            .map(|t| HaValue::Text(t.to_owned())),
+        Kind::OneOf(field, on) => states
+            .text(service, field)
+            .map(|v| HaValue::Bool(on.contains(&v))),
+        Kind::Flag(field) | Kind::SwitchFlag(field) => {
+            states.flag(service, field).map(HaValue::Bool)
+        }
+        Kind::Fault(types) => states
+            .get(service)
+            .map(|state| HaValue::Bool(has_fault(state, types))),
+        Kind::SwitchEnum { field, on, off } => match states.text(service, field) {
+            Some(v) if v == on => Some(HaValue::Bool(true)),
+            Some(v) if v == off => Some(HaValue::Bool(false)),
+            _ => None,
+        },
+        Kind::PutButton { .. } | Kind::OperationButton(_) | Kind::RestButton(_) => None,
+    };
+    value.unwrap_or(HaValue::Unknown)
+}
+
+/// `faults` is `{"entries": [{"type": …}]}`; a missing state or `faults` means no fault.
+fn has_fault(state: &Value, types: &[&str]) -> bool {
+    let entries = state
+        .get("faults")
+        .and_then(|f| f.get("entries").or(Some(f)));
+    entries
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .filter_map(|entry| entry.get("type").and_then(Value::as_str))
+        .any(|t| types.is_empty() || types.contains(&t))
+}
+
+#[cfg(test)]
+mod tests {
+    use serde_json::json;
+
+    use super::*;
+
+    #[test]
+    fn faults() {
+        let low = json!({"faults": {"entries": [{"type": "LOW_BATTERY", "category": "WARNING"}]}});
+        assert!(has_fault(&low, &["LOW_BATTERY"]));
+        assert!(has_fault(&low, &[]));
+        assert!(!has_fault(&low, &["CRITICALLY_LOW_BATTERY"]));
+        assert!(!has_fault(&Value::Null, &[]));
+        assert!(!has_fault(&json!({"faults": {}}), &[]));
+        assert!(has_fault(&json!({"faults": [{"type": "X"}]}), &[]));
+    }
+}
