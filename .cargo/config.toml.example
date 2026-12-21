@@ -1,6 +1,6 @@
 # Copy to .cargo/config.toml (untracked) to share one build directory between worktrees.
 [build]
-target-dir = "D:/git/bshb-rs-target"
+target-dir = "../bshb-rs-target"  # relative to the folder that holds .cargo/
 incremental = false
 
 [profile.dev]

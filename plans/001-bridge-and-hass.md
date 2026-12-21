@@ -10,7 +10,7 @@ Goal: SHC devices usable in Home Assistant both via `bshb-mqtt` (MQTT discovery)
 - [ ] Spec skills exist (`bshb-architecture`, `bshb-client`, `bshb-ha-mapping`, `bshb-ops`) and are attached to the area agents.
 
 ## Steps
-1. [ ] mqtt: bridge crate (running, worktree `feat/mqtt`, started before flow).
+1. [x] mqtt: bridge crate merged (ea10a6b); live: 22 devices, 130 entities, switch round trip, LWT → unavailable; retained topics cleared afterwards.
 2. [ ] hass: bshb-py + custom_components (running, worktree `feat/ha-integration`, started before flow).
 3. [ ] control room: merge both, full check, code review.
 4. [ ] control room: live test bridge (local run against controller + broker), then integration (wheel + custom component in HA); pause the existing Bosch integration only if needed.
