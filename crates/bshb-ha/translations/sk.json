@@ -1,0 +1,485 @@
+{
+  "entity": {
+    "binary_sensor": {
+      "any_open": {
+        "name": "Otvorené dvere alebo okno"
+      },
+      "child_lock": {
+        "name": "Detská poistka"
+      },
+      "heat_demand": {
+        "name": "Požiadavka na vykurovanie",
+        "state": {
+          "off": "Bez požiadavky",
+          "on": "Vykuruje"
+        }
+      },
+      "privacy_mode": {
+        "name": "Režim súkromia"
+      },
+      "security_gap": {
+        "name": "Bezpečnostná medzera"
+      },
+      "smoke_system": {
+        "name": "Systém detekcie dymu"
+      },
+      "ventilation": {
+        "name": "Vetranie"
+      }
+    },
+    "button": {
+      "mute": {
+        "name": "Stlmiť poplach"
+      },
+      "reset_energy": {
+        "name": "Vynulovať počítadlo energie"
+      },
+      "start_leakage_test": {
+        "name": "Spustiť test tesnosti"
+      },
+      "water_alarm_mute": {
+        "name": "Stlmiť poplach vody"
+      }
+    },
+    "event": {
+      "alarm_incident": {
+        "name": "Poplachová udalosť",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "alarm_muted": "Poplach stlmený",
+              "high_priority_alarm": "Poplach s vysokou prioritou",
+              "intrusion_detected": "Zistené vlámanie",
+              "sabotage_detected": "Zistená sabotáž",
+              "system_armed": "Systém zabezpečený",
+              "system_disarmed": "Systém odistený"
+            }
+          }
+        }
+      },
+      "button": {
+        "name": "Tlačidlo",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "lower_button_press_long": "Spodné tlačidlo, dlhé stlačenie",
+              "lower_button_press_short": "Spodné tlačidlo, krátke stlačenie",
+              "lower_left_button_press_long": "Ľavé spodné tlačidlo, dlhé stlačenie",
+              "lower_left_button_press_short": "Ľavé spodné tlačidlo, krátke stlačenie",
+              "lower_right_button_press_long": "Pravé spodné tlačidlo, dlhé stlačenie",
+              "lower_right_button_press_short": "Pravé spodné tlačidlo, krátke stlačenie",
+              "upper_button_press_long": "Horné tlačidlo, dlhé stlačenie",
+              "upper_button_press_short": "Horné tlačidlo, krátke stlačenie",
+              "upper_left_button_press_long": "Ľavé horné tlačidlo, dlhé stlačenie",
+              "upper_left_button_press_short": "Ľavé horné tlačidlo, krátke stlačenie",
+              "upper_right_button_press_long": "Pravé horné tlačidlo, dlhé stlačenie",
+              "upper_right_button_press_short": "Pravé horné tlačidlo, krátke stlačenie"
+            }
+          }
+        }
+      },
+      "message": {
+        "name": "Správa",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "alarm": "Poplach",
+              "error": "Chyba",
+              "info": "Informácia",
+              "sw_update": "Aktualizácia softvéru",
+              "warning": "Varovanie"
+            }
+          }
+        }
+      }
+    },
+    "number": {
+      "display_brightness": {
+        "name": "Jas displeja"
+      },
+      "display_on_time": {
+        "name": "Čas zapnutia displeja"
+      },
+      "led_brightness": {
+        "name": "Jas LED"
+      },
+      "temperature_offset": {
+        "name": "Korekcia teploty"
+      }
+    },
+    "select": {
+      "display_direction": {
+        "name": "Orientácia displeja",
+        "state": {
+          "normal": "Normálna",
+          "reversed": "Otočená"
+        }
+      },
+      "displayed_temperature": {
+        "name": "Zobrazená teplota",
+        "state": {
+          "measured": "Nameraná",
+          "setpoint": "Cieľová"
+        }
+      },
+      "heater_type": {
+        "name": "Typ vykurovacieho telesa",
+        "state": {
+          "convector_active": "Aktívny konvektor",
+          "convector_passive": "Pasívny konvektor",
+          "floor_heating": "Podlahové vykurovanie",
+          "floor_heating_low_energy": "Nízkoenergetické podlahové vykurovanie",
+          "radiator": "Radiátor",
+          "volt_free_heating": "Beznapäťové vykurovanie"
+        }
+      },
+      "motion_sensitivity": {
+        "name": "Citlivosť detekcie pohybu",
+        "state": {
+          "high": "Vysoká",
+          "low": "Nízka",
+          "middle": "Stredná",
+          "unknown": "Neznáma"
+        }
+      },
+      "schedule": {
+        "name": "Časový plán vykurovania",
+        "state": {
+          "custom_schedule_1": "Plán 1",
+          "custom_schedule_2": "Plán 2",
+          "custom_schedule_3": "Plán 3",
+          "custom_schedule_4": "Plán 4",
+          "custom_schedule_5": "Plán 5",
+          "system_schedule": "Predvolený plán"
+        }
+      },
+      "smoke_sensitivity": {
+        "name": "Citlivosť detekcie dymu",
+        "state": {
+          "high": "Vysoká",
+          "low": "Nízka",
+          "middle": "Stredná"
+        }
+      },
+      "state_after_power_outage": {
+        "name": "Stav po výpadku napájania",
+        "state": {
+          "last_state": "Posledný stav",
+          "off": "Vypnuté",
+          "on": "Zapnuté"
+        }
+      },
+      "switch_program": {
+        "name": "Program spínania",
+        "state": {
+          "manual": "Ručne",
+          "schedule": "Časový plán"
+        }
+      },
+      "terminal_type": {
+        "name": "Svorka",
+        "state": {
+          "floor_sensor_connected": "Podlahový snímač pripojený",
+          "floor_sensor_displayed": "Podlahový snímač zobrazený",
+          "floor_sensor_displayed_and_used_for_regulation": "Podlahový snímač zobrazený a použitý na reguláciu",
+          "floor_sensor_used_for_regulation": "Podlahový snímač použitý na reguláciu",
+          "not_connected": "Nepripojené",
+          "outdoor_sensor_connected": "Vonkajší snímač pripojený",
+          "volt_free_sensor_connected": "Beznapäťový snímač pripojený",
+          "volt_free_sensor_connected_and_used_for_operation": "Beznapäťový snímač použitý na prevádzku"
+        }
+      },
+      "valve_type": {
+        "name": "Typ ventilu",
+        "state": {
+          "normally_close": "Bez prúdu zatvorený",
+          "normally_open": "Bez prúdu otvorený"
+        }
+      },
+      "vibration_sensitivity": {
+        "name": "Citlivosť detekcie vibrácií",
+        "state": {
+          "high": "Vysoká",
+          "low": "Nízka",
+          "medium": "Stredná",
+          "very_high": "Veľmi vysoká",
+          "very_low": "Veľmi nízka"
+        }
+      }
+    },
+    "sensor": {
+      "active_profile": {
+        "name": "Poplachový profil",
+        "state": {
+          "full_protection": "Plná ochrana",
+          "individual_protection": "Individuálna ochrana",
+          "partial_protection": "Čiastočná ochrana"
+        }
+      },
+      "air_quality": {
+        "name": "Kvalita vzduchu",
+        "state": {
+          "bad": "Zlá",
+          "good": "Dobrá",
+          "medium": "Stredná"
+        }
+      },
+      "air_quality_description": {
+        "name": "Popis kvality vzduchu",
+        "state": {
+          "cold": "Chladno",
+          "cold_dry": "Chladno a sucho",
+          "cold_dry_stuffy": "Chladno, sucho a dusno",
+          "cold_humid": "Chladno a vlhko",
+          "cold_humid_stuffy": "Chladno, vlhko a dusno",
+          "cold_stuffy": "Chladno a dusno",
+          "dry": "Sucho",
+          "dry_stuffy": "Sucho a dusno",
+          "humid": "Vlhko",
+          "humid_stuffy": "Vlhko a dusno",
+          "little_cold": "Mierne chladno",
+          "little_dry": "Mierne sucho",
+          "little_humid": "Mierne vlhko",
+          "little_stuffy": "Mierne dusno",
+          "little_warm": "Mierne teplo",
+          "ok": "V poriadku",
+          "stuffy": "Dusno",
+          "warm": "Teplo",
+          "warm_dry": "Teplo a sucho",
+          "warm_dry_stuffy": "Teplo, sucho a dusno",
+          "warm_humid": "Teplo a vlhko",
+          "warm_humid_stuffy": "Teplo, vlhko a dusno",
+          "warm_stuffy": "Teplo a dusno"
+        }
+      },
+      "alarm_state": {
+        "name": "Poplach",
+        "state": {
+          "alarm_muted": "Poplach stlmený",
+          "alarm_off": "Žiadny poplach",
+          "alarm_on": "Poplach",
+          "pre_alarm": "Predpoplach"
+        }
+      },
+      "arming_time_remaining": {
+        "name": "Čas do zabezpečenia"
+      },
+      "communication_quality": {
+        "name": "Kvalita komunikácie",
+        "state": {
+          "bad": "Zlá",
+          "fetching": "Zisťovanie",
+          "good": "Dobrá",
+          "normal": "Normálna",
+          "not_supported": "Nepodporované"
+        }
+      },
+      "energy_yield": {
+        "name": "Energetický výnos"
+      },
+      "floor_temperature": {
+        "name": "Teplota podlahy"
+      },
+      "humidity_rating": {
+        "name": "Hodnotenie vlhkosti",
+        "state": {
+          "bad": "Zlé",
+          "good": "Dobré",
+          "medium": "Stredné"
+        }
+      },
+      "last_motion": {
+        "name": "Posledný pohyb"
+      },
+      "leakage_test": {
+        "name": "Test tesnosti",
+        "state": {
+          "failed": "Zlyhal",
+          "none": "Žiadny",
+          "success": "Úspešný"
+        }
+      },
+      "messages": {
+        "name": "Správy"
+      },
+      "next_change": {
+        "name": "Ďalšia zmena teploty"
+      },
+      "next_setpoint": {
+        "name": "Ďalšia cieľová teplota"
+      },
+      "open_doors": {
+        "name": "Otvorené dvere"
+      },
+      "open_others": {
+        "name": "Ostatné otvorené kontakty"
+      },
+      "open_windows": {
+        "name": "Otvorené okná"
+      },
+      "purity_rating": {
+        "name": "Hodnotenie čistoty vzduchu",
+        "state": {
+          "bad": "Zlé",
+          "good": "Dobré",
+          "medium": "Stredné"
+        }
+      },
+      "security_gaps": {
+        "name": "Bezpečnostné medzery"
+      },
+      "smoke_alarm_state": {
+        "name": "Poplach",
+        "state": {
+          "idle_off": "Žiadny poplach",
+          "intrusion_alarm": "Poplach pri vlámaní",
+          "intrusion_alarm_off_requested": "Požiadavka na vypnutie poplachu pri vlámaní",
+          "intrusion_alarm_on_requested": "Požiadavka na zapnutie poplachu pri vlámaní",
+          "mute_secondary_alarm_requested": "Požiadavka na stlmenie",
+          "primary_alarm": "Poplach dymu",
+          "secondary_alarm": "Poplach z iného detektora"
+        }
+      },
+      "smoke_test": {
+        "name": "Test dymu",
+        "state": {
+          "communication_test_ok": "Test komunikácie v poriadku",
+          "communication_test_requested": "Požiadavka na test komunikácie",
+          "communication_test_sent": "Test komunikácie odoslaný",
+          "none": "Žiadny",
+          "smoke_test_failed": "Test dymu zlyhal",
+          "smoke_test_ok": "Test dymu v poriadku",
+          "smoke_test_requested": "Požiadavka na test dymu"
+        }
+      },
+      "temperature_rating": {
+        "name": "Hodnotenie teploty",
+        "state": {
+          "bad": "Zlé",
+          "good": "Dobré",
+          "medium": "Stredné"
+        }
+      },
+      "valve_position": {
+        "name": "Poloha ventilu"
+      },
+      "valve_status": {
+        "name": "Stav ventilu",
+        "state": {
+          "error": "Chyba",
+          "fix_motor_logic_in_progress": "Prebieha oprava logiky motora",
+          "fix_motor_logic_requested": "Požiadavka na opravu logiky motora",
+          "fix_motor_logic_successful": "Logika motora opravená",
+          "in_start_position": "V počiatočnej polohe",
+          "no_motor_error": "Chyba motora",
+          "no_valve_body_error": "Žiadne teleso ventilu",
+          "not_available": "Nedostupné",
+          "range_too_big": "Rozsah príliš veľký",
+          "range_too_small": "Rozsah príliš malý",
+          "run_to_start_position": "Presun do počiatočnej polohy",
+          "start_position_requested": "Požiadavka na počiatočnú polohu",
+          "valve_adaption_in_progress": "Prebieha adaptácia ventilu",
+          "valve_adaption_requested": "Požiadavka na adaptáciu ventilu",
+          "valve_adaption_successful": "Adaptácia ventilu úspešná",
+          "valve_too_tight": "Ventil príliš tesný"
+        }
+      },
+      "ventilation_delay": {
+        "name": "Oneskorenie vetrania"
+      },
+      "water_alarm": {
+        "name": "Poplach vody",
+        "state": {
+          "alarm_muted": "Stlmené",
+          "alarm_off": "Vypnuté",
+          "water_alarm": "Poplach vody"
+        }
+      }
+    },
+    "switch": {
+      "acoustic_signal": {
+        "name": "Akustický signál"
+      },
+      "air_purity_guardian": {
+        "name": "Strážca čistoty vzduchu"
+      },
+      "away_mode": {
+        "name": "Režim neprítomnosti"
+      },
+      "bypass": {
+        "name": "Vyradenie poplachu"
+      },
+      "camera_light": {
+        "name": "Svetlo kamery"
+      },
+      "camera_notifications": {
+        "name": "Oznámenia"
+      },
+      "child_lock": {
+        "name": "Detská poistka"
+      },
+      "decalcification_protection": {
+        "name": "Ochrana proti usadzovaniu vodného kameňa"
+      },
+      "energy_saving_mode": {
+        "name": "Úsporný režim"
+      },
+      "heat_surplus": {
+        "name": "Prebytok tepla"
+      },
+      "humidity_warning": {
+        "name": "Varovanie pred vlhkosťou"
+      },
+      "motion_light": {
+        "name": "Svetlo pri pohybe"
+      },
+      "nightly_promise": {
+        "name": "Nočný sľub"
+      },
+      "pet_immunity": {
+        "name": "Ignorovanie domácich zvierat"
+      },
+      "pre_alarm": {
+        "name": "Predpoplach"
+      },
+      "presence_simulation": {
+        "name": "Simulácia prítomnosti"
+      },
+      "push_notifications": {
+        "name": "Push oznámenia"
+      },
+      "routing": {
+        "name": "Smerovanie"
+      },
+      "silent_mode": {
+        "name": "Tichý režim"
+      },
+      "summer_mode": {
+        "name": "Letný režim"
+      },
+      "tamper_protection": {
+        "name": "Ochrana proti manipulácii"
+      },
+      "temperature_drop": {
+        "name": "Pokles teploty pri otvorenom okne"
+      },
+      "vibration_detection": {
+        "name": "Detekcia vibrácií"
+      }
+    }
+  },
+  "issues": {
+    "controller_message": {
+      "description": "Riadiaca jednotka hlási {code} ({category}) pre {device}. Opravou tohto problému sa správa na riadiacej jednotke vymaže.",
+      "title": "Správa riadiacej jednotky: {code}"
+    },
+    "device_unavailable": {
+      "description": "{device} nie je pre riadiacu jednotku dosiahnuteľné. Skontrolujte jeho napájanie alebo batérie; opravou tohto problému sa správa na riadiacej jednotke vymaže.",
+      "title": "Zariadenie nie je dostupné: {device}"
+    },
+    "intrusion_alarm": {
+      "description": "Systém detekcie vlámania spustil poplach. Opravou tohto problému sa správa na riadiacej jednotke vymaže.",
+      "title": "Poplach pri vlámaní"
+    }
+  }
+}

@@ -1,0 +1,644 @@
+{
+  "config": {
+    "abort": {
+      "already_configured": "Denne controller er allerede konfigureret.",
+      "already_in_progress": "Denne controller er allerede ved at blive sat op.",
+      "cannot_connect": "Kunne ikke oprette forbindelse til den fundne controller.",
+      "not_a_controller": "Den fundne enhed er ikke en Bosch Smart Home Controller.",
+      "reauth_successful": "Controlleren accepterer det nye klientcertifikat.",
+      "reconfigure_successful": "Den nye adresse virker.",
+      "tls_error": "Den sikre forbindelse til den fundne controller mislykkedes.",
+      "unknown": "Uventet fejl",
+      "wrong_controller": "En anden controller svarer på denne adresse."
+    },
+    "error": {
+      "cannot_connect": "Kunne ikke oprette forbindelse til controlleren. Kontrollér værten.",
+      "certificate_not_accepted": "Controlleren accepterer ikke dette klientcertifikat.",
+      "invalid_certificate": "Certifikatet eller den private nøgle kan ikke læses. Indsæt begge i PEM-format.",
+      "not_a_controller": "Enheden på denne adresse svarer ikke som en Bosch Smart Home Controller.",
+      "pairing_failed": "Parringen mislykkedes. Kontrollér systemadgangskoden, og tryk på knappen på controlleren, efter du har sendt.",
+      "tls_error": "Den sikre forbindelse til controlleren mislykkedes. Hvis du ikke har tillid til dens certifikat, så slå certifikatverificering fra.",
+      "unknown": "Uventet fejl"
+    },
+    "flow_title": "Bosch Smart Home Controller ({host})",
+    "progress": {
+      "press_button": "Tryk på knappen foran på controlleren på {host}, indtil dens lamper blinker. Venter op til to minutter."
+    },
+    "step": {
+      "certificate": {
+        "data": {
+          "certificate": "Klientcertifikat (PEM)",
+          "private_key": "Privat nøgle (PEM)"
+        },
+        "data_description": {
+          "certificate": "Begynder med -----BEGIN CERTIFICATE-----.",
+          "private_key": "Begynder med -----BEGIN PRIVATE KEY----- eller -----BEGIN RSA PRIVATE KEY-----."
+        },
+        "description": "Indsæt et klientcertifikat og dets private nøgle, som controlleren på {host} allerede accepterer, begge i PEM-format.",
+        "title": "Brug et eksisterende klientcertifikat"
+      },
+      "credentials": {
+        "description": "Home Assistant identificerer sig over for controlleren med et klientcertifikat.",
+        "menu_options": {
+          "certificate": "Brug et eksisterende klientcertifikat",
+          "pair": "Par et nyt klientcertifikat"
+        },
+        "title": "Klientcertifikat"
+      },
+      "pair": {
+        "data": {
+          "client_name": "Klientnavn",
+          "system_password": "Systemadgangskode"
+        },
+        "data_description": {
+          "client_name": "Hvordan Home Assistant vises blandt controllerens klienter.",
+          "system_password": "Adgangskoden, der blev angivet, da controlleren blev installeret. Den bruges én gang og gemmes ikke."
+        },
+        "description": "Indtast systemadgangskoden til controlleren på {host}. Når du har sendt, skal du trykke på knappen foran på controlleren, indtil dens lamper blinker.",
+        "title": "Par med controlleren"
+      },
+      "reauth_confirm": {
+        "description": "Controlleren på {host} accepterer ikke længere klientcertifikatet. Par igen, eller brug et andet certifikat.",
+        "menu_options": {
+          "certificate": "Brug et eksisterende klientcertifikat",
+          "pair": "Par et nyt klientcertifikat"
+        },
+        "title": "Klientcertifikatet er ikke accepteret"
+      },
+      "reconfigure": {
+        "data": {
+          "host": "Vært"
+        },
+        "data_description": {
+          "host": "Værtsnavn eller IP-adresse på controlleren i dit netværk."
+        },
+        "title": "Skift controllerens adresse"
+      },
+      "user": {
+        "data": {
+          "host": "Vært",
+          "verify_certificate": "Verificér controllerens certifikat"
+        },
+        "data_description": {
+          "host": "Værtsnavn eller IP-adresse på controlleren i dit netværk.",
+          "verify_certificate": "Kontrollér, at controlleren præsenterer et certifikat, der er signeret af Bosch. Slå kun fra, hvis forbindelsen mislykkes med en certifikatfejl."
+        },
+        "title": "Opret forbindelse til Bosch Smart Home Controller"
+      }
+    }
+  },
+  "device_automation": {
+    "trigger_subtype": {
+      "lower_button": "Nederste knap",
+      "lower_left_button": "Nederste venstre knap",
+      "lower_right_button": "Nederste højre knap",
+      "upper_button": "Øverste knap",
+      "upper_left_button": "Øverste venstre knap",
+      "upper_right_button": "Øverste højre knap"
+    },
+    "trigger_type": {
+      "button_long_press": "\"{subtype}\" holdt nede",
+      "button_short_press": "\"{subtype}\" trykket"
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "any_open": {
+        "name": "Dør eller vindue åbent"
+      },
+      "child_lock": {
+        "name": "Børnesikring"
+      },
+      "heat_demand": {
+        "name": "Varmebehov",
+        "state": {
+          "off": "Intet behov",
+          "on": "Opvarmer"
+        }
+      },
+      "privacy_mode": {
+        "name": "Privatlivstilstand"
+      },
+      "security_gap": {
+        "name": "Sikkerhedshul"
+      },
+      "smoke_system": {
+        "name": "Røgdetektionssystem"
+      },
+      "ventilation": {
+        "name": "Ventilation"
+      }
+    },
+    "button": {
+      "mute": {
+        "name": "Slå alarm fra"
+      },
+      "reset_energy": {
+        "name": "Nulstil energitæller"
+      },
+      "start_leakage_test": {
+        "name": "Start lækagetest"
+      },
+      "water_alarm_mute": {
+        "name": "Slå vandalarm fra"
+      }
+    },
+    "event": {
+      "alarm_incident": {
+        "name": "Alarmhændelse",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "alarm_muted": "Alarm slået fra",
+              "high_priority_alarm": "Alarm med høj prioritet",
+              "intrusion_detected": "Indbrud registreret",
+              "sabotage_detected": "Sabotage registreret",
+              "system_armed": "System aktiveret",
+              "system_disarmed": "System deaktiveret"
+            }
+          }
+        }
+      },
+      "button": {
+        "name": "Knap",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "lower_button_press_long": "Nederste knap, langt tryk",
+              "lower_button_press_short": "Nederste knap, kort tryk",
+              "lower_left_button_press_long": "Nederste venstre knap, langt tryk",
+              "lower_left_button_press_short": "Nederste venstre knap, kort tryk",
+              "lower_right_button_press_long": "Nederste højre knap, langt tryk",
+              "lower_right_button_press_short": "Nederste højre knap, kort tryk",
+              "upper_button_press_long": "Øverste knap, langt tryk",
+              "upper_button_press_short": "Øverste knap, kort tryk",
+              "upper_left_button_press_long": "Øverste venstre knap, langt tryk",
+              "upper_left_button_press_short": "Øverste venstre knap, kort tryk",
+              "upper_right_button_press_long": "Øverste højre knap, langt tryk",
+              "upper_right_button_press_short": "Øverste højre knap, kort tryk"
+            }
+          }
+        }
+      },
+      "message": {
+        "name": "Meddelelse",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "alarm": "Alarm",
+              "error": "Fejl",
+              "info": "Information",
+              "sw_update": "Softwareopdatering",
+              "warning": "Advarsel"
+            }
+          }
+        }
+      }
+    },
+    "number": {
+      "display_brightness": {
+        "name": "Skærmlysstyrke"
+      },
+      "display_on_time": {
+        "name": "Skærmens tændt-tid"
+      },
+      "led_brightness": {
+        "name": "LED-lysstyrke"
+      },
+      "temperature_offset": {
+        "name": "Temperaturkorrektion"
+      }
+    },
+    "select": {
+      "display_direction": {
+        "name": "Skærmretning",
+        "state": {
+          "normal": "Normal",
+          "reversed": "Vendt"
+        }
+      },
+      "displayed_temperature": {
+        "name": "Vist temperatur",
+        "state": {
+          "measured": "Målt",
+          "setpoint": "Måltemperatur"
+        }
+      },
+      "heater_type": {
+        "name": "Varmetype",
+        "state": {
+          "convector_active": "Aktiv konvektor",
+          "convector_passive": "Passiv konvektor",
+          "floor_heating": "Gulvvarme",
+          "floor_heating_low_energy": "Lavenergi-gulvvarme",
+          "radiator": "Radiator",
+          "volt_free_heating": "Potentialfri varme"
+        }
+      },
+      "motion_sensitivity": {
+        "name": "Bevægelsesfølsomhed",
+        "state": {
+          "high": "Høj",
+          "low": "Lav",
+          "middle": "Middel",
+          "unknown": "Ukendt"
+        }
+      },
+      "schedule": {
+        "name": "Varmeplan",
+        "state": {
+          "custom_schedule_1": "Plan 1",
+          "custom_schedule_2": "Plan 2",
+          "custom_schedule_3": "Plan 3",
+          "custom_schedule_4": "Plan 4",
+          "custom_schedule_5": "Plan 5",
+          "system_schedule": "Standardplan"
+        }
+      },
+      "smoke_sensitivity": {
+        "name": "Røgfølsomhed",
+        "state": {
+          "high": "Høj",
+          "low": "Lav",
+          "middle": "Middel"
+        }
+      },
+      "state_after_power_outage": {
+        "name": "Tilstand efter strømsvigt",
+        "state": {
+          "last_state": "Sidste tilstand",
+          "off": "Fra",
+          "on": "Til"
+        }
+      },
+      "switch_program": {
+        "name": "Koblingsprogram",
+        "state": {
+          "manual": "Manuel",
+          "schedule": "Tidsplan"
+        }
+      },
+      "terminal_type": {
+        "name": "Klemme",
+        "state": {
+          "floor_sensor_connected": "Gulvføler tilsluttet",
+          "floor_sensor_displayed": "Gulvføler vist",
+          "floor_sensor_displayed_and_used_for_regulation": "Gulvføler vist og brugt til regulering",
+          "floor_sensor_used_for_regulation": "Gulvføler brugt til regulering",
+          "not_connected": "Ikke tilsluttet",
+          "outdoor_sensor_connected": "Udeføler tilsluttet",
+          "volt_free_sensor_connected": "Potentialfri føler tilsluttet",
+          "volt_free_sensor_connected_and_used_for_operation": "Potentialfri føler brugt til drift"
+        }
+      },
+      "valve_type": {
+        "name": "Ventiltype",
+        "state": {
+          "normally_close": "Normalt lukket",
+          "normally_open": "Normalt åben"
+        }
+      },
+      "vibration_sensitivity": {
+        "name": "Vibrationsfølsomhed",
+        "state": {
+          "high": "Høj",
+          "low": "Lav",
+          "medium": "Middel",
+          "very_high": "Meget høj",
+          "very_low": "Meget lav"
+        }
+      }
+    },
+    "sensor": {
+      "active_profile": {
+        "name": "Alarmprofil",
+        "state": {
+          "full_protection": "Fuld beskyttelse",
+          "individual_protection": "Individuel beskyttelse",
+          "partial_protection": "Delvis beskyttelse"
+        }
+      },
+      "air_quality": {
+        "name": "Luftkvalitet",
+        "state": {
+          "bad": "Dårlig",
+          "good": "God",
+          "medium": "Middel"
+        }
+      },
+      "air_quality_description": {
+        "name": "Beskrivelse af luftkvalitet",
+        "state": {
+          "cold": "Koldt",
+          "cold_dry": "Koldt og tørt",
+          "cold_dry_stuffy": "Koldt, tørt og indelukket",
+          "cold_humid": "Koldt og fugtigt",
+          "cold_humid_stuffy": "Koldt, fugtigt og indelukket",
+          "cold_stuffy": "Koldt og indelukket",
+          "dry": "Tørt",
+          "dry_stuffy": "Tørt og indelukket",
+          "humid": "Fugtigt",
+          "humid_stuffy": "Fugtigt og indelukket",
+          "little_cold": "Lidt koldt",
+          "little_dry": "Lidt tørt",
+          "little_humid": "Lidt fugtigt",
+          "little_stuffy": "Lidt indelukket",
+          "little_warm": "Lidt varmt",
+          "ok": "OK",
+          "stuffy": "Indelukket",
+          "warm": "Varmt",
+          "warm_dry": "Varmt og tørt",
+          "warm_dry_stuffy": "Varmt, tørt og indelukket",
+          "warm_humid": "Varmt og fugtigt",
+          "warm_humid_stuffy": "Varmt, fugtigt og indelukket",
+          "warm_stuffy": "Varmt og indelukket"
+        }
+      },
+      "alarm_state": {
+        "name": "Alarm",
+        "state": {
+          "alarm_muted": "Alarm slået fra",
+          "alarm_off": "Ingen alarm",
+          "alarm_on": "Alarm",
+          "pre_alarm": "Prealarm"
+        }
+      },
+      "arming_time_remaining": {
+        "name": "Tid til aktivering"
+      },
+      "communication_quality": {
+        "name": "Kommunikationskvalitet",
+        "state": {
+          "bad": "Dårlig",
+          "fetching": "Henter",
+          "good": "God",
+          "normal": "Normal",
+          "not_supported": "Ikke understøttet"
+        }
+      },
+      "energy_yield": {
+        "name": "Energiudbytte"
+      },
+      "floor_temperature": {
+        "name": "Gulvtemperatur"
+      },
+      "humidity_rating": {
+        "name": "Fugtighedsvurdering",
+        "state": {
+          "bad": "Dårlig",
+          "good": "God",
+          "medium": "Middel"
+        }
+      },
+      "last_motion": {
+        "name": "Seneste bevægelse"
+      },
+      "leakage_test": {
+        "name": "Lækagetest",
+        "state": {
+          "failed": "Mislykkedes",
+          "none": "Ingen",
+          "success": "Gennemført"
+        }
+      },
+      "messages": {
+        "name": "Meddelelser"
+      },
+      "next_change": {
+        "name": "Næste temperaturændring"
+      },
+      "next_setpoint": {
+        "name": "Næste måltemperatur"
+      },
+      "open_doors": {
+        "name": "Åbne døre"
+      },
+      "open_others": {
+        "name": "Andre åbne kontakter"
+      },
+      "open_windows": {
+        "name": "Åbne vinduer"
+      },
+      "purity_rating": {
+        "name": "Vurdering af luftrenhed",
+        "state": {
+          "bad": "Dårlig",
+          "good": "God",
+          "medium": "Middel"
+        }
+      },
+      "security_gaps": {
+        "name": "Sikkerhedshuller"
+      },
+      "smoke_alarm_state": {
+        "name": "Alarm",
+        "state": {
+          "idle_off": "Ingen alarm",
+          "intrusion_alarm": "Indbrudsalarm",
+          "intrusion_alarm_off_requested": "Indbrudsalarm slukning anmodet",
+          "intrusion_alarm_on_requested": "Indbrudsalarm aktivering anmodet",
+          "mute_secondary_alarm_requested": "Slå fra anmodet",
+          "primary_alarm": "Brandalarm",
+          "secondary_alarm": "Alarm fra en anden detektor"
+        }
+      },
+      "smoke_test": {
+        "name": "Røgtest",
+        "state": {
+          "communication_test_ok": "Kommunikationstest OK",
+          "communication_test_requested": "Kommunikationstest anmodet",
+          "communication_test_sent": "Kommunikationstest sendt",
+          "none": "Ingen",
+          "smoke_test_failed": "Røgtest mislykkedes",
+          "smoke_test_ok": "Røgtest OK",
+          "smoke_test_requested": "Røgtest anmodet"
+        }
+      },
+      "temperature_rating": {
+        "name": "Temperaturvurdering",
+        "state": {
+          "bad": "Dårlig",
+          "good": "God",
+          "medium": "Middel"
+        }
+      },
+      "valve_position": {
+        "name": "Ventilposition"
+      },
+      "valve_status": {
+        "name": "Ventilstatus",
+        "state": {
+          "error": "Fejl",
+          "fix_motor_logic_in_progress": "Reparation af motorlogik i gang",
+          "fix_motor_logic_requested": "Reparation af motorlogik anmodet",
+          "fix_motor_logic_successful": "Motorlogik repareret",
+          "in_start_position": "I startposition",
+          "no_motor_error": "Motorfejl",
+          "no_valve_body_error": "Intet ventilhus",
+          "not_available": "Ikke tilgængelig",
+          "range_too_big": "Område for stort",
+          "range_too_small": "Område for lille",
+          "run_to_start_position": "Kører til startposition",
+          "start_position_requested": "Startposition anmodet",
+          "valve_adaption_in_progress": "Ventiltilpasning i gang",
+          "valve_adaption_requested": "Ventiltilpasning anmodet",
+          "valve_adaption_successful": "Ventiltilpasning gennemført",
+          "valve_too_tight": "Ventil for stram"
+        }
+      },
+      "ventilation_delay": {
+        "name": "Ventilationsforsinkelse"
+      },
+      "water_alarm": {
+        "name": "Vandalarm",
+        "state": {
+          "alarm_muted": "Slået fra",
+          "alarm_off": "Fra",
+          "water_alarm": "Vandalarm"
+        }
+      }
+    },
+    "switch": {
+      "acoustic_signal": {
+        "name": "Akustisk signal"
+      },
+      "air_purity_guardian": {
+        "name": "Luftrenhedsvagt"
+      },
+      "away_mode": {
+        "name": "Ude-tilstand"
+      },
+      "bypass": {
+        "name": "Alarmomgåelse"
+      },
+      "camera_light": {
+        "name": "Kameralys"
+      },
+      "camera_notifications": {
+        "name": "Notifikationer"
+      },
+      "child_lock": {
+        "name": "Børnesikring"
+      },
+      "decalcification_protection": {
+        "name": "Afkalkningsbeskyttelse"
+      },
+      "energy_saving_mode": {
+        "name": "Energisparetilstand"
+      },
+      "heat_surplus": {
+        "name": "Varmeoverskud"
+      },
+      "humidity_warning": {
+        "name": "Fugtighedsadvarsel"
+      },
+      "motion_light": {
+        "name": "Bevægelseslys"
+      },
+      "nightly_promise": {
+        "name": "Natløfte"
+      },
+      "pet_immunity": {
+        "name": "Kæledyrsimmunitet"
+      },
+      "pre_alarm": {
+        "name": "Prealarm"
+      },
+      "presence_simulation": {
+        "name": "Tilstedeværelsessimulering"
+      },
+      "push_notifications": {
+        "name": "Push-notifikationer"
+      },
+      "routing": {
+        "name": "Routing"
+      },
+      "silent_mode": {
+        "name": "Lydløs tilstand"
+      },
+      "summer_mode": {
+        "name": "Sommertilstand"
+      },
+      "tamper_protection": {
+        "name": "Manipulationsbeskyttelse"
+      },
+      "temperature_drop": {
+        "name": "Temperaturfald ved åbent vindue"
+      },
+      "vibration_detection": {
+        "name": "Vibrationsregistrering"
+      }
+    }
+  },
+  "exceptions": {
+    "cannot_connect": {
+      "message": "Kunne ikke oprette forbindelse til controlleren: {error}"
+    },
+    "command_failed": {
+      "message": "Controlleren udførte ikke kommandoen: {error}"
+    },
+    "command_invalid": {
+      "message": "Kommandoen understøttes ikke: {error}"
+    },
+    "end_in_the_past": {
+      "message": "Sluttidspunktet {until} ligger i fortiden."
+    },
+    "invalid_certificate": {
+      "message": "Det gemte klientcertifikat kan ikke læses."
+    },
+    "not_paired": {
+      "message": "Controlleren accepterer ikke klientcertifikatet."
+    }
+  },
+  "issues": {
+    "controller_message": {
+      "description": "Controlleren rapporterer {code} ({category}) for {device}. Når du løser dette problem, slettes meddelelsen på controlleren.",
+      "title": "Controllermeddelelse: {code}"
+    },
+    "controller_offline": {
+      "description": "Home Assistant har ikke kunnet nå controlleren {title} et stykke tid: {error}\n\nKontrollér, at den har strøm og er forbundet til netværket. Integrationen genopretter selv forbindelsen.",
+      "title": "{title} er ikke tilgængelig"
+    },
+    "device_unavailable": {
+      "description": "{device} kan ikke nås af controlleren. Kontrollér strømforsyningen eller batterierne; når du løser dette problem, slettes meddelelsen på controlleren.",
+      "title": "Enhed ikke tilgængelig: {device}"
+    },
+    "intrusion_alarm": {
+      "description": "Indbrudsregistreringssystemet udløste en alarm. Når du løser dette problem, slettes meddelelsen på controlleren.",
+      "title": "Indbrudsalarm"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "data": {
+          "verify_certificate": "Verificér controllerens certifikat"
+        },
+        "data_description": {
+          "verify_certificate": "Kontrollér, at controlleren præsenterer et certifikat, der er signeret af Bosch."
+        },
+        "title": "Indstillinger"
+      }
+    }
+  },
+  "services": {
+    "set_temporary_temperature": {
+      "description": "Holder en temperatur i et stykke tid; derefter følger rummet igen sin tidsplan.",
+      "fields": {
+        "duration": {
+          "description": "Hvor længe temperaturen skal holdes. Angiv enten en varighed eller et sluttidspunkt.",
+          "name": "Varighed"
+        },
+        "temperature": {
+          "description": "Temperatur, der skal holdes.",
+          "name": "Temperatur"
+        },
+        "until": {
+          "description": "Hvornår der skal vendes tilbage til tidsplanen. Angiv enten en varighed eller et sluttidspunkt.",
+          "name": "Indtil"
+        }
+      },
+      "name": "Angiv midlertidig temperatur"
+    }
+  }
+}

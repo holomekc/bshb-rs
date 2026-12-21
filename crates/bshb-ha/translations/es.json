@@ -1,0 +1,485 @@
+{
+  "entity": {
+    "binary_sensor": {
+      "any_open": {
+        "name": "Puerta o ventana abierta"
+      },
+      "child_lock": {
+        "name": "Bloqueo infantil"
+      },
+      "heat_demand": {
+        "name": "Demanda de calor",
+        "state": {
+          "off": "Sin demanda",
+          "on": "Calentando"
+        }
+      },
+      "privacy_mode": {
+        "name": "Modo privado"
+      },
+      "security_gap": {
+        "name": "Brecha de seguridad"
+      },
+      "smoke_system": {
+        "name": "Sistema de detección de humo"
+      },
+      "ventilation": {
+        "name": "Ventilación"
+      }
+    },
+    "button": {
+      "mute": {
+        "name": "Silenciar alarma"
+      },
+      "reset_energy": {
+        "name": "Restablecer contador de energía"
+      },
+      "start_leakage_test": {
+        "name": "Iniciar prueba de fugas"
+      },
+      "water_alarm_mute": {
+        "name": "Silenciar alarma de agua"
+      }
+    },
+    "event": {
+      "alarm_incident": {
+        "name": "Incidente de alarma",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "alarm_muted": "Alarma silenciada",
+              "high_priority_alarm": "Alarma de alta prioridad",
+              "intrusion_detected": "Intrusión detectada",
+              "sabotage_detected": "Sabotaje detectado",
+              "system_armed": "Sistema armado",
+              "system_disarmed": "Sistema desarmado"
+            }
+          }
+        }
+      },
+      "button": {
+        "name": "Botón",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "lower_button_press_long": "Botón inferior, pulsación larga",
+              "lower_button_press_short": "Botón inferior, pulsación corta",
+              "lower_left_button_press_long": "Botón inferior izquierdo, pulsación larga",
+              "lower_left_button_press_short": "Botón inferior izquierdo, pulsación corta",
+              "lower_right_button_press_long": "Botón inferior derecho, pulsación larga",
+              "lower_right_button_press_short": "Botón inferior derecho, pulsación corta",
+              "upper_button_press_long": "Botón superior, pulsación larga",
+              "upper_button_press_short": "Botón superior, pulsación corta",
+              "upper_left_button_press_long": "Botón superior izquierdo, pulsación larga",
+              "upper_left_button_press_short": "Botón superior izquierdo, pulsación corta",
+              "upper_right_button_press_long": "Botón superior derecho, pulsación larga",
+              "upper_right_button_press_short": "Botón superior derecho, pulsación corta"
+            }
+          }
+        }
+      },
+      "message": {
+        "name": "Mensaje",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "alarm": "Alarma",
+              "error": "Error",
+              "info": "Información",
+              "sw_update": "Actualización de software",
+              "warning": "Advertencia"
+            }
+          }
+        }
+      }
+    },
+    "number": {
+      "display_brightness": {
+        "name": "Brillo de la pantalla"
+      },
+      "display_on_time": {
+        "name": "Duración de la pantalla encendida"
+      },
+      "led_brightness": {
+        "name": "Brillo del LED"
+      },
+      "temperature_offset": {
+        "name": "Compensación de temperatura"
+      }
+    },
+    "select": {
+      "display_direction": {
+        "name": "Orientación de la pantalla",
+        "state": {
+          "normal": "Normal",
+          "reversed": "Invertida"
+        }
+      },
+      "displayed_temperature": {
+        "name": "Temperatura mostrada",
+        "state": {
+          "measured": "Medida",
+          "setpoint": "Consigna"
+        }
+      },
+      "heater_type": {
+        "name": "Tipo de calefactor",
+        "state": {
+          "convector_active": "Convector activo",
+          "convector_passive": "Convector pasivo",
+          "floor_heating": "Suelo radiante",
+          "floor_heating_low_energy": "Suelo radiante de bajo consumo",
+          "radiator": "Radiador",
+          "volt_free_heating": "Calefacción libre de potencial"
+        }
+      },
+      "motion_sensitivity": {
+        "name": "Sensibilidad de movimiento",
+        "state": {
+          "high": "Alta",
+          "low": "Baja",
+          "middle": "Media",
+          "unknown": "Desconocida"
+        }
+      },
+      "schedule": {
+        "name": "Programa de calefacción",
+        "state": {
+          "custom_schedule_1": "Programa 1",
+          "custom_schedule_2": "Programa 2",
+          "custom_schedule_3": "Programa 3",
+          "custom_schedule_4": "Programa 4",
+          "custom_schedule_5": "Programa 5",
+          "system_schedule": "Programa predeterminado"
+        }
+      },
+      "smoke_sensitivity": {
+        "name": "Sensibilidad al humo",
+        "state": {
+          "high": "Alta",
+          "low": "Baja",
+          "middle": "Media"
+        }
+      },
+      "state_after_power_outage": {
+        "name": "Estado tras un corte de corriente",
+        "state": {
+          "last_state": "Último estado",
+          "off": "Apagado",
+          "on": "Encendido"
+        }
+      },
+      "switch_program": {
+        "name": "Programa de conmutación",
+        "state": {
+          "manual": "Manual",
+          "schedule": "Programado"
+        }
+      },
+      "terminal_type": {
+        "name": "Terminal",
+        "state": {
+          "floor_sensor_connected": "Sensor de suelo conectado",
+          "floor_sensor_displayed": "Sensor de suelo mostrado",
+          "floor_sensor_displayed_and_used_for_regulation": "Sensor de suelo mostrado y usado para la regulación",
+          "floor_sensor_used_for_regulation": "Sensor de suelo usado para la regulación",
+          "not_connected": "No conectado",
+          "outdoor_sensor_connected": "Sensor exterior conectado",
+          "volt_free_sensor_connected": "Sensor libre de potencial conectado",
+          "volt_free_sensor_connected_and_used_for_operation": "Sensor libre de potencial usado para el funcionamiento"
+        }
+      },
+      "valve_type": {
+        "name": "Tipo de válvula",
+        "state": {
+          "normally_close": "Normalmente cerrada",
+          "normally_open": "Normalmente abierta"
+        }
+      },
+      "vibration_sensitivity": {
+        "name": "Sensibilidad a las vibraciones",
+        "state": {
+          "high": "Alta",
+          "low": "Baja",
+          "medium": "Media",
+          "very_high": "Muy alta",
+          "very_low": "Muy baja"
+        }
+      }
+    },
+    "sensor": {
+      "active_profile": {
+        "name": "Perfil de alarma",
+        "state": {
+          "full_protection": "Protección total",
+          "individual_protection": "Protección individual",
+          "partial_protection": "Protección parcial"
+        }
+      },
+      "air_quality": {
+        "name": "Calidad del aire",
+        "state": {
+          "bad": "Mala",
+          "good": "Buena",
+          "medium": "Media"
+        }
+      },
+      "air_quality_description": {
+        "name": "Descripción de la calidad del aire",
+        "state": {
+          "cold": "Frío",
+          "cold_dry": "Frío y seco",
+          "cold_dry_stuffy": "Frío, seco y cargado",
+          "cold_humid": "Frío y húmedo",
+          "cold_humid_stuffy": "Frío, húmedo y cargado",
+          "cold_stuffy": "Frío y cargado",
+          "dry": "Seco",
+          "dry_stuffy": "Seco y cargado",
+          "humid": "Húmedo",
+          "humid_stuffy": "Húmedo y cargado",
+          "little_cold": "Algo frío",
+          "little_dry": "Algo seco",
+          "little_humid": "Algo húmedo",
+          "little_stuffy": "Algo cargado",
+          "little_warm": "Algo cálido",
+          "ok": "OK",
+          "stuffy": "Cargado",
+          "warm": "Cálido",
+          "warm_dry": "Cálido y seco",
+          "warm_dry_stuffy": "Cálido, seco y cargado",
+          "warm_humid": "Cálido y húmedo",
+          "warm_humid_stuffy": "Cálido, húmedo y cargado",
+          "warm_stuffy": "Cálido y cargado"
+        }
+      },
+      "alarm_state": {
+        "name": "Alarma",
+        "state": {
+          "alarm_muted": "Alarma silenciada",
+          "alarm_off": "Sin alarma",
+          "alarm_on": "Alarma",
+          "pre_alarm": "Prealarma"
+        }
+      },
+      "arming_time_remaining": {
+        "name": "Tiempo hasta el armado"
+      },
+      "communication_quality": {
+        "name": "Calidad de la comunicación",
+        "state": {
+          "bad": "Mala",
+          "fetching": "Consultando",
+          "good": "Buena",
+          "normal": "Normal",
+          "not_supported": "No compatible"
+        }
+      },
+      "energy_yield": {
+        "name": "Producción de energía"
+      },
+      "floor_temperature": {
+        "name": "Temperatura del suelo"
+      },
+      "humidity_rating": {
+        "name": "Valoración de la humedad",
+        "state": {
+          "bad": "Mala",
+          "good": "Buena",
+          "medium": "Media"
+        }
+      },
+      "last_motion": {
+        "name": "Último movimiento"
+      },
+      "leakage_test": {
+        "name": "Prueba de fugas",
+        "state": {
+          "failed": "Fallida",
+          "none": "Ninguna",
+          "success": "Correcta"
+        }
+      },
+      "messages": {
+        "name": "Mensajes"
+      },
+      "next_change": {
+        "name": "Próximo cambio de temperatura"
+      },
+      "next_setpoint": {
+        "name": "Próxima temperatura objetivo"
+      },
+      "open_doors": {
+        "name": "Puertas abiertas"
+      },
+      "open_others": {
+        "name": "Otros contactos abiertos"
+      },
+      "open_windows": {
+        "name": "Ventanas abiertas"
+      },
+      "purity_rating": {
+        "name": "Valoración de la pureza del aire",
+        "state": {
+          "bad": "Mala",
+          "good": "Buena",
+          "medium": "Media"
+        }
+      },
+      "security_gaps": {
+        "name": "Brechas de seguridad"
+      },
+      "smoke_alarm_state": {
+        "name": "Alarma",
+        "state": {
+          "idle_off": "Sin alarma",
+          "intrusion_alarm": "Alarma de intrusión",
+          "intrusion_alarm_off_requested": "Desactivación de la alarma de intrusión solicitada",
+          "intrusion_alarm_on_requested": "Activación de la alarma de intrusión solicitada",
+          "mute_secondary_alarm_requested": "Silenciamiento solicitado",
+          "primary_alarm": "Alarma de humo",
+          "secondary_alarm": "Alarma de otro detector"
+        }
+      },
+      "smoke_test": {
+        "name": "Prueba de humo",
+        "state": {
+          "communication_test_ok": "Prueba de comunicación correcta",
+          "communication_test_requested": "Prueba de comunicación solicitada",
+          "communication_test_sent": "Prueba de comunicación enviada",
+          "none": "Ninguna",
+          "smoke_test_failed": "Prueba de humo fallida",
+          "smoke_test_ok": "Prueba de humo correcta",
+          "smoke_test_requested": "Prueba de humo solicitada"
+        }
+      },
+      "temperature_rating": {
+        "name": "Valoración de la temperatura",
+        "state": {
+          "bad": "Mala",
+          "good": "Buena",
+          "medium": "Media"
+        }
+      },
+      "valve_position": {
+        "name": "Posición de la válvula"
+      },
+      "valve_status": {
+        "name": "Estado de la válvula",
+        "state": {
+          "error": "Error",
+          "fix_motor_logic_in_progress": "Corrección de la lógica del motor en curso",
+          "fix_motor_logic_requested": "Corrección de la lógica del motor solicitada",
+          "fix_motor_logic_successful": "Lógica del motor corregida",
+          "in_start_position": "En posición inicial",
+          "no_motor_error": "Error del motor",
+          "no_valve_body_error": "Sin cuerpo de válvula",
+          "not_available": "No disponible",
+          "range_too_big": "Rango demasiado grande",
+          "range_too_small": "Rango demasiado pequeño",
+          "run_to_start_position": "Moviéndose a la posición inicial",
+          "start_position_requested": "Posición inicial solicitada",
+          "valve_adaption_in_progress": "Adaptación de la válvula en curso",
+          "valve_adaption_requested": "Adaptación de la válvula solicitada",
+          "valve_adaption_successful": "Adaptación de la válvula correcta",
+          "valve_too_tight": "Válvula demasiado apretada"
+        }
+      },
+      "ventilation_delay": {
+        "name": "Retardo de ventilación"
+      },
+      "water_alarm": {
+        "name": "Alarma de agua",
+        "state": {
+          "alarm_muted": "Silenciada",
+          "alarm_off": "Desactivada",
+          "water_alarm": "Alarma de agua"
+        }
+      }
+    },
+    "switch": {
+      "acoustic_signal": {
+        "name": "Señal acústica"
+      },
+      "air_purity_guardian": {
+        "name": "Guardián de pureza del aire"
+      },
+      "away_mode": {
+        "name": "Modo ausente"
+      },
+      "bypass": {
+        "name": "Omitir alarma"
+      },
+      "camera_light": {
+        "name": "Luz de la cámara"
+      },
+      "camera_notifications": {
+        "name": "Notificaciones"
+      },
+      "child_lock": {
+        "name": "Bloqueo infantil"
+      },
+      "decalcification_protection": {
+        "name": "Protección anticalcárea"
+      },
+      "energy_saving_mode": {
+        "name": "Modo de ahorro de energía"
+      },
+      "heat_surplus": {
+        "name": "Excedente de calor"
+      },
+      "humidity_warning": {
+        "name": "Aviso de humedad"
+      },
+      "motion_light": {
+        "name": "Luz por movimiento"
+      },
+      "nightly_promise": {
+        "name": "Promesa nocturna"
+      },
+      "pet_immunity": {
+        "name": "Inmunidad a mascotas"
+      },
+      "pre_alarm": {
+        "name": "Prealarma"
+      },
+      "presence_simulation": {
+        "name": "Simulación de presencia"
+      },
+      "push_notifications": {
+        "name": "Notificaciones push"
+      },
+      "routing": {
+        "name": "Enrutamiento"
+      },
+      "silent_mode": {
+        "name": "Modo silencioso"
+      },
+      "summer_mode": {
+        "name": "Modo verano"
+      },
+      "tamper_protection": {
+        "name": "Protección antimanipulación"
+      },
+      "temperature_drop": {
+        "name": "Bajada de temperatura con la ventana abierta"
+      },
+      "vibration_detection": {
+        "name": "Detección de vibraciones"
+      }
+    }
+  },
+  "issues": {
+    "controller_message": {
+      "description": "El controlador informa de {code} ({category}) para {device}. Al solucionar este problema se elimina el mensaje en el controlador.",
+      "title": "Mensaje del controlador: {code}"
+    },
+    "device_unavailable": {
+      "description": "El controlador no puede alcanzar {device}. Comprueba su alimentación o sus pilas; al solucionar este problema se elimina el mensaje en el controlador.",
+      "title": "Dispositivo no disponible: {device}"
+    },
+    "intrusion_alarm": {
+      "description": "El sistema de detección de intrusión ha activado una alarma. Al solucionar este problema se elimina el mensaje en el controlador.",
+      "title": "Alarma de intrusión"
+    }
+  }
+}

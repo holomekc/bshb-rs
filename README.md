@@ -44,7 +44,7 @@ integration and the bridge show the same entities with the same ids.
 - **Scenarios** as buttons, **user-defined states** as switches.
 - **Controller features**: firmware update entity, open doors and windows, messages,
   automation rules (enable and trigger), heating schedules, away mode, temperature drop.
-- **Translated names** (English, German) and **English entity ids** in every language.
+- **Translated names** (English, German, French, Dutch, Italian, Spanish, Portuguese, Polish, Czech, Slovak, Danish, Swedish, Norwegian, Finnish) and **English entity ids** in every language.
 - **Robust against new devices and firmware**: unknown devices, services and values are
   skipped, never fatal; commands only write fields the controller allows to be written.
 
@@ -124,7 +124,7 @@ Command line wins over environment, environment over the file.
 | `mqtt.bridge_info` | `BSHB_BRIDGE_INFO` | `true` | publish `<base>/bridge/info` |
 | `homeassistant.discovery` | `BSHB_DISCOVERY` | `true` | publish discovery configs |
 | `homeassistant.discovery_prefix` | `BSHB_DISCOVERY_PREFIX` | `homeassistant` | discovery prefix |
-| `homeassistant.language` | `BSHB_LANGUAGE` | `en` | entity names: `en` or `de` |
+| `homeassistant.language` | `BSHB_LANGUAGE` | `en` | entity names: `en`, `de`, `fr`, `nl`, `it`, `es`, `pt`, `pl`, `cs`, `sk`, `da`, `sv`, `nb`, `fi` |
 
 </details>
 

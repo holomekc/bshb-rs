@@ -14,7 +14,7 @@
 //! - [`system_entities`], [`SystemStates`], [`repair_issues`], [`device_triggers`]:
 //!   controller-level features beyond device services (see the
 //!   `system` module docs on [`SystemStates`] and [`system_sources`]).
-//! - `translations/en.json`, `translations/de.json`: entity names and enum states, also
+//! - `translations/<language>.json` (14 languages): entity names and enum states, also
 //!   available through [`entity_name`], [`state_label`] and [`display_name`].
 //! - [`object_id`]: language-independent (English) entity ids, carried as
 //!   [`EntityDescription::object_id`] by consumers that know the device.

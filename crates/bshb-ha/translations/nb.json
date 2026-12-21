@@ -1,0 +1,485 @@
+{
+  "entity": {
+    "binary_sensor": {
+      "any_open": {
+        "name": "Dør eller vindu åpent"
+      },
+      "child_lock": {
+        "name": "Barnesikring"
+      },
+      "heat_demand": {
+        "name": "Varmebehov",
+        "state": {
+          "off": "Ikke behov",
+          "on": "Varmer"
+        }
+      },
+      "privacy_mode": {
+        "name": "Personvernmodus"
+      },
+      "security_gap": {
+        "name": "Sikkerhetshull"
+      },
+      "smoke_system": {
+        "name": "Røykvarslingssystem"
+      },
+      "ventilation": {
+        "name": "Ventilasjon"
+      }
+    },
+    "button": {
+      "mute": {
+        "name": "Demp alarm"
+      },
+      "reset_energy": {
+        "name": "Nullstill energiteller"
+      },
+      "start_leakage_test": {
+        "name": "Start lekkasjetest"
+      },
+      "water_alarm_mute": {
+        "name": "Demp vannalarm"
+      }
+    },
+    "event": {
+      "alarm_incident": {
+        "name": "Alarmhendelse",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "alarm_muted": "Alarm dempet",
+              "high_priority_alarm": "Høyprioritetsalarm",
+              "intrusion_detected": "Innbrudd oppdaget",
+              "sabotage_detected": "Sabotasje oppdaget",
+              "system_armed": "System aktivert",
+              "system_disarmed": "System deaktivert"
+            }
+          }
+        }
+      },
+      "button": {
+        "name": "Knapp",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "lower_button_press_long": "Nedre knapp, langt trykk",
+              "lower_button_press_short": "Nedre knapp, kort trykk",
+              "lower_left_button_press_long": "Nedre venstre knapp, langt trykk",
+              "lower_left_button_press_short": "Nedre venstre knapp, kort trykk",
+              "lower_right_button_press_long": "Nedre høyre knapp, langt trykk",
+              "lower_right_button_press_short": "Nedre høyre knapp, kort trykk",
+              "upper_button_press_long": "Øvre knapp, langt trykk",
+              "upper_button_press_short": "Øvre knapp, kort trykk",
+              "upper_left_button_press_long": "Øvre venstre knapp, langt trykk",
+              "upper_left_button_press_short": "Øvre venstre knapp, kort trykk",
+              "upper_right_button_press_long": "Øvre høyre knapp, langt trykk",
+              "upper_right_button_press_short": "Øvre høyre knapp, kort trykk"
+            }
+          }
+        }
+      },
+      "message": {
+        "name": "Melding",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "alarm": "Alarm",
+              "error": "Feil",
+              "info": "Informasjon",
+              "sw_update": "Programvareoppdatering",
+              "warning": "Advarsel"
+            }
+          }
+        }
+      }
+    },
+    "number": {
+      "display_brightness": {
+        "name": "Skjermlysstyrke"
+      },
+      "display_on_time": {
+        "name": "Skjermens på-tid"
+      },
+      "led_brightness": {
+        "name": "LED-lysstyrke"
+      },
+      "temperature_offset": {
+        "name": "Temperaturjustering"
+      }
+    },
+    "select": {
+      "display_direction": {
+        "name": "Skjermretning",
+        "state": {
+          "normal": "Normal",
+          "reversed": "Reversert"
+        }
+      },
+      "displayed_temperature": {
+        "name": "Vist temperatur",
+        "state": {
+          "measured": "Målt",
+          "setpoint": "Settpunkt"
+        }
+      },
+      "heater_type": {
+        "name": "Varmetype",
+        "state": {
+          "convector_active": "Aktiv konvektor",
+          "convector_passive": "Passiv konvektor",
+          "floor_heating": "Gulvvarme",
+          "floor_heating_low_energy": "Lavenergi gulvvarme",
+          "radiator": "Radiator",
+          "volt_free_heating": "Potensialfri varme"
+        }
+      },
+      "motion_sensitivity": {
+        "name": "Bevegelsesfølsomhet",
+        "state": {
+          "high": "Høy",
+          "low": "Lav",
+          "middle": "Middels",
+          "unknown": "Ukjent"
+        }
+      },
+      "schedule": {
+        "name": "Varmeplan",
+        "state": {
+          "custom_schedule_1": "Plan 1",
+          "custom_schedule_2": "Plan 2",
+          "custom_schedule_3": "Plan 3",
+          "custom_schedule_4": "Plan 4",
+          "custom_schedule_5": "Plan 5",
+          "system_schedule": "Standardplan"
+        }
+      },
+      "smoke_sensitivity": {
+        "name": "Røykfølsomhet",
+        "state": {
+          "high": "Høy",
+          "low": "Lav",
+          "middle": "Middels"
+        }
+      },
+      "state_after_power_outage": {
+        "name": "Tilstand etter strømbrudd",
+        "state": {
+          "last_state": "Siste tilstand",
+          "off": "Av",
+          "on": "På"
+        }
+      },
+      "switch_program": {
+        "name": "Bryterprogram",
+        "state": {
+          "manual": "Manuell",
+          "schedule": "Plan"
+        }
+      },
+      "terminal_type": {
+        "name": "Terminal",
+        "state": {
+          "floor_sensor_connected": "Gulvføler tilkoblet",
+          "floor_sensor_displayed": "Gulvføler vises",
+          "floor_sensor_displayed_and_used_for_regulation": "Gulvføler vises og brukes til regulering",
+          "floor_sensor_used_for_regulation": "Gulvføler brukes til regulering",
+          "not_connected": "Ikke tilkoblet",
+          "outdoor_sensor_connected": "Utendørsføler tilkoblet",
+          "volt_free_sensor_connected": "Potensialfri føler tilkoblet",
+          "volt_free_sensor_connected_and_used_for_operation": "Potensialfri føler brukes til drift"
+        }
+      },
+      "valve_type": {
+        "name": "Ventiltype",
+        "state": {
+          "normally_close": "Normalt lukket",
+          "normally_open": "Normalt åpen"
+        }
+      },
+      "vibration_sensitivity": {
+        "name": "Vibrasjonsfølsomhet",
+        "state": {
+          "high": "Høy",
+          "low": "Lav",
+          "medium": "Middels",
+          "very_high": "Svært høy",
+          "very_low": "Svært lav"
+        }
+      }
+    },
+    "sensor": {
+      "active_profile": {
+        "name": "Alarmprofil",
+        "state": {
+          "full_protection": "Full beskyttelse",
+          "individual_protection": "Individuell beskyttelse",
+          "partial_protection": "Delvis beskyttelse"
+        }
+      },
+      "air_quality": {
+        "name": "Luftkvalitet",
+        "state": {
+          "bad": "Dårlig",
+          "good": "God",
+          "medium": "Middels"
+        }
+      },
+      "air_quality_description": {
+        "name": "Beskrivelse av luftkvalitet",
+        "state": {
+          "cold": "Kaldt",
+          "cold_dry": "Kaldt og tørt",
+          "cold_dry_stuffy": "Kaldt, tørt og dårlig luft",
+          "cold_humid": "Kaldt og fuktig",
+          "cold_humid_stuffy": "Kaldt, fuktig og dårlig luft",
+          "cold_stuffy": "Kaldt og dårlig luft",
+          "dry": "Tørt",
+          "dry_stuffy": "Tørt og dårlig luft",
+          "humid": "Fuktig",
+          "humid_stuffy": "Fuktig og dårlig luft",
+          "little_cold": "Litt kaldt",
+          "little_dry": "Litt tørt",
+          "little_humid": "Litt fuktig",
+          "little_stuffy": "Litt dårlig luft",
+          "little_warm": "Litt varmt",
+          "ok": "OK",
+          "stuffy": "Dårlig luft",
+          "warm": "Varmt",
+          "warm_dry": "Varmt og tørt",
+          "warm_dry_stuffy": "Varmt, tørt og dårlig luft",
+          "warm_humid": "Varmt og fuktig",
+          "warm_humid_stuffy": "Varmt, fuktig og dårlig luft",
+          "warm_stuffy": "Varmt og dårlig luft"
+        }
+      },
+      "alarm_state": {
+        "name": "Alarm",
+        "state": {
+          "alarm_muted": "Alarm dempet",
+          "alarm_off": "Ingen alarm",
+          "alarm_on": "Alarm",
+          "pre_alarm": "Foralarm"
+        }
+      },
+      "arming_time_remaining": {
+        "name": "Tid til aktivering"
+      },
+      "communication_quality": {
+        "name": "Kommunikasjonskvalitet",
+        "state": {
+          "bad": "Dårlig",
+          "fetching": "Henter",
+          "good": "God",
+          "normal": "Normal",
+          "not_supported": "Støttes ikke"
+        }
+      },
+      "energy_yield": {
+        "name": "Energiutbytte"
+      },
+      "floor_temperature": {
+        "name": "Gulvtemperatur"
+      },
+      "humidity_rating": {
+        "name": "Luftfuktighetsvurdering",
+        "state": {
+          "bad": "Dårlig",
+          "good": "God",
+          "medium": "Middels"
+        }
+      },
+      "last_motion": {
+        "name": "Siste bevegelse"
+      },
+      "leakage_test": {
+        "name": "Lekkasjetest",
+        "state": {
+          "failed": "Mislyktes",
+          "none": "Ingen",
+          "success": "Vellykket"
+        }
+      },
+      "messages": {
+        "name": "Meldinger"
+      },
+      "next_change": {
+        "name": "Neste temperaturendring"
+      },
+      "next_setpoint": {
+        "name": "Neste måltemperatur"
+      },
+      "open_doors": {
+        "name": "Åpne dører"
+      },
+      "open_others": {
+        "name": "Andre åpne kontakter"
+      },
+      "open_windows": {
+        "name": "Åpne vinduer"
+      },
+      "purity_rating": {
+        "name": "Vurdering av luftrenhet",
+        "state": {
+          "bad": "Dårlig",
+          "good": "God",
+          "medium": "Middels"
+        }
+      },
+      "security_gaps": {
+        "name": "Sikkerhetshull"
+      },
+      "smoke_alarm_state": {
+        "name": "Alarm",
+        "state": {
+          "idle_off": "Ingen alarm",
+          "intrusion_alarm": "Innbruddsalarm",
+          "intrusion_alarm_off_requested": "Avslåing av innbruddsalarm forespurt",
+          "intrusion_alarm_on_requested": "Påslåing av innbruddsalarm forespurt",
+          "mute_secondary_alarm_requested": "Demping forespurt",
+          "primary_alarm": "Røykalarm",
+          "secondary_alarm": "Alarm fra en annen detektor"
+        }
+      },
+      "smoke_test": {
+        "name": "Røyktest",
+        "state": {
+          "communication_test_ok": "Kommunikasjonstest OK",
+          "communication_test_requested": "Kommunikasjonstest forespurt",
+          "communication_test_sent": "Kommunikasjonstest sendt",
+          "none": "Ingen",
+          "smoke_test_failed": "Røyktest mislyktes",
+          "smoke_test_ok": "Røyktest OK",
+          "smoke_test_requested": "Røyktest forespurt"
+        }
+      },
+      "temperature_rating": {
+        "name": "Temperaturvurdering",
+        "state": {
+          "bad": "Dårlig",
+          "good": "God",
+          "medium": "Middels"
+        }
+      },
+      "valve_position": {
+        "name": "Ventilposisjon"
+      },
+      "valve_status": {
+        "name": "Ventilstatus",
+        "state": {
+          "error": "Feil",
+          "fix_motor_logic_in_progress": "Reparasjon av motorlogikk pågår",
+          "fix_motor_logic_requested": "Reparasjon av motorlogikk forespurt",
+          "fix_motor_logic_successful": "Motorlogikk reparert",
+          "in_start_position": "I startposisjon",
+          "no_motor_error": "Motorfeil",
+          "no_valve_body_error": "Ingen ventilhus",
+          "not_available": "Ikke tilgjengelig",
+          "range_too_big": "Området er for stort",
+          "range_too_small": "Området er for lite",
+          "run_to_start_position": "Går til startposisjon",
+          "start_position_requested": "Startposisjon forespurt",
+          "valve_adaption_in_progress": "Ventiltilpasning pågår",
+          "valve_adaption_requested": "Ventiltilpasning forespurt",
+          "valve_adaption_successful": "Ventiltilpasning vellykket",
+          "valve_too_tight": "Ventilen sitter for stramt"
+        }
+      },
+      "ventilation_delay": {
+        "name": "Ventilasjonsforsinkelse"
+      },
+      "water_alarm": {
+        "name": "Vannalarm",
+        "state": {
+          "alarm_muted": "Dempet",
+          "alarm_off": "Av",
+          "water_alarm": "Vannalarm"
+        }
+      }
+    },
+    "switch": {
+      "acoustic_signal": {
+        "name": "Lydsignal"
+      },
+      "air_purity_guardian": {
+        "name": "Luftrenhetsvakt"
+      },
+      "away_mode": {
+        "name": "Bortemodus"
+      },
+      "bypass": {
+        "name": "Alarmbypass"
+      },
+      "camera_light": {
+        "name": "Kameralys"
+      },
+      "camera_notifications": {
+        "name": "Varsler"
+      },
+      "child_lock": {
+        "name": "Barnesikring"
+      },
+      "decalcification_protection": {
+        "name": "Avkalkingsbeskyttelse"
+      },
+      "energy_saving_mode": {
+        "name": "Strømsparingsmodus"
+      },
+      "heat_surplus": {
+        "name": "Varmeoverskudd"
+      },
+      "humidity_warning": {
+        "name": "Fuktighetsvarsel"
+      },
+      "motion_light": {
+        "name": "Bevegelseslys"
+      },
+      "nightly_promise": {
+        "name": "Nattløfte"
+      },
+      "pet_immunity": {
+        "name": "Kjæledyrimmunitet"
+      },
+      "pre_alarm": {
+        "name": "Foralarm"
+      },
+      "presence_simulation": {
+        "name": "Tilstedeværelsessimulering"
+      },
+      "push_notifications": {
+        "name": "Push-varsler"
+      },
+      "routing": {
+        "name": "Ruting"
+      },
+      "silent_mode": {
+        "name": "Stille modus"
+      },
+      "summer_mode": {
+        "name": "Sommermodus"
+      },
+      "tamper_protection": {
+        "name": "Sabotasjebeskyttelse"
+      },
+      "temperature_drop": {
+        "name": "Temperaturfall ved åpent vindu"
+      },
+      "vibration_detection": {
+        "name": "Vibrasjonsdeteksjon"
+      }
+    }
+  },
+  "issues": {
+    "controller_message": {
+      "description": "Kontrolleren rapporterer {code} ({category}) for {device}. Når du løser dette problemet, slettes meldingen på kontrolleren.",
+      "title": "Melding fra kontrolleren: {code}"
+    },
+    "device_unavailable": {
+      "description": "{device} kan ikke nås av kontrolleren. Kontroller strømforsyningen eller batteriene. Når du løser dette problemet, slettes meldingen på kontrolleren.",
+      "title": "Enhet utilgjengelig: {device}"
+    },
+    "intrusion_alarm": {
+      "description": "Innbruddsvarslingssystemet har utløst en alarm. Når du løser dette problemet, slettes meldingen på kontrolleren.",
+      "title": "Innbruddsalarm"
+    }
+  }
+}

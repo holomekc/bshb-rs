@@ -152,7 +152,7 @@ pub struct Overrides {
     pub discovery: Option<bool>,
     #[arg(long, env = "BSHB_DISCOVERY_PREFIX", global = true)]
     pub discovery_prefix: Option<String>,
-    /// Language of entity names (en, de).
+    /// Language of entity names (en, de, fr, nl, it, es, pt, pl, cs, sk, da, sv, nb, fi).
     #[arg(long, env = "BSHB_LANGUAGE", global = true)]
     pub language: Option<Language>,
     /// Log filter, e.g. `info` or `bshb_mqtt=debug,info` (`RUST_LOG` takes precedence).

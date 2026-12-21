@@ -1,0 +1,485 @@
+{
+  "entity": {
+    "binary_sensor": {
+      "any_open": {
+        "name": "Ovi tai ikkuna auki"
+      },
+      "child_lock": {
+        "name": "Lapsilukko"
+      },
+      "heat_demand": {
+        "name": "Lämmöntarve",
+        "state": {
+          "off": "Ei tarvetta",
+          "on": "Lämmittää"
+        }
+      },
+      "privacy_mode": {
+        "name": "Yksityisyystila"
+      },
+      "security_gap": {
+        "name": "Turvallisuusaukko"
+      },
+      "smoke_system": {
+        "name": "Savuhälytinjärjestelmä"
+      },
+      "ventilation": {
+        "name": "Ilmanvaihto"
+      }
+    },
+    "button": {
+      "mute": {
+        "name": "Mykistä hälytys"
+      },
+      "reset_energy": {
+        "name": "Nollaa energialaskuri"
+      },
+      "start_leakage_test": {
+        "name": "Käynnistä vuototesti"
+      },
+      "water_alarm_mute": {
+        "name": "Mykistä vesihälytys"
+      }
+    },
+    "event": {
+      "alarm_incident": {
+        "name": "Hälytystapahtuma",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "alarm_muted": "Hälytys mykistetty",
+              "high_priority_alarm": "Kiireellinen hälytys",
+              "intrusion_detected": "Tunkeutuminen havaittu",
+              "sabotage_detected": "Sabotaasi havaittu",
+              "system_armed": "Järjestelmä viritetty",
+              "system_disarmed": "Järjestelmä pois viritetty"
+            }
+          }
+        }
+      },
+      "button": {
+        "name": "Painike",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "lower_button_press_long": "Alapainike, pitkä painallus",
+              "lower_button_press_short": "Alapainike, lyhyt painallus",
+              "lower_left_button_press_long": "Vasen alapainike, pitkä painallus",
+              "lower_left_button_press_short": "Vasen alapainike, lyhyt painallus",
+              "lower_right_button_press_long": "Oikea alapainike, pitkä painallus",
+              "lower_right_button_press_short": "Oikea alapainike, lyhyt painallus",
+              "upper_button_press_long": "Yläpainike, pitkä painallus",
+              "upper_button_press_short": "Yläpainike, lyhyt painallus",
+              "upper_left_button_press_long": "Vasen yläpainike, pitkä painallus",
+              "upper_left_button_press_short": "Vasen yläpainike, lyhyt painallus",
+              "upper_right_button_press_long": "Oikea yläpainike, pitkä painallus",
+              "upper_right_button_press_short": "Oikea yläpainike, lyhyt painallus"
+            }
+          }
+        }
+      },
+      "message": {
+        "name": "Viesti",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "alarm": "Hälytys",
+              "error": "Virhe",
+              "info": "Tiedot",
+              "sw_update": "Ohjelmistopäivitys",
+              "warning": "Varoitus"
+            }
+          }
+        }
+      }
+    },
+    "number": {
+      "display_brightness": {
+        "name": "Näytön kirkkaus"
+      },
+      "display_on_time": {
+        "name": "Näytön päälläoloaika"
+      },
+      "led_brightness": {
+        "name": "LED-kirkkaus"
+      },
+      "temperature_offset": {
+        "name": "Lämpötilakorjaus"
+      }
+    },
+    "select": {
+      "display_direction": {
+        "name": "Näytön suunta",
+        "state": {
+          "normal": "Normaali",
+          "reversed": "Käänteinen"
+        }
+      },
+      "displayed_temperature": {
+        "name": "Näytettävä lämpötila",
+        "state": {
+          "measured": "Mitattu",
+          "setpoint": "Asetusarvo"
+        }
+      },
+      "heater_type": {
+        "name": "Lämmittimen tyyppi",
+        "state": {
+          "convector_active": "Aktiivinen konvektori",
+          "convector_passive": "Passiivinen konvektori",
+          "floor_heating": "Lattialämmitys",
+          "floor_heating_low_energy": "Matalaenerginen lattialämmitys",
+          "radiator": "Patteri",
+          "volt_free_heating": "Potentiaalivapaa lämmitys"
+        }
+      },
+      "motion_sensitivity": {
+        "name": "Liikeherkkyys",
+        "state": {
+          "high": "Korkea",
+          "low": "Matala",
+          "middle": "Keskitaso",
+          "unknown": "Tuntematon"
+        }
+      },
+      "schedule": {
+        "name": "Lämmitysohjelma",
+        "state": {
+          "custom_schedule_1": "Ohjelma 1",
+          "custom_schedule_2": "Ohjelma 2",
+          "custom_schedule_3": "Ohjelma 3",
+          "custom_schedule_4": "Ohjelma 4",
+          "custom_schedule_5": "Ohjelma 5",
+          "system_schedule": "Oletusohjelma"
+        }
+      },
+      "smoke_sensitivity": {
+        "name": "Savuherkkyys",
+        "state": {
+          "high": "Korkea",
+          "low": "Matala",
+          "middle": "Keskitaso"
+        }
+      },
+      "state_after_power_outage": {
+        "name": "Tila sähkökatkon jälkeen",
+        "state": {
+          "last_state": "Viimeisin tila",
+          "off": "Pois",
+          "on": "Päällä"
+        }
+      },
+      "switch_program": {
+        "name": "Kytkentäohjelma",
+        "state": {
+          "manual": "Manuaalinen",
+          "schedule": "Ohjelma"
+        }
+      },
+      "terminal_type": {
+        "name": "Liitin",
+        "state": {
+          "floor_sensor_connected": "Lattiaanturi liitetty",
+          "floor_sensor_displayed": "Lattiaanturi näytetään",
+          "floor_sensor_displayed_and_used_for_regulation": "Lattiaanturi näytetään ja sitä käytetään säätöön",
+          "floor_sensor_used_for_regulation": "Lattiaanturia käytetään säätöön",
+          "not_connected": "Ei liitetty",
+          "outdoor_sensor_connected": "Ulkoanturi liitetty",
+          "volt_free_sensor_connected": "Potentiaalivapaa anturi liitetty",
+          "volt_free_sensor_connected_and_used_for_operation": "Potentiaalivapaata anturia käytetään toimintaan"
+        }
+      },
+      "valve_type": {
+        "name": "Venttiilin tyyppi",
+        "state": {
+          "normally_close": "Normaalisti kiinni",
+          "normally_open": "Normaalisti auki"
+        }
+      },
+      "vibration_sensitivity": {
+        "name": "Tärinäherkkyys",
+        "state": {
+          "high": "Korkea",
+          "low": "Matala",
+          "medium": "Keskitaso",
+          "very_high": "Erittäin korkea",
+          "very_low": "Erittäin matala"
+        }
+      }
+    },
+    "sensor": {
+      "active_profile": {
+        "name": "Hälytysprofiili",
+        "state": {
+          "full_protection": "Täysi suojaus",
+          "individual_protection": "Yksilöllinen suojaus",
+          "partial_protection": "Osittainen suojaus"
+        }
+      },
+      "air_quality": {
+        "name": "Ilmanlaatu",
+        "state": {
+          "bad": "Huono",
+          "good": "Hyvä",
+          "medium": "Keskitaso"
+        }
+      },
+      "air_quality_description": {
+        "name": "Ilmanlaadun kuvaus",
+        "state": {
+          "cold": "Kylmä",
+          "cold_dry": "Kylmä ja kuiva",
+          "cold_dry_stuffy": "Kylmä, kuiva ja tunkkainen",
+          "cold_humid": "Kylmä ja kostea",
+          "cold_humid_stuffy": "Kylmä, kostea ja tunkkainen",
+          "cold_stuffy": "Kylmä ja tunkkainen",
+          "dry": "Kuiva",
+          "dry_stuffy": "Kuiva ja tunkkainen",
+          "humid": "Kostea",
+          "humid_stuffy": "Kostea ja tunkkainen",
+          "little_cold": "Hieman kylmä",
+          "little_dry": "Hieman kuiva",
+          "little_humid": "Hieman kostea",
+          "little_stuffy": "Hieman tunkkainen",
+          "little_warm": "Hieman lämmin",
+          "ok": "OK",
+          "stuffy": "Tunkkainen",
+          "warm": "Lämmin",
+          "warm_dry": "Lämmin ja kuiva",
+          "warm_dry_stuffy": "Lämmin, kuiva ja tunkkainen",
+          "warm_humid": "Lämmin ja kostea",
+          "warm_humid_stuffy": "Lämmin, kostea ja tunkkainen",
+          "warm_stuffy": "Lämmin ja tunkkainen"
+        }
+      },
+      "alarm_state": {
+        "name": "Hälytys",
+        "state": {
+          "alarm_muted": "Hälytys mykistetty",
+          "alarm_off": "Ei hälytystä",
+          "alarm_on": "Hälytys",
+          "pre_alarm": "Esihälytys"
+        }
+      },
+      "arming_time_remaining": {
+        "name": "Aika viritykseen"
+      },
+      "communication_quality": {
+        "name": "Yhteyden laatu",
+        "state": {
+          "bad": "Huono",
+          "fetching": "Haetaan",
+          "good": "Hyvä",
+          "normal": "Normaali",
+          "not_supported": "Ei tuettu"
+        }
+      },
+      "energy_yield": {
+        "name": "Energiantuotto"
+      },
+      "floor_temperature": {
+        "name": "Lattian lämpötila"
+      },
+      "humidity_rating": {
+        "name": "Kosteusarvio",
+        "state": {
+          "bad": "Huono",
+          "good": "Hyvä",
+          "medium": "Keskitaso"
+        }
+      },
+      "last_motion": {
+        "name": "Viimeisin liike"
+      },
+      "leakage_test": {
+        "name": "Vuototesti",
+        "state": {
+          "failed": "Epäonnistui",
+          "none": "Ei mitään",
+          "success": "Onnistui"
+        }
+      },
+      "messages": {
+        "name": "Viestit"
+      },
+      "next_change": {
+        "name": "Seuraava lämpötilan muutos"
+      },
+      "next_setpoint": {
+        "name": "Seuraava tavoitelämpötila"
+      },
+      "open_doors": {
+        "name": "Avoimet ovet"
+      },
+      "open_others": {
+        "name": "Muut avoimet kontaktit"
+      },
+      "open_windows": {
+        "name": "Avoimet ikkunat"
+      },
+      "purity_rating": {
+        "name": "Ilman puhtauden arvio",
+        "state": {
+          "bad": "Huono",
+          "good": "Hyvä",
+          "medium": "Keskitaso"
+        }
+      },
+      "security_gaps": {
+        "name": "Turvallisuusaukot"
+      },
+      "smoke_alarm_state": {
+        "name": "Hälytys",
+        "state": {
+          "idle_off": "Ei hälytystä",
+          "intrusion_alarm": "Murtohälytys",
+          "intrusion_alarm_off_requested": "Murtohälytyksen sammutus pyydetty",
+          "intrusion_alarm_on_requested": "Murtohälytyksen käynnistys pyydetty",
+          "mute_secondary_alarm_requested": "Mykistys pyydetty",
+          "primary_alarm": "Savuhälytys",
+          "secondary_alarm": "Hälytys toiselta ilmaisimelta"
+        }
+      },
+      "smoke_test": {
+        "name": "Savutesti",
+        "state": {
+          "communication_test_ok": "Yhteystesti OK",
+          "communication_test_requested": "Yhteystesti pyydetty",
+          "communication_test_sent": "Yhteystesti lähetetty",
+          "none": "Ei mitään",
+          "smoke_test_failed": "Savutesti epäonnistui",
+          "smoke_test_ok": "Savutesti OK",
+          "smoke_test_requested": "Savutesti pyydetty"
+        }
+      },
+      "temperature_rating": {
+        "name": "Lämpötila-arvio",
+        "state": {
+          "bad": "Huono",
+          "good": "Hyvä",
+          "medium": "Keskitaso"
+        }
+      },
+      "valve_position": {
+        "name": "Venttiilin asento"
+      },
+      "valve_status": {
+        "name": "Venttiilin tila",
+        "state": {
+          "error": "Virhe",
+          "fix_motor_logic_in_progress": "Moottorilogiikan korjaus käynnissä",
+          "fix_motor_logic_requested": "Moottorilogiikan korjausta pyydetty",
+          "fix_motor_logic_successful": "Moottorilogiikka korjattu",
+          "in_start_position": "Alkuasennossa",
+          "no_motor_error": "Moottorivirhe",
+          "no_valve_body_error": "Ei venttiilin runkoa",
+          "not_available": "Ei saatavilla",
+          "range_too_big": "Alue liian suuri",
+          "range_too_small": "Alue liian pieni",
+          "run_to_start_position": "Siirtyy alkuasentoon",
+          "start_position_requested": "Alkuasentoa pyydetty",
+          "valve_adaption_in_progress": "Venttiilin mukautus käynnissä",
+          "valve_adaption_requested": "Venttiilin mukautusta pyydetty",
+          "valve_adaption_successful": "Venttiilin mukautus onnistui",
+          "valve_too_tight": "Venttiili liian tiukka"
+        }
+      },
+      "ventilation_delay": {
+        "name": "Ilmanvaihdon viive"
+      },
+      "water_alarm": {
+        "name": "Vesihälytys",
+        "state": {
+          "alarm_muted": "Mykistetty",
+          "alarm_off": "Pois",
+          "water_alarm": "Vesihälytys"
+        }
+      }
+    },
+    "switch": {
+      "acoustic_signal": {
+        "name": "Äänimerkki"
+      },
+      "air_purity_guardian": {
+        "name": "Ilmanpuhtauden vahti"
+      },
+      "away_mode": {
+        "name": "Poissaolotila"
+      },
+      "bypass": {
+        "name": "Hälytyksen ohitus"
+      },
+      "camera_light": {
+        "name": "Kameran valo"
+      },
+      "camera_notifications": {
+        "name": "Ilmoitukset"
+      },
+      "child_lock": {
+        "name": "Lapsilukko"
+      },
+      "decalcification_protection": {
+        "name": "Kalkinpoistosuoja"
+      },
+      "energy_saving_mode": {
+        "name": "Energiansäästötila"
+      },
+      "heat_surplus": {
+        "name": "Lämpöylijäämä"
+      },
+      "humidity_warning": {
+        "name": "Kosteusvaroitus"
+      },
+      "motion_light": {
+        "name": "Liikevalo"
+      },
+      "nightly_promise": {
+        "name": "Yölupaus"
+      },
+      "pet_immunity": {
+        "name": "Lemmikkien huomiotta jättö"
+      },
+      "pre_alarm": {
+        "name": "Esihälytys"
+      },
+      "presence_simulation": {
+        "name": "Läsnäolosimulaatio"
+      },
+      "push_notifications": {
+        "name": "Push-ilmoitukset"
+      },
+      "routing": {
+        "name": "Reititys"
+      },
+      "silent_mode": {
+        "name": "Hiljainen tila"
+      },
+      "summer_mode": {
+        "name": "Kesätila"
+      },
+      "tamper_protection": {
+        "name": "Peukalointisuoja"
+      },
+      "temperature_drop": {
+        "name": "Lämpötilan lasku ikkunan ollessa auki"
+      },
+      "vibration_detection": {
+        "name": "Tärinän tunnistus"
+      }
+    }
+  },
+  "issues": {
+    "controller_message": {
+      "description": "Ohjain ilmoittaa {code} ({category}) laitteelle {device}. Ongelman korjaaminen poistaa viestin ohjaimesta.",
+      "title": "Ohjaimen viesti: {code}"
+    },
+    "device_unavailable": {
+      "description": "Ohjain ei tavoita laitetta {device}. Tarkista virransyöttö tai paristot. Ongelman korjaaminen poistaa viestin ohjaimesta.",
+      "title": "Laite ei saatavilla: {device}"
+    },
+    "intrusion_alarm": {
+      "description": "Murtohälytysjärjestelmä antoi hälytyksen. Ongelman korjaaminen poistaa viestin ohjaimesta.",
+      "title": "Murtohälytys"
+    }
+  }
+}

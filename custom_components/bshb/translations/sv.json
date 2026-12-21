@@ -1,0 +1,644 @@
+{
+  "config": {
+    "abort": {
+      "already_configured": "Den här styrenheten är redan konfigurerad.",
+      "already_in_progress": "Den här styrenheten konfigureras redan.",
+      "cannot_connect": "Det gick inte att ansluta till den upptäckta styrenheten.",
+      "not_a_controller": "Den upptäckta enheten är ingen Bosch Smart Home Controller.",
+      "reauth_successful": "Styrenheten godkänner det nya klientcertifikatet.",
+      "reconfigure_successful": "Den nya adressen fungerar.",
+      "tls_error": "Den säkra anslutningen till den upptäckta styrenheten misslyckades.",
+      "unknown": "Oväntat fel",
+      "wrong_controller": "En annan styrenhet svarar på den här adressen."
+    },
+    "error": {
+      "cannot_connect": "Det gick inte att ansluta till styrenheten. Kontrollera värden.",
+      "certificate_not_accepted": "Styrenheten godkänner inte det här klientcertifikatet.",
+      "invalid_certificate": "Certifikatet eller den privata nyckeln kan inte läsas. Klistra in båda i PEM-format.",
+      "not_a_controller": "Enheten på den här adressen svarar inte som en Bosch Smart Home Controller.",
+      "pairing_failed": "Parkopplingen misslyckades. Kontrollera systemlösenordet och tryck på knappen på styrenheten efter att du har skickat in.",
+      "tls_error": "Den säkra anslutningen till styrenheten misslyckades. Om dess certifikat inte är betrott, stäng av certifikatverifieringen.",
+      "unknown": "Oväntat fel"
+    },
+    "flow_title": "Bosch Smart Home Controller ({host})",
+    "progress": {
+      "press_button": "Tryck på knappen på framsidan av styrenheten på {host} tills lamporna blinkar. Väntar i upp till två minuter."
+    },
+    "step": {
+      "certificate": {
+        "data": {
+          "certificate": "Klientcertifikat (PEM)",
+          "private_key": "Privat nyckel (PEM)"
+        },
+        "data_description": {
+          "certificate": "Börjar med -----BEGIN CERTIFICATE-----.",
+          "private_key": "Börjar med -----BEGIN PRIVATE KEY----- eller -----BEGIN RSA PRIVATE KEY-----."
+        },
+        "description": "Klistra in ett klientcertifikat och dess privata nyckel som styrenheten på {host} redan godkänner, båda i PEM-format.",
+        "title": "Använd ett befintligt klientcertifikat"
+      },
+      "credentials": {
+        "description": "Home Assistant identifierar sig mot styrenheten med ett klientcertifikat.",
+        "menu_options": {
+          "certificate": "Använd ett befintligt klientcertifikat",
+          "pair": "Parkoppla ett nytt klientcertifikat"
+        },
+        "title": "Klientcertifikat"
+      },
+      "pair": {
+        "data": {
+          "client_name": "Klientnamn",
+          "system_password": "Systemlösenord"
+        },
+        "data_description": {
+          "client_name": "Hur Home Assistant visas bland styrenhetens klienter.",
+          "system_password": "Lösenordet som angavs när styrenheten installerades. Det används en gång och sparas inte."
+        },
+        "description": "Ange systemlösenordet för styrenheten på {host}. När du har skickat in trycker du på knappen på framsidan av styrenheten tills lamporna blinkar.",
+        "title": "Parkoppla med styrenheten"
+      },
+      "reauth_confirm": {
+        "description": "Styrenheten på {host} godkänner inte längre klientcertifikatet. Parkoppla igen eller använd ett annat certifikat.",
+        "menu_options": {
+          "certificate": "Använd ett befintligt klientcertifikat",
+          "pair": "Parkoppla ett nytt klientcertifikat"
+        },
+        "title": "Klientcertifikatet godkänns inte"
+      },
+      "reconfigure": {
+        "data": {
+          "host": "Värd"
+        },
+        "data_description": {
+          "host": "Värdnamn eller IP-adress för styrenheten i ditt nätverk."
+        },
+        "title": "Ändra styrenhetens adress"
+      },
+      "user": {
+        "data": {
+          "host": "Värd",
+          "verify_certificate": "Verifiera styrenhetens certifikat"
+        },
+        "data_description": {
+          "host": "Värdnamn eller IP-adress för styrenheten i ditt nätverk.",
+          "verify_certificate": "Kontrollera att styrenheten visar ett certifikat signerat av Bosch. Stäng bara av om anslutningen misslyckas med ett certifikatfel."
+        },
+        "title": "Anslut till Bosch Smart Home Controller"
+      }
+    }
+  },
+  "device_automation": {
+    "trigger_subtype": {
+      "lower_button": "Nedre knappen",
+      "lower_left_button": "Nedre vänstra knappen",
+      "lower_right_button": "Nedre högra knappen",
+      "upper_button": "Övre knappen",
+      "upper_left_button": "Övre vänstra knappen",
+      "upper_right_button": "Övre högra knappen"
+    },
+    "trigger_type": {
+      "button_long_press": "\"{subtype}\" hålls nedtryckt",
+      "button_short_press": "\"{subtype}\" trycks"
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "any_open": {
+        "name": "Dörr eller fönster öppet"
+      },
+      "child_lock": {
+        "name": "Barnlås"
+      },
+      "heat_demand": {
+        "name": "Värmebehov",
+        "state": {
+          "off": "Inget behov",
+          "on": "Värmer"
+        }
+      },
+      "privacy_mode": {
+        "name": "Sekretessläge"
+      },
+      "security_gap": {
+        "name": "Säkerhetslucka"
+      },
+      "smoke_system": {
+        "name": "Rökdetekteringssystem"
+      },
+      "ventilation": {
+        "name": "Ventilation"
+      }
+    },
+    "button": {
+      "mute": {
+        "name": "Tysta larm"
+      },
+      "reset_energy": {
+        "name": "Nollställ energiräknare"
+      },
+      "start_leakage_test": {
+        "name": "Starta läckagetest"
+      },
+      "water_alarm_mute": {
+        "name": "Tysta vattenlarm"
+      }
+    },
+    "event": {
+      "alarm_incident": {
+        "name": "Larmhändelse",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "alarm_muted": "Larm tystat",
+              "high_priority_alarm": "Högprioriterat larm",
+              "intrusion_detected": "Intrång upptäckt",
+              "sabotage_detected": "Sabotage upptäckt",
+              "system_armed": "System tillkopplat",
+              "system_disarmed": "System frånkopplat"
+            }
+          }
+        }
+      },
+      "button": {
+        "name": "Knapp",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "lower_button_press_long": "Nedre knappen, långt tryck",
+              "lower_button_press_short": "Nedre knappen, kort tryck",
+              "lower_left_button_press_long": "Nedre vänstra knappen, långt tryck",
+              "lower_left_button_press_short": "Nedre vänstra knappen, kort tryck",
+              "lower_right_button_press_long": "Nedre högra knappen, långt tryck",
+              "lower_right_button_press_short": "Nedre högra knappen, kort tryck",
+              "upper_button_press_long": "Övre knappen, långt tryck",
+              "upper_button_press_short": "Övre knappen, kort tryck",
+              "upper_left_button_press_long": "Övre vänstra knappen, långt tryck",
+              "upper_left_button_press_short": "Övre vänstra knappen, kort tryck",
+              "upper_right_button_press_long": "Övre högra knappen, långt tryck",
+              "upper_right_button_press_short": "Övre högra knappen, kort tryck"
+            }
+          }
+        }
+      },
+      "message": {
+        "name": "Meddelande",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "alarm": "Larm",
+              "error": "Fel",
+              "info": "Information",
+              "sw_update": "Programuppdatering",
+              "warning": "Varning"
+            }
+          }
+        }
+      }
+    },
+    "number": {
+      "display_brightness": {
+        "name": "Displayens ljusstyrka"
+      },
+      "display_on_time": {
+        "name": "Displayens tändningstid"
+      },
+      "led_brightness": {
+        "name": "LED-ljusstyrka"
+      },
+      "temperature_offset": {
+        "name": "Temperaturkorrigering"
+      }
+    },
+    "select": {
+      "display_direction": {
+        "name": "Displayens riktning",
+        "state": {
+          "normal": "Normal",
+          "reversed": "Omvänd"
+        }
+      },
+      "displayed_temperature": {
+        "name": "Visad temperatur",
+        "state": {
+          "measured": "Uppmätt",
+          "setpoint": "Börvärde"
+        }
+      },
+      "heater_type": {
+        "name": "Värmaretyp",
+        "state": {
+          "convector_active": "Aktiv konvektor",
+          "convector_passive": "Passiv konvektor",
+          "floor_heating": "Golvvärme",
+          "floor_heating_low_energy": "Lågenergigolvvärme",
+          "radiator": "Element",
+          "volt_free_heating": "Potentialfri värme"
+        }
+      },
+      "motion_sensitivity": {
+        "name": "Rörelsekänslighet",
+        "state": {
+          "high": "Hög",
+          "low": "Låg",
+          "middle": "Medel",
+          "unknown": "Okänd"
+        }
+      },
+      "schedule": {
+        "name": "Värmeschema",
+        "state": {
+          "custom_schedule_1": "Schema 1",
+          "custom_schedule_2": "Schema 2",
+          "custom_schedule_3": "Schema 3",
+          "custom_schedule_4": "Schema 4",
+          "custom_schedule_5": "Schema 5",
+          "system_schedule": "Standardschema"
+        }
+      },
+      "smoke_sensitivity": {
+        "name": "Rökkänslighet",
+        "state": {
+          "high": "Hög",
+          "low": "Låg",
+          "middle": "Medel"
+        }
+      },
+      "state_after_power_outage": {
+        "name": "Tillstånd efter strömavbrott",
+        "state": {
+          "last_state": "Senaste tillstånd",
+          "off": "Av",
+          "on": "På"
+        }
+      },
+      "switch_program": {
+        "name": "Växlingsprogram",
+        "state": {
+          "manual": "Manuell",
+          "schedule": "Schema"
+        }
+      },
+      "terminal_type": {
+        "name": "Plint",
+        "state": {
+          "floor_sensor_connected": "Golvgivare ansluten",
+          "floor_sensor_displayed": "Golvgivare visas",
+          "floor_sensor_displayed_and_used_for_regulation": "Golvgivare visas och används för reglering",
+          "floor_sensor_used_for_regulation": "Golvgivare används för reglering",
+          "not_connected": "Inte ansluten",
+          "outdoor_sensor_connected": "Utegivare ansluten",
+          "volt_free_sensor_connected": "Potentialfri givare ansluten",
+          "volt_free_sensor_connected_and_used_for_operation": "Potentialfri givare används för drift"
+        }
+      },
+      "valve_type": {
+        "name": "Ventiltyp",
+        "state": {
+          "normally_close": "Normalt stängd",
+          "normally_open": "Normalt öppen"
+        }
+      },
+      "vibration_sensitivity": {
+        "name": "Vibrationskänslighet",
+        "state": {
+          "high": "Hög",
+          "low": "Låg",
+          "medium": "Medel",
+          "very_high": "Mycket hög",
+          "very_low": "Mycket låg"
+        }
+      }
+    },
+    "sensor": {
+      "active_profile": {
+        "name": "Larmprofil",
+        "state": {
+          "full_protection": "Fullt skydd",
+          "individual_protection": "Individuellt skydd",
+          "partial_protection": "Delvist skydd"
+        }
+      },
+      "air_quality": {
+        "name": "Luftkvalitet",
+        "state": {
+          "bad": "Dålig",
+          "good": "Bra",
+          "medium": "Medel"
+        }
+      },
+      "air_quality_description": {
+        "name": "Beskrivning av luftkvalitet",
+        "state": {
+          "cold": "Kallt",
+          "cold_dry": "Kallt och torrt",
+          "cold_dry_stuffy": "Kallt, torrt och kvavt",
+          "cold_humid": "Kallt och fuktigt",
+          "cold_humid_stuffy": "Kallt, fuktigt och kvavt",
+          "cold_stuffy": "Kallt och kvavt",
+          "dry": "Torrt",
+          "dry_stuffy": "Torrt och kvavt",
+          "humid": "Fuktigt",
+          "humid_stuffy": "Fuktigt och kvavt",
+          "little_cold": "Lite kallt",
+          "little_dry": "Lite torrt",
+          "little_humid": "Lite fuktigt",
+          "little_stuffy": "Lite kvavt",
+          "little_warm": "Lite varmt",
+          "ok": "OK",
+          "stuffy": "Kvavt",
+          "warm": "Varmt",
+          "warm_dry": "Varmt och torrt",
+          "warm_dry_stuffy": "Varmt, torrt och kvavt",
+          "warm_humid": "Varmt och fuktigt",
+          "warm_humid_stuffy": "Varmt, fuktigt och kvavt",
+          "warm_stuffy": "Varmt och kvavt"
+        }
+      },
+      "alarm_state": {
+        "name": "Larm",
+        "state": {
+          "alarm_muted": "Larm tystat",
+          "alarm_off": "Inget larm",
+          "alarm_on": "Larm",
+          "pre_alarm": "Förlarm"
+        }
+      },
+      "arming_time_remaining": {
+        "name": "Tid till tillkoppling"
+      },
+      "communication_quality": {
+        "name": "Kommunikationskvalitet",
+        "state": {
+          "bad": "Dålig",
+          "fetching": "Hämtar",
+          "good": "Bra",
+          "normal": "Normal",
+          "not_supported": "Stöds inte"
+        }
+      },
+      "energy_yield": {
+        "name": "Energiutbyte"
+      },
+      "floor_temperature": {
+        "name": "Golvtemperatur"
+      },
+      "humidity_rating": {
+        "name": "Luftfuktighetsbetyg",
+        "state": {
+          "bad": "Dålig",
+          "good": "Bra",
+          "medium": "Medel"
+        }
+      },
+      "last_motion": {
+        "name": "Senaste rörelse"
+      },
+      "leakage_test": {
+        "name": "Läckagetest",
+        "state": {
+          "failed": "Misslyckades",
+          "none": "Ingen",
+          "success": "Lyckades"
+        }
+      },
+      "messages": {
+        "name": "Meddelanden"
+      },
+      "next_change": {
+        "name": "Nästa temperaturändring"
+      },
+      "next_setpoint": {
+        "name": "Nästa måltemperatur"
+      },
+      "open_doors": {
+        "name": "Öppna dörrar"
+      },
+      "open_others": {
+        "name": "Andra öppna kontakter"
+      },
+      "open_windows": {
+        "name": "Öppna fönster"
+      },
+      "purity_rating": {
+        "name": "Betyg för luftrenhet",
+        "state": {
+          "bad": "Dålig",
+          "good": "Bra",
+          "medium": "Medel"
+        }
+      },
+      "security_gaps": {
+        "name": "Säkerhetsluckor"
+      },
+      "smoke_alarm_state": {
+        "name": "Larm",
+        "state": {
+          "idle_off": "Inget larm",
+          "intrusion_alarm": "Inbrottslarm",
+          "intrusion_alarm_off_requested": "Avstängning av inbrottslarm begärd",
+          "intrusion_alarm_on_requested": "Påslagning av inbrottslarm begärd",
+          "mute_secondary_alarm_requested": "Tystning begärd",
+          "primary_alarm": "Brandlarm",
+          "secondary_alarm": "Larm från annan detektor"
+        }
+      },
+      "smoke_test": {
+        "name": "Rökprov",
+        "state": {
+          "communication_test_ok": "Kommunikationstest OK",
+          "communication_test_requested": "Kommunikationstest begärd",
+          "communication_test_sent": "Kommunikationstest skickat",
+          "none": "Ingen",
+          "smoke_test_failed": "Rökprov misslyckades",
+          "smoke_test_ok": "Rökprov OK",
+          "smoke_test_requested": "Rökprov begärt"
+        }
+      },
+      "temperature_rating": {
+        "name": "Temperaturbetyg",
+        "state": {
+          "bad": "Dålig",
+          "good": "Bra",
+          "medium": "Medel"
+        }
+      },
+      "valve_position": {
+        "name": "Ventilläge"
+      },
+      "valve_status": {
+        "name": "Ventilstatus",
+        "state": {
+          "error": "Fel",
+          "fix_motor_logic_in_progress": "Motorlogikreparation pågår",
+          "fix_motor_logic_requested": "Motorlogikreparation begärd",
+          "fix_motor_logic_successful": "Motorlogiken reparerad",
+          "in_start_position": "I startläge",
+          "no_motor_error": "Motorfel",
+          "no_valve_body_error": "Ingen ventilkropp",
+          "not_available": "Inte tillgänglig",
+          "range_too_big": "Området för stort",
+          "range_too_small": "Området för litet",
+          "run_to_start_position": "Går till startläge",
+          "start_position_requested": "Startläge begärt",
+          "valve_adaption_in_progress": "Ventilanpassning pågår",
+          "valve_adaption_requested": "Ventilanpassning begärd",
+          "valve_adaption_successful": "Ventilanpassning lyckades",
+          "valve_too_tight": "Ventilen sitter för hårt"
+        }
+      },
+      "ventilation_delay": {
+        "name": "Ventilationsfördröjning"
+      },
+      "water_alarm": {
+        "name": "Vattenlarm",
+        "state": {
+          "alarm_muted": "Tystat",
+          "alarm_off": "Av",
+          "water_alarm": "Vattenlarm"
+        }
+      }
+    },
+    "switch": {
+      "acoustic_signal": {
+        "name": "Ljudsignal"
+      },
+      "air_purity_guardian": {
+        "name": "Luftrenhetsvakt"
+      },
+      "away_mode": {
+        "name": "Bortaläge"
+      },
+      "bypass": {
+        "name": "Larmförbikoppling"
+      },
+      "camera_light": {
+        "name": "Kameraljus"
+      },
+      "camera_notifications": {
+        "name": "Aviseringar"
+      },
+      "child_lock": {
+        "name": "Barnlås"
+      },
+      "decalcification_protection": {
+        "name": "Avkalkningsskydd"
+      },
+      "energy_saving_mode": {
+        "name": "Energisparläge"
+      },
+      "heat_surplus": {
+        "name": "Värmeöverskott"
+      },
+      "humidity_warning": {
+        "name": "Fuktvarning"
+      },
+      "motion_light": {
+        "name": "Rörelseljus"
+      },
+      "nightly_promise": {
+        "name": "Nattlöfte"
+      },
+      "pet_immunity": {
+        "name": "Husdjursimmunitet"
+      },
+      "pre_alarm": {
+        "name": "Förlarm"
+      },
+      "presence_simulation": {
+        "name": "Närvarosimulering"
+      },
+      "push_notifications": {
+        "name": "Push-aviseringar"
+      },
+      "routing": {
+        "name": "Routing"
+      },
+      "silent_mode": {
+        "name": "Tyst läge"
+      },
+      "summer_mode": {
+        "name": "Sommarläge"
+      },
+      "tamper_protection": {
+        "name": "Manipuleringsskydd"
+      },
+      "temperature_drop": {
+        "name": "Temperatursänkning vid öppet fönster"
+      },
+      "vibration_detection": {
+        "name": "Vibrationsdetektering"
+      }
+    }
+  },
+  "exceptions": {
+    "cannot_connect": {
+      "message": "Det gick inte att ansluta till styrenheten: {error}"
+    },
+    "command_failed": {
+      "message": "Styrenheten utförde inte kommandot: {error}"
+    },
+    "command_invalid": {
+      "message": "Kommandot stöds inte: {error}"
+    },
+    "end_in_the_past": {
+      "message": "Sluttiden {until} ligger i det förflutna."
+    },
+    "invalid_certificate": {
+      "message": "Det sparade klientcertifikatet kan inte läsas."
+    },
+    "not_paired": {
+      "message": "Styrenheten godkänner inte klientcertifikatet."
+    }
+  },
+  "issues": {
+    "controller_message": {
+      "description": "Styrenheten rapporterar {code} ({category}) för {device}. Om du åtgärdar problemet raderas meddelandet på styrenheten.",
+      "title": "Meddelande från styrenheten: {code}"
+    },
+    "controller_offline": {
+      "description": "Home Assistant har inte nått styrenheten {title} på ett tag: {error}\n\nKontrollera att den har ström och är ansluten till nätverket. Integrationen återansluter automatiskt.",
+      "title": "{title} kan inte nås"
+    },
+    "device_unavailable": {
+      "description": "{device} kan inte nås av styrenheten. Kontrollera strömförsörjningen eller batterierna. Om du åtgärdar problemet raderas meddelandet på styrenheten.",
+      "title": "Enhet inte tillgänglig: {device}"
+    },
+    "intrusion_alarm": {
+      "description": "Inbrottsdetekteringssystemet har utlöst ett larm. Om du åtgärdar problemet raderas meddelandet på styrenheten.",
+      "title": "Inbrottslarm"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "data": {
+          "verify_certificate": "Verifiera styrenhetens certifikat"
+        },
+        "data_description": {
+          "verify_certificate": "Kontrollera att styrenheten visar ett certifikat signerat av Bosch."
+        },
+        "title": "Alternativ"
+      }
+    }
+  },
+  "services": {
+    "set_temporary_temperature": {
+      "description": "Håller en temperatur en stund; därefter följer rummet sitt schema igen.",
+      "fields": {
+        "duration": {
+          "description": "Hur länge temperaturen ska hållas. Ange antingen en varaktighet eller ett slut.",
+          "name": "Varaktighet"
+        },
+        "temperature": {
+          "description": "Temperatur som ska hållas.",
+          "name": "Temperatur"
+        },
+        "until": {
+          "description": "När schemat ska återupptas. Ange antingen en varaktighet eller ett slut.",
+          "name": "Till"
+        }
+      },
+      "name": "Ställ in tillfällig temperatur"
+    }
+  }
+}

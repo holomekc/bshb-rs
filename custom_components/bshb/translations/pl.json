@@ -1,0 +1,644 @@
+{
+  "config": {
+    "abort": {
+      "already_configured": "Ten kontroler jest już skonfigurowany.",
+      "already_in_progress": "Ten kontroler jest już konfigurowany.",
+      "cannot_connect": "Nie udało się połączyć z wykrytym kontrolerem.",
+      "not_a_controller": "Wykryte urządzenie nie jest kontrolerem Bosch Smart Home Controller.",
+      "reauth_successful": "Kontroler akceptuje nowy certyfikat klienta.",
+      "reconfigure_successful": "Nowy adres działa.",
+      "tls_error": "Bezpieczne połączenie z wykrytym kontrolerem nie powiodło się.",
+      "unknown": "Nieoczekiwany błąd",
+      "wrong_controller": "Pod tym adresem odpowiada inny kontroler."
+    },
+    "error": {
+      "cannot_connect": "Nie udało się połączyć z kontrolerem. Sprawdź nazwę hosta.",
+      "certificate_not_accepted": "Kontroler nie akceptuje tego certyfikatu klienta.",
+      "invalid_certificate": "Nie można odczytać certyfikatu lub klucza prywatnego. Wklej oba w formacie PEM.",
+      "not_a_controller": "Urządzenie pod tym adresem nie odpowiada jak Bosch Smart Home Controller.",
+      "pairing_failed": "Parowanie nie powiodło się. Sprawdź hasło systemowe i po wysłaniu naciśnij przycisk na kontrolerze.",
+      "tls_error": "Bezpieczne połączenie z kontrolerem nie powiodło się. Jeśli jego certyfikat nie jest zaufany, wyłącz weryfikację certyfikatu.",
+      "unknown": "Nieoczekiwany błąd"
+    },
+    "flow_title": "Bosch Smart Home Controller ({host})",
+    "progress": {
+      "press_button": "Naciśnij przycisk z przodu kontrolera pod adresem {host}, aż jego diody zaczną migać. Oczekiwanie do dwóch minut."
+    },
+    "step": {
+      "certificate": {
+        "data": {
+          "certificate": "Certyfikat klienta (PEM)",
+          "private_key": "Klucz prywatny (PEM)"
+        },
+        "data_description": {
+          "certificate": "Zaczyna się od -----BEGIN CERTIFICATE-----.",
+          "private_key": "Zaczyna się od -----BEGIN PRIVATE KEY----- lub -----BEGIN RSA PRIVATE KEY-----."
+        },
+        "description": "Wklej certyfikat klienta i jego klucz prywatny, które kontroler pod adresem {host} już akceptuje, oba w formacie PEM.",
+        "title": "Użyj istniejącego certyfikatu klienta"
+      },
+      "credentials": {
+        "description": "Home Assistant identyfikuje się wobec kontrolera za pomocą certyfikatu klienta.",
+        "menu_options": {
+          "certificate": "Użyj istniejącego certyfikatu klienta",
+          "pair": "Sparuj nowy certyfikat klienta"
+        },
+        "title": "Certyfikat klienta"
+      },
+      "pair": {
+        "data": {
+          "client_name": "Nazwa klienta",
+          "system_password": "Hasło systemowe"
+        },
+        "data_description": {
+          "client_name": "Jak Home Assistant jest wyświetlany na liście klientów kontrolera.",
+          "system_password": "Hasło ustawione podczas instalacji kontrolera. Jest używane jednorazowo i nie jest zapisywane."
+        },
+        "description": "Wprowadź hasło systemowe kontrolera pod adresem {host}. Po wysłaniu naciśnij przycisk z przodu kontrolera, aż jego diody zaczną migać.",
+        "title": "Sparuj z kontrolerem"
+      },
+      "reauth_confirm": {
+        "description": "Kontroler pod adresem {host} nie akceptuje już certyfikatu klienta. Sparuj ponownie lub użyj innego certyfikatu.",
+        "menu_options": {
+          "certificate": "Użyj istniejącego certyfikatu klienta",
+          "pair": "Sparuj nowy certyfikat klienta"
+        },
+        "title": "Certyfikat klienta nie został zaakceptowany"
+      },
+      "reconfigure": {
+        "data": {
+          "host": "Host"
+        },
+        "data_description": {
+          "host": "Nazwa hosta lub adres IP kontrolera w Twojej sieci."
+        },
+        "title": "Zmień adres kontrolera"
+      },
+      "user": {
+        "data": {
+          "host": "Host",
+          "verify_certificate": "Weryfikuj certyfikat kontrolera"
+        },
+        "data_description": {
+          "host": "Nazwa hosta lub adres IP kontrolera w Twojej sieci.",
+          "verify_certificate": "Sprawdza, czy kontroler przedstawia certyfikat podpisany przez Bosch. Wyłącz tylko wtedy, gdy połączenie kończy się błędem certyfikatu."
+        },
+        "title": "Połącz z Bosch Smart Home Controller"
+      }
+    }
+  },
+  "device_automation": {
+    "trigger_subtype": {
+      "lower_button": "Przycisk dolny",
+      "lower_left_button": "Przycisk dolny lewy",
+      "lower_right_button": "Przycisk dolny prawy",
+      "upper_button": "Przycisk górny",
+      "upper_left_button": "Przycisk górny lewy",
+      "upper_right_button": "Przycisk górny prawy"
+    },
+    "trigger_type": {
+      "button_long_press": "\"{subtype}\" przytrzymany",
+      "button_short_press": "\"{subtype}\" naciśnięty"
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "any_open": {
+        "name": "Drzwi lub okno otwarte"
+      },
+      "child_lock": {
+        "name": "Blokada rodzicielska"
+      },
+      "heat_demand": {
+        "name": "Zapotrzebowanie na ciepło",
+        "state": {
+          "off": "Brak zapotrzebowania",
+          "on": "Ogrzewanie"
+        }
+      },
+      "privacy_mode": {
+        "name": "Tryb prywatności"
+      },
+      "security_gap": {
+        "name": "Luka w zabezpieczeniach"
+      },
+      "smoke_system": {
+        "name": "System wykrywania dymu"
+      },
+      "ventilation": {
+        "name": "Wentylacja"
+      }
+    },
+    "button": {
+      "mute": {
+        "name": "Wycisz alarm"
+      },
+      "reset_energy": {
+        "name": "Zeruj licznik energii"
+      },
+      "start_leakage_test": {
+        "name": "Rozpocznij test szczelności"
+      },
+      "water_alarm_mute": {
+        "name": "Wycisz alarm wodny"
+      }
+    },
+    "event": {
+      "alarm_incident": {
+        "name": "Zdarzenie alarmowe",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "alarm_muted": "Alarm wyciszony",
+              "high_priority_alarm": "Alarm o wysokim priorytecie",
+              "intrusion_detected": "Wykryto włamanie",
+              "sabotage_detected": "Wykryto sabotaż",
+              "system_armed": "System uzbrojony",
+              "system_disarmed": "System rozbrojony"
+            }
+          }
+        }
+      },
+      "button": {
+        "name": "Przycisk",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "lower_button_press_long": "Przycisk dolny, długie naciśnięcie",
+              "lower_button_press_short": "Przycisk dolny, krótkie naciśnięcie",
+              "lower_left_button_press_long": "Przycisk dolny lewy, długie naciśnięcie",
+              "lower_left_button_press_short": "Przycisk dolny lewy, krótkie naciśnięcie",
+              "lower_right_button_press_long": "Przycisk dolny prawy, długie naciśnięcie",
+              "lower_right_button_press_short": "Przycisk dolny prawy, krótkie naciśnięcie",
+              "upper_button_press_long": "Przycisk górny, długie naciśnięcie",
+              "upper_button_press_short": "Przycisk górny, krótkie naciśnięcie",
+              "upper_left_button_press_long": "Przycisk górny lewy, długie naciśnięcie",
+              "upper_left_button_press_short": "Przycisk górny lewy, krótkie naciśnięcie",
+              "upper_right_button_press_long": "Przycisk górny prawy, długie naciśnięcie",
+              "upper_right_button_press_short": "Przycisk górny prawy, krótkie naciśnięcie"
+            }
+          }
+        }
+      },
+      "message": {
+        "name": "Komunikat",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "alarm": "Alarm",
+              "error": "Błąd",
+              "info": "Informacja",
+              "sw_update": "Aktualizacja oprogramowania",
+              "warning": "Ostrzeżenie"
+            }
+          }
+        }
+      }
+    },
+    "number": {
+      "display_brightness": {
+        "name": "Jasność wyświetlacza"
+      },
+      "display_on_time": {
+        "name": "Czas podświetlenia wyświetlacza"
+      },
+      "led_brightness": {
+        "name": "Jasność diody LED"
+      },
+      "temperature_offset": {
+        "name": "Korekta temperatury"
+      }
+    },
+    "select": {
+      "display_direction": {
+        "name": "Orientacja wyświetlacza",
+        "state": {
+          "normal": "Normalna",
+          "reversed": "Odwrócona"
+        }
+      },
+      "displayed_temperature": {
+        "name": "Wyświetlana temperatura",
+        "state": {
+          "measured": "Zmierzona",
+          "setpoint": "Zadana"
+        }
+      },
+      "heater_type": {
+        "name": "Typ grzejnika",
+        "state": {
+          "convector_active": "Konwektor aktywny",
+          "convector_passive": "Konwektor pasywny",
+          "floor_heating": "Ogrzewanie podłogowe",
+          "floor_heating_low_energy": "Niskoenergetyczne ogrzewanie podłogowe",
+          "radiator": "Grzejnik",
+          "volt_free_heating": "Ogrzewanie z wejściem bezpotencjałowym"
+        }
+      },
+      "motion_sensitivity": {
+        "name": "Czułość na ruch",
+        "state": {
+          "high": "Wysoka",
+          "low": "Niska",
+          "middle": "Średnia",
+          "unknown": "Nieznana"
+        }
+      },
+      "schedule": {
+        "name": "Harmonogram ogrzewania",
+        "state": {
+          "custom_schedule_1": "Harmonogram 1",
+          "custom_schedule_2": "Harmonogram 2",
+          "custom_schedule_3": "Harmonogram 3",
+          "custom_schedule_4": "Harmonogram 4",
+          "custom_schedule_5": "Harmonogram 5",
+          "system_schedule": "Harmonogram domyślny"
+        }
+      },
+      "smoke_sensitivity": {
+        "name": "Czułość na dym",
+        "state": {
+          "high": "Wysoka",
+          "low": "Niska",
+          "middle": "Średnia"
+        }
+      },
+      "state_after_power_outage": {
+        "name": "Stan po zaniku zasilania",
+        "state": {
+          "last_state": "Ostatni stan",
+          "off": "Wyłączony",
+          "on": "Włączony"
+        }
+      },
+      "switch_program": {
+        "name": "Program przełączania",
+        "state": {
+          "manual": "Ręczny",
+          "schedule": "Harmonogram"
+        }
+      },
+      "terminal_type": {
+        "name": "Zacisk",
+        "state": {
+          "floor_sensor_connected": "Czujnik podłogowy podłączony",
+          "floor_sensor_displayed": "Czujnik podłogowy wyświetlany",
+          "floor_sensor_displayed_and_used_for_regulation": "Czujnik podłogowy wyświetlany i używany do regulacji",
+          "floor_sensor_used_for_regulation": "Czujnik podłogowy używany do regulacji",
+          "not_connected": "Niepodłączony",
+          "outdoor_sensor_connected": "Czujnik zewnętrzny podłączony",
+          "volt_free_sensor_connected": "Czujnik bezpotencjałowy podłączony",
+          "volt_free_sensor_connected_and_used_for_operation": "Czujnik bezpotencjałowy używany do pracy"
+        }
+      },
+      "valve_type": {
+        "name": "Typ zaworu",
+        "state": {
+          "normally_close": "Normalnie zamknięty",
+          "normally_open": "Normalnie otwarty"
+        }
+      },
+      "vibration_sensitivity": {
+        "name": "Czułość na wibracje",
+        "state": {
+          "high": "Wysoka",
+          "low": "Niska",
+          "medium": "Średnia",
+          "very_high": "Bardzo wysoka",
+          "very_low": "Bardzo niska"
+        }
+      }
+    },
+    "sensor": {
+      "active_profile": {
+        "name": "Profil alarmowy",
+        "state": {
+          "full_protection": "Pełna ochrona",
+          "individual_protection": "Ochrona indywidualna",
+          "partial_protection": "Ochrona częściowa"
+        }
+      },
+      "air_quality": {
+        "name": "Jakość powietrza",
+        "state": {
+          "bad": "Zła",
+          "good": "Dobra",
+          "medium": "Średnia"
+        }
+      },
+      "air_quality_description": {
+        "name": "Opis jakości powietrza",
+        "state": {
+          "cold": "Zimno",
+          "cold_dry": "Zimno i sucho",
+          "cold_dry_stuffy": "Zimno, sucho i duszno",
+          "cold_humid": "Zimno i wilgotno",
+          "cold_humid_stuffy": "Zimno, wilgotno i duszno",
+          "cold_stuffy": "Zimno i duszno",
+          "dry": "Sucho",
+          "dry_stuffy": "Sucho i duszno",
+          "humid": "Wilgotno",
+          "humid_stuffy": "Wilgotno i duszno",
+          "little_cold": "Trochę zimno",
+          "little_dry": "Trochę sucho",
+          "little_humid": "Trochę wilgotno",
+          "little_stuffy": "Trochę duszno",
+          "little_warm": "Trochę ciepło",
+          "ok": "OK",
+          "stuffy": "Duszno",
+          "warm": "Ciepło",
+          "warm_dry": "Ciepło i sucho",
+          "warm_dry_stuffy": "Ciepło, sucho i duszno",
+          "warm_humid": "Ciepło i wilgotno",
+          "warm_humid_stuffy": "Ciepło, wilgotno i duszno",
+          "warm_stuffy": "Ciepło i duszno"
+        }
+      },
+      "alarm_state": {
+        "name": "Alarm",
+        "state": {
+          "alarm_muted": "Alarm wyciszony",
+          "alarm_off": "Brak alarmu",
+          "alarm_on": "Alarm",
+          "pre_alarm": "Alarm wstępny"
+        }
+      },
+      "arming_time_remaining": {
+        "name": "Czas do uzbrojenia"
+      },
+      "communication_quality": {
+        "name": "Jakość komunikacji",
+        "state": {
+          "bad": "Zła",
+          "fetching": "Pobieranie",
+          "good": "Dobra",
+          "normal": "Normalna",
+          "not_supported": "Nieobsługiwana"
+        }
+      },
+      "energy_yield": {
+        "name": "Uzysk energii"
+      },
+      "floor_temperature": {
+        "name": "Temperatura podłogi"
+      },
+      "humidity_rating": {
+        "name": "Ocena wilgotności",
+        "state": {
+          "bad": "Zła",
+          "good": "Dobra",
+          "medium": "Średnia"
+        }
+      },
+      "last_motion": {
+        "name": "Ostatni ruch"
+      },
+      "leakage_test": {
+        "name": "Test szczelności",
+        "state": {
+          "failed": "Niepowodzenie",
+          "none": "Brak",
+          "success": "Powodzenie"
+        }
+      },
+      "messages": {
+        "name": "Komunikaty"
+      },
+      "next_change": {
+        "name": "Następna zmiana temperatury"
+      },
+      "next_setpoint": {
+        "name": "Następna temperatura zadana"
+      },
+      "open_doors": {
+        "name": "Otwarte drzwi"
+      },
+      "open_others": {
+        "name": "Inne otwarte styki"
+      },
+      "open_windows": {
+        "name": "Otwarte okna"
+      },
+      "purity_rating": {
+        "name": "Ocena czystości powietrza",
+        "state": {
+          "bad": "Zła",
+          "good": "Dobra",
+          "medium": "Średnia"
+        }
+      },
+      "security_gaps": {
+        "name": "Luki w zabezpieczeniach"
+      },
+      "smoke_alarm_state": {
+        "name": "Alarm",
+        "state": {
+          "idle_off": "Brak alarmu",
+          "intrusion_alarm": "Alarm włamaniowy",
+          "intrusion_alarm_off_requested": "Zażądano wyłączenia alarmu włamaniowego",
+          "intrusion_alarm_on_requested": "Zażądano włączenia alarmu włamaniowego",
+          "mute_secondary_alarm_requested": "Zażądano wyciszenia",
+          "primary_alarm": "Alarm dymowy",
+          "secondary_alarm": "Alarm z innego czujnika"
+        }
+      },
+      "smoke_test": {
+        "name": "Test dymu",
+        "state": {
+          "communication_test_ok": "Test komunikacji OK",
+          "communication_test_requested": "Zażądano testu komunikacji",
+          "communication_test_sent": "Test komunikacji wysłany",
+          "none": "Brak",
+          "smoke_test_failed": "Test dymu nie powiódł się",
+          "smoke_test_ok": "Test dymu OK",
+          "smoke_test_requested": "Zażądano testu dymu"
+        }
+      },
+      "temperature_rating": {
+        "name": "Ocena temperatury",
+        "state": {
+          "bad": "Zła",
+          "good": "Dobra",
+          "medium": "Średnia"
+        }
+      },
+      "valve_position": {
+        "name": "Położenie zaworu"
+      },
+      "valve_status": {
+        "name": "Stan zaworu",
+        "state": {
+          "error": "Błąd",
+          "fix_motor_logic_in_progress": "Naprawa logiki silnika w toku",
+          "fix_motor_logic_requested": "Zażądano naprawy logiki silnika",
+          "fix_motor_logic_successful": "Logika silnika naprawiona",
+          "in_start_position": "W położeniu początkowym",
+          "no_motor_error": "Błąd silnika",
+          "no_valve_body_error": "Brak korpusu zaworu",
+          "not_available": "Niedostępny",
+          "range_too_big": "Zakres zbyt duży",
+          "range_too_small": "Zakres zbyt mały",
+          "run_to_start_position": "Przesuwanie do położenia początkowego",
+          "start_position_requested": "Zażądano położenia początkowego",
+          "valve_adaption_in_progress": "Adaptacja zaworu w toku",
+          "valve_adaption_requested": "Zażądano adaptacji zaworu",
+          "valve_adaption_successful": "Adaptacja zaworu zakończona powodzeniem",
+          "valve_too_tight": "Zawór zbyt ciasny"
+        }
+      },
+      "ventilation_delay": {
+        "name": "Opóźnienie wentylacji"
+      },
+      "water_alarm": {
+        "name": "Alarm wodny",
+        "state": {
+          "alarm_muted": "Wyciszony",
+          "alarm_off": "Wyłączony",
+          "water_alarm": "Alarm wodny"
+        }
+      }
+    },
+    "switch": {
+      "acoustic_signal": {
+        "name": "Sygnał dźwiękowy"
+      },
+      "air_purity_guardian": {
+        "name": "Strażnik czystości powietrza"
+      },
+      "away_mode": {
+        "name": "Tryb nieobecności"
+      },
+      "bypass": {
+        "name": "Pominięcie alarmu"
+      },
+      "camera_light": {
+        "name": "Oświetlenie kamery"
+      },
+      "camera_notifications": {
+        "name": "Powiadomienia"
+      },
+      "child_lock": {
+        "name": "Blokada rodzicielska"
+      },
+      "decalcification_protection": {
+        "name": "Ochrona przed osadzaniem kamienia"
+      },
+      "energy_saving_mode": {
+        "name": "Tryb oszczędzania energii"
+      },
+      "heat_surplus": {
+        "name": "Nadwyżka ciepła"
+      },
+      "humidity_warning": {
+        "name": "Ostrzeżenie o wilgotności"
+      },
+      "motion_light": {
+        "name": "Światło reagujące na ruch"
+      },
+      "nightly_promise": {
+        "name": "Nocna obietnica"
+      },
+      "pet_immunity": {
+        "name": "Odporność na zwierzęta"
+      },
+      "pre_alarm": {
+        "name": "Alarm wstępny"
+      },
+      "presence_simulation": {
+        "name": "Symulacja obecności"
+      },
+      "push_notifications": {
+        "name": "Powiadomienia push"
+      },
+      "routing": {
+        "name": "Routing"
+      },
+      "silent_mode": {
+        "name": "Tryb cichy"
+      },
+      "summer_mode": {
+        "name": "Tryb letni"
+      },
+      "tamper_protection": {
+        "name": "Ochrona przed sabotażem"
+      },
+      "temperature_drop": {
+        "name": "Spadek temperatury przy otwartym oknie"
+      },
+      "vibration_detection": {
+        "name": "Wykrywanie wibracji"
+      }
+    }
+  },
+  "exceptions": {
+    "cannot_connect": {
+      "message": "Nie udało się połączyć z kontrolerem: {error}"
+    },
+    "command_failed": {
+      "message": "Kontroler nie wykonał polecenia: {error}"
+    },
+    "command_invalid": {
+      "message": "Polecenie nie jest obsługiwane: {error}"
+    },
+    "end_in_the_past": {
+      "message": "Koniec {until} jest w przeszłości."
+    },
+    "invalid_certificate": {
+      "message": "Nie można odczytać zapisanego certyfikatu klienta."
+    },
+    "not_paired": {
+      "message": "Kontroler nie akceptuje certyfikatu klienta."
+    }
+  },
+  "issues": {
+    "controller_message": {
+      "description": "Kontroler zgłasza {code} ({category}) dla urządzenia {device}. Rozwiązanie tego problemu usuwa komunikat na kontrolerze.",
+      "title": "Komunikat kontrolera: {code}"
+    },
+    "controller_offline": {
+      "description": "Home Assistant od pewnego czasu nie może połączyć się z kontrolerem {title}: {error}\n\nSprawdź, czy jest zasilany i podłączony do sieci. Integracja połączy się ponownie samodzielnie.",
+      "title": "{title} jest nieosiągalny"
+    },
+    "device_unavailable": {
+      "description": "Kontroler nie może połączyć się z urządzeniem {device}. Sprawdź jego zasilanie lub baterie; rozwiązanie tego problemu usuwa komunikat na kontrolerze.",
+      "title": "Urządzenie niedostępne: {device}"
+    },
+    "intrusion_alarm": {
+      "description": "System wykrywania włamań uruchomił alarm. Rozwiązanie tego problemu usuwa komunikat na kontrolerze.",
+      "title": "Alarm włamaniowy"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "data": {
+          "verify_certificate": "Weryfikuj certyfikat kontrolera"
+        },
+        "data_description": {
+          "verify_certificate": "Sprawdza, czy kontroler przedstawia certyfikat podpisany przez Bosch."
+        },
+        "title": "Opcje"
+      }
+    }
+  },
+  "services": {
+    "set_temporary_temperature": {
+      "description": "Utrzymuje temperaturę przez pewien czas; potem pomieszczenie znów działa według harmonogramu.",
+      "fields": {
+        "duration": {
+          "description": "Jak długo utrzymywać temperaturę. Podaj czas trwania lub koniec.",
+          "name": "Czas trwania"
+        },
+        "temperature": {
+          "description": "Temperatura do utrzymania.",
+          "name": "Temperatura"
+        },
+        "until": {
+          "description": "Kiedy wrócić do harmonogramu. Podaj czas trwania lub koniec.",
+          "name": "Do"
+        }
+      },
+      "name": "Ustaw tymczasową temperaturę"
+    }
+  }
+}

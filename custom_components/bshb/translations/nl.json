@@ -1,0 +1,644 @@
+{
+  "config": {
+    "abort": {
+      "already_configured": "Deze controller is al geconfigureerd.",
+      "already_in_progress": "Deze controller wordt al ingesteld.",
+      "cannot_connect": "Kan geen verbinding maken met de gevonden controller.",
+      "not_a_controller": "Het gevonden apparaat is geen Bosch Smart Home Controller.",
+      "reauth_successful": "De controller accepteert het nieuwe clientcertificaat.",
+      "reconfigure_successful": "Het nieuwe adres werkt.",
+      "tls_error": "De beveiligde verbinding met de gevonden controller is mislukt.",
+      "unknown": "Onverwachte fout",
+      "wrong_controller": "Op dit adres antwoordt een andere controller."
+    },
+    "error": {
+      "cannot_connect": "Kan geen verbinding maken met de controller. Controleer de host.",
+      "certificate_not_accepted": "De controller accepteert dit clientcertificaat niet.",
+      "invalid_certificate": "Het certificaat of de privésleutel kan niet worden gelezen. Plak beide in PEM-indeling.",
+      "not_a_controller": "Het apparaat op dit adres antwoordt niet als een Bosch Smart Home Controller.",
+      "pairing_failed": "Koppelen mislukt. Controleer het systeemwachtwoord en druk na het verzenden op de knop van de controller.",
+      "tls_error": "De beveiligde verbinding met de controller is mislukt. Als het certificaat niet wordt vertrouwd, schakel dan de certificaatverificatie uit.",
+      "unknown": "Onverwachte fout"
+    },
+    "flow_title": "Bosch Smart Home Controller ({host})",
+    "progress": {
+      "press_button": "Houd de knop aan de voorkant van de controller op {host} ingedrukt tot de lampjes knipperen. Er wordt maximaal twee minuten gewacht."
+    },
+    "step": {
+      "certificate": {
+        "data": {
+          "certificate": "Clientcertificaat (PEM)",
+          "private_key": "Privésleutel (PEM)"
+        },
+        "data_description": {
+          "certificate": "Begint met -----BEGIN CERTIFICATE-----.",
+          "private_key": "Begint met -----BEGIN PRIVATE KEY----- of -----BEGIN RSA PRIVATE KEY-----."
+        },
+        "description": "Plak een clientcertificaat en de bijbehorende privésleutel die de controller op {host} al accepteert, beide in PEM-indeling.",
+        "title": "Een bestaand clientcertificaat gebruiken"
+      },
+      "credentials": {
+        "description": "Home Assistant identificeert zich bij de controller met een clientcertificaat.",
+        "menu_options": {
+          "certificate": "Een bestaand clientcertificaat gebruiken",
+          "pair": "Een nieuw clientcertificaat koppelen"
+        },
+        "title": "Clientcertificaat"
+      },
+      "pair": {
+        "data": {
+          "client_name": "Clientnaam",
+          "system_password": "Systeemwachtwoord"
+        },
+        "data_description": {
+          "client_name": "Hoe Home Assistant wordt weergegeven tussen de clients van de controller.",
+          "system_password": "Het wachtwoord dat bij de installatie van de controller is ingesteld. Het wordt eenmalig gebruikt en niet opgeslagen."
+        },
+        "description": "Voer het systeemwachtwoord in van de controller op {host}. Houd na het verzenden de knop aan de voorkant van de controller ingedrukt tot de lampjes knipperen.",
+        "title": "Koppelen met de controller"
+      },
+      "reauth_confirm": {
+        "description": "De controller op {host} accepteert het clientcertificaat niet meer. Koppel opnieuw of gebruik een ander certificaat.",
+        "menu_options": {
+          "certificate": "Een bestaand clientcertificaat gebruiken",
+          "pair": "Een nieuw clientcertificaat koppelen"
+        },
+        "title": "Clientcertificaat niet geaccepteerd"
+      },
+      "reconfigure": {
+        "data": {
+          "host": "Host"
+        },
+        "data_description": {
+          "host": "Hostnaam of IP-adres van de controller in je netwerk."
+        },
+        "title": "Het adres van de controller wijzigen"
+      },
+      "user": {
+        "data": {
+          "host": "Host",
+          "verify_certificate": "Het certificaat van de controller verifiëren"
+        },
+        "data_description": {
+          "host": "Hostnaam of IP-adres van de controller in je netwerk.",
+          "verify_certificate": "Controleer of de controller een door Bosch ondertekend certificaat toont. Schakel dit alleen uit als de verbinding mislukt met een certificaatfout."
+        },
+        "title": "Verbinden met de Bosch Smart Home Controller"
+      }
+    }
+  },
+  "device_automation": {
+    "trigger_subtype": {
+      "lower_button": "Onderste knop",
+      "lower_left_button": "Knop linksonder",
+      "lower_right_button": "Knop rechtsonder",
+      "upper_button": "Bovenste knop",
+      "upper_left_button": "Knop linksboven",
+      "upper_right_button": "Knop rechtsboven"
+    },
+    "trigger_type": {
+      "button_long_press": "\"{subtype}\" ingedrukt gehouden",
+      "button_short_press": "\"{subtype}\" ingedrukt"
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "any_open": {
+        "name": "Deur of raam open"
+      },
+      "child_lock": {
+        "name": "Kinderslot"
+      },
+      "heat_demand": {
+        "name": "Warmtevraag",
+        "state": {
+          "off": "Geen vraag",
+          "on": "Verwarmen"
+        }
+      },
+      "privacy_mode": {
+        "name": "Privacymodus"
+      },
+      "security_gap": {
+        "name": "Beveiligingslek"
+      },
+      "smoke_system": {
+        "name": "Rookmeldsysteem"
+      },
+      "ventilation": {
+        "name": "Ventilatie"
+      }
+    },
+    "button": {
+      "mute": {
+        "name": "Alarm dempen"
+      },
+      "reset_energy": {
+        "name": "Energieteller resetten"
+      },
+      "start_leakage_test": {
+        "name": "Lektest starten"
+      },
+      "water_alarm_mute": {
+        "name": "Wateralarm dempen"
+      }
+    },
+    "event": {
+      "alarm_incident": {
+        "name": "Alarmincident",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "alarm_muted": "Alarm gedempt",
+              "high_priority_alarm": "Alarm met hoge prioriteit",
+              "intrusion_detected": "Inbraak gedetecteerd",
+              "sabotage_detected": "Sabotage gedetecteerd",
+              "system_armed": "Systeem ingeschakeld",
+              "system_disarmed": "Systeem uitgeschakeld"
+            }
+          }
+        }
+      },
+      "button": {
+        "name": "Knop",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "lower_button_press_long": "Onderste knop, lang indrukken",
+              "lower_button_press_short": "Onderste knop, kort indrukken",
+              "lower_left_button_press_long": "Knop linksonder, lang indrukken",
+              "lower_left_button_press_short": "Knop linksonder, kort indrukken",
+              "lower_right_button_press_long": "Knop rechtsonder, lang indrukken",
+              "lower_right_button_press_short": "Knop rechtsonder, kort indrukken",
+              "upper_button_press_long": "Bovenste knop, lang indrukken",
+              "upper_button_press_short": "Bovenste knop, kort indrukken",
+              "upper_left_button_press_long": "Knop linksboven, lang indrukken",
+              "upper_left_button_press_short": "Knop linksboven, kort indrukken",
+              "upper_right_button_press_long": "Knop rechtsboven, lang indrukken",
+              "upper_right_button_press_short": "Knop rechtsboven, kort indrukken"
+            }
+          }
+        }
+      },
+      "message": {
+        "name": "Bericht",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "alarm": "Alarm",
+              "error": "Fout",
+              "info": "Informatie",
+              "sw_update": "Software-update",
+              "warning": "Waarschuwing"
+            }
+          }
+        }
+      }
+    },
+    "number": {
+      "display_brightness": {
+        "name": "Helderheid van het display"
+      },
+      "display_on_time": {
+        "name": "Inschakelduur van het display"
+      },
+      "led_brightness": {
+        "name": "Led-helderheid"
+      },
+      "temperature_offset": {
+        "name": "Temperatuurcorrectie"
+      }
+    },
+    "select": {
+      "display_direction": {
+        "name": "Weergaverichting",
+        "state": {
+          "normal": "Normaal",
+          "reversed": "Omgekeerd"
+        }
+      },
+      "displayed_temperature": {
+        "name": "Weergegeven temperatuur",
+        "state": {
+          "measured": "Gemeten",
+          "setpoint": "Streefwaarde"
+        }
+      },
+      "heater_type": {
+        "name": "Type verwarming",
+        "state": {
+          "convector_active": "Actieve convector",
+          "convector_passive": "Passieve convector",
+          "floor_heating": "Vloerverwarming",
+          "floor_heating_low_energy": "Energiezuinige vloerverwarming",
+          "radiator": "Radiator",
+          "volt_free_heating": "Potentiaalvrije verwarming"
+        }
+      },
+      "motion_sensitivity": {
+        "name": "Bewegingsgevoeligheid",
+        "state": {
+          "high": "Hoog",
+          "low": "Laag",
+          "middle": "Gemiddeld",
+          "unknown": "Onbekend"
+        }
+      },
+      "schedule": {
+        "name": "Verwarmingsschema",
+        "state": {
+          "custom_schedule_1": "Schema 1",
+          "custom_schedule_2": "Schema 2",
+          "custom_schedule_3": "Schema 3",
+          "custom_schedule_4": "Schema 4",
+          "custom_schedule_5": "Schema 5",
+          "system_schedule": "Standaardschema"
+        }
+      },
+      "smoke_sensitivity": {
+        "name": "Rookgevoeligheid",
+        "state": {
+          "high": "Hoog",
+          "low": "Laag",
+          "middle": "Gemiddeld"
+        }
+      },
+      "state_after_power_outage": {
+        "name": "Status na stroomuitval",
+        "state": {
+          "last_state": "Laatste status",
+          "off": "Uit",
+          "on": "Aan"
+        }
+      },
+      "switch_program": {
+        "name": "Schakelprogramma",
+        "state": {
+          "manual": "Handmatig",
+          "schedule": "Schema"
+        }
+      },
+      "terminal_type": {
+        "name": "Aansluiting",
+        "state": {
+          "floor_sensor_connected": "Vloersensor aangesloten",
+          "floor_sensor_displayed": "Vloersensor weergegeven",
+          "floor_sensor_displayed_and_used_for_regulation": "Vloersensor weergegeven en gebruikt voor regeling",
+          "floor_sensor_used_for_regulation": "Vloersensor gebruikt voor regeling",
+          "not_connected": "Niet aangesloten",
+          "outdoor_sensor_connected": "Buitensensor aangesloten",
+          "volt_free_sensor_connected": "Potentiaalvrije sensor aangesloten",
+          "volt_free_sensor_connected_and_used_for_operation": "Potentiaalvrije sensor gebruikt voor bediening"
+        }
+      },
+      "valve_type": {
+        "name": "Type ventiel",
+        "state": {
+          "normally_close": "Normaal gesloten",
+          "normally_open": "Normaal open"
+        }
+      },
+      "vibration_sensitivity": {
+        "name": "Trillingsgevoeligheid",
+        "state": {
+          "high": "Hoog",
+          "low": "Laag",
+          "medium": "Gemiddeld",
+          "very_high": "Zeer hoog",
+          "very_low": "Zeer laag"
+        }
+      }
+    },
+    "sensor": {
+      "active_profile": {
+        "name": "Alarmprofiel",
+        "state": {
+          "full_protection": "Volledige beveiliging",
+          "individual_protection": "Individuele beveiliging",
+          "partial_protection": "Gedeeltelijke beveiliging"
+        }
+      },
+      "air_quality": {
+        "name": "Luchtkwaliteit",
+        "state": {
+          "bad": "Slecht",
+          "good": "Goed",
+          "medium": "Gemiddeld"
+        }
+      },
+      "air_quality_description": {
+        "name": "Beschrijving luchtkwaliteit",
+        "state": {
+          "cold": "Koud",
+          "cold_dry": "Koud en droog",
+          "cold_dry_stuffy": "Koud, droog en bedompt",
+          "cold_humid": "Koud en vochtig",
+          "cold_humid_stuffy": "Koud, vochtig en bedompt",
+          "cold_stuffy": "Koud en bedompt",
+          "dry": "Droog",
+          "dry_stuffy": "Droog en bedompt",
+          "humid": "Vochtig",
+          "humid_stuffy": "Vochtig en bedompt",
+          "little_cold": "Een beetje koud",
+          "little_dry": "Een beetje droog",
+          "little_humid": "Een beetje vochtig",
+          "little_stuffy": "Een beetje bedompt",
+          "little_warm": "Een beetje warm",
+          "ok": "OK",
+          "stuffy": "Bedompt",
+          "warm": "Warm",
+          "warm_dry": "Warm en droog",
+          "warm_dry_stuffy": "Warm, droog en bedompt",
+          "warm_humid": "Warm en vochtig",
+          "warm_humid_stuffy": "Warm, vochtig en bedompt",
+          "warm_stuffy": "Warm en bedompt"
+        }
+      },
+      "alarm_state": {
+        "name": "Alarm",
+        "state": {
+          "alarm_muted": "Alarm gedempt",
+          "alarm_off": "Geen alarm",
+          "alarm_on": "Alarm",
+          "pre_alarm": "Voor-alarm"
+        }
+      },
+      "arming_time_remaining": {
+        "name": "Tijd tot inschakeling"
+      },
+      "communication_quality": {
+        "name": "Communicatiekwaliteit",
+        "state": {
+          "bad": "Slecht",
+          "fetching": "Ophalen",
+          "good": "Goed",
+          "normal": "Normaal",
+          "not_supported": "Niet ondersteund"
+        }
+      },
+      "energy_yield": {
+        "name": "Energieopbrengst"
+      },
+      "floor_temperature": {
+        "name": "Vloertemperatuur"
+      },
+      "humidity_rating": {
+        "name": "Beoordeling luchtvochtigheid",
+        "state": {
+          "bad": "Slecht",
+          "good": "Goed",
+          "medium": "Gemiddeld"
+        }
+      },
+      "last_motion": {
+        "name": "Laatste beweging"
+      },
+      "leakage_test": {
+        "name": "Lektest",
+        "state": {
+          "failed": "Mislukt",
+          "none": "Geen",
+          "success": "Geslaagd"
+        }
+      },
+      "messages": {
+        "name": "Berichten"
+      },
+      "next_change": {
+        "name": "Volgende temperatuurwijziging"
+      },
+      "next_setpoint": {
+        "name": "Volgende streeftemperatuur"
+      },
+      "open_doors": {
+        "name": "Open deuren"
+      },
+      "open_others": {
+        "name": "Andere open contacten"
+      },
+      "open_windows": {
+        "name": "Open ramen"
+      },
+      "purity_rating": {
+        "name": "Beoordeling luchtzuiverheid",
+        "state": {
+          "bad": "Slecht",
+          "good": "Goed",
+          "medium": "Gemiddeld"
+        }
+      },
+      "security_gaps": {
+        "name": "Beveiligingslekken"
+      },
+      "smoke_alarm_state": {
+        "name": "Alarm",
+        "state": {
+          "idle_off": "Geen alarm",
+          "intrusion_alarm": "Inbraakalarm",
+          "intrusion_alarm_off_requested": "Inbraakalarm uitschakelen aangevraagd",
+          "intrusion_alarm_on_requested": "Inbraakalarm inschakelen aangevraagd",
+          "mute_secondary_alarm_requested": "Dempen aangevraagd",
+          "primary_alarm": "Rookalarm",
+          "secondary_alarm": "Alarm van een andere melder"
+        }
+      },
+      "smoke_test": {
+        "name": "Rooktest",
+        "state": {
+          "communication_test_ok": "Communicatietest OK",
+          "communication_test_requested": "Communicatietest aangevraagd",
+          "communication_test_sent": "Communicatietest verzonden",
+          "none": "Geen",
+          "smoke_test_failed": "Rooktest mislukt",
+          "smoke_test_ok": "Rooktest OK",
+          "smoke_test_requested": "Rooktest aangevraagd"
+        }
+      },
+      "temperature_rating": {
+        "name": "Beoordeling temperatuur",
+        "state": {
+          "bad": "Slecht",
+          "good": "Goed",
+          "medium": "Gemiddeld"
+        }
+      },
+      "valve_position": {
+        "name": "Ventielstand"
+      },
+      "valve_status": {
+        "name": "Ventielstatus",
+        "state": {
+          "error": "Fout",
+          "fix_motor_logic_in_progress": "Motorlogica wordt hersteld",
+          "fix_motor_logic_requested": "Herstel van motorlogica aangevraagd",
+          "fix_motor_logic_successful": "Motorlogica hersteld",
+          "in_start_position": "In startpositie",
+          "no_motor_error": "Motorfout",
+          "no_valve_body_error": "Geen ventiellichaam",
+          "not_available": "Niet beschikbaar",
+          "range_too_big": "Bereik te groot",
+          "range_too_small": "Bereik te klein",
+          "run_to_start_position": "Naar startpositie bewegen",
+          "start_position_requested": "Startpositie aangevraagd",
+          "valve_adaption_in_progress": "Ventielaanpassing bezig",
+          "valve_adaption_requested": "Ventielaanpassing aangevraagd",
+          "valve_adaption_successful": "Ventielaanpassing geslaagd",
+          "valve_too_tight": "Ventiel te strak"
+        }
+      },
+      "ventilation_delay": {
+        "name": "Ventilatievertraging"
+      },
+      "water_alarm": {
+        "name": "Wateralarm",
+        "state": {
+          "alarm_muted": "Gedempt",
+          "alarm_off": "Uit",
+          "water_alarm": "Wateralarm"
+        }
+      }
+    },
+    "switch": {
+      "acoustic_signal": {
+        "name": "Akoestisch signaal"
+      },
+      "air_purity_guardian": {
+        "name": "Luchtzuiverheidsbewaker"
+      },
+      "away_mode": {
+        "name": "Afwezigheidsmodus"
+      },
+      "bypass": {
+        "name": "Alarm omzeilen"
+      },
+      "camera_light": {
+        "name": "Cameralamp"
+      },
+      "camera_notifications": {
+        "name": "Meldingen"
+      },
+      "child_lock": {
+        "name": "Kinderslot"
+      },
+      "decalcification_protection": {
+        "name": "Ontkalkingsbescherming"
+      },
+      "energy_saving_mode": {
+        "name": "Energiebesparingsmodus"
+      },
+      "heat_surplus": {
+        "name": "Warmteoverschot"
+      },
+      "humidity_warning": {
+        "name": "Vochtigheidswaarschuwing"
+      },
+      "motion_light": {
+        "name": "Bewegingslicht"
+      },
+      "nightly_promise": {
+        "name": "Nachtelijke belofte"
+      },
+      "pet_immunity": {
+        "name": "Huisdierimmuniteit"
+      },
+      "pre_alarm": {
+        "name": "Voor-alarm"
+      },
+      "presence_simulation": {
+        "name": "Aanwezigheidssimulatie"
+      },
+      "push_notifications": {
+        "name": "Pushmeldingen"
+      },
+      "routing": {
+        "name": "Routering"
+      },
+      "silent_mode": {
+        "name": "Stille modus"
+      },
+      "summer_mode": {
+        "name": "Zomermodus"
+      },
+      "tamper_protection": {
+        "name": "Sabotagebeveiliging"
+      },
+      "temperature_drop": {
+        "name": "Temperatuurdaling bij open raam"
+      },
+      "vibration_detection": {
+        "name": "Trillingsdetectie"
+      }
+    }
+  },
+  "exceptions": {
+    "cannot_connect": {
+      "message": "Kan geen verbinding maken met de controller: {error}"
+    },
+    "command_failed": {
+      "message": "De controller heeft de opdracht niet uitgevoerd: {error}"
+    },
+    "command_invalid": {
+      "message": "De opdracht wordt niet ondersteund: {error}"
+    },
+    "end_in_the_past": {
+      "message": "Het einde {until} ligt in het verleden."
+    },
+    "invalid_certificate": {
+      "message": "Het opgeslagen clientcertificaat kan niet worden gelezen."
+    },
+    "not_paired": {
+      "message": "De controller accepteert het clientcertificaat niet."
+    }
+  },
+  "issues": {
+    "controller_message": {
+      "description": "De controller meldt {code} ({category}) voor {device}. Als je dit probleem oplost, wordt het bericht op de controller verwijderd.",
+      "title": "Bericht van de controller: {code}"
+    },
+    "controller_offline": {
+      "description": "Home Assistant heeft de controller {title} al een tijdje niet bereikt: {error}\n\nControleer of hij stroom heeft en met het netwerk is verbonden. De integratie maakt zelf opnieuw verbinding.",
+      "title": "{title} is onbereikbaar"
+    },
+    "device_unavailable": {
+      "description": "{device} is niet bereikbaar voor de controller. Controleer de voeding of de batterijen; als je dit probleem oplost, wordt het bericht op de controller verwijderd.",
+      "title": "Apparaat niet beschikbaar: {device}"
+    },
+    "intrusion_alarm": {
+      "description": "Het inbraakdetectiesysteem heeft alarm geslagen. Als je dit probleem oplost, wordt het bericht op de controller verwijderd.",
+      "title": "Inbraakalarm"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "data": {
+          "verify_certificate": "Het certificaat van de controller verifiëren"
+        },
+        "data_description": {
+          "verify_certificate": "Controleer of de controller een door Bosch ondertekend certificaat toont."
+        },
+        "title": "Opties"
+      }
+    }
+  },
+  "services": {
+    "set_temporary_temperature": {
+      "description": "Houdt een temperatuur een tijdje vast; daarna volgt de kamer weer het schema.",
+      "fields": {
+        "duration": {
+          "description": "Hoe lang de temperatuur wordt vastgehouden. Geef een duur of een einde op.",
+          "name": "Duur"
+        },
+        "temperature": {
+          "description": "Temperatuur die wordt vastgehouden.",
+          "name": "Temperatuur"
+        },
+        "until": {
+          "description": "Wanneer er wordt teruggekeerd naar het schema. Geef een duur of een einde op.",
+          "name": "Tot"
+        }
+      },
+      "name": "Tijdelijke temperatuur instellen"
+    }
+  }
+}

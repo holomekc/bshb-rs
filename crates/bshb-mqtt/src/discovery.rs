@@ -198,9 +198,10 @@ impl Discovery<'_> {
     /// Connectivity sensor of the bridge itself, attached to the controller device.
     pub fn bridge(&self, controller: &HaDevice) -> Config {
         let unique_id = format!("{}_bridge", controller.id);
-        let name = match self.language {
-            Language::De => "Bridge-Verbindung",
-            Language::En => "Bridge connection",
+        let name = if self.language == Language::De {
+            "Bridge-Verbindung"
+        } else {
+            "Bridge connection"
         };
         let payload = json!({
             "unique_id": format!("{ID_PREFIX}{unique_id}"),

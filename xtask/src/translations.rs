@@ -1,4 +1,4 @@
-//! `custom_components/bshb/translations/{en,de}.json` for the Home Assistant integration.
+//! `custom_components/bshb/translations/<language>.json` for the Home Assistant integration.
 //!
 //! The integration's own texts (config flow, options, exceptions, its own issues) are written
 //! by hand: English in `strings.json`, other languages in their translation file. Entity names
@@ -13,7 +13,9 @@ use std::path::Path;
 use serde_json::Value;
 
 /// Languages with a translation file.
-const LANGUAGES: &[&str] = &["en", "de"];
+const LANGUAGES: &[&str] = &[
+    "en", "de", "fr", "nl", "it", "es", "pt", "pl", "cs", "sk", "da", "sv", "nb", "fi",
+];
 const ENTITY: &str = "entity";
 const ISSUES: &str = "issues";
 

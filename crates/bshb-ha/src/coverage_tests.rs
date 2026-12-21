@@ -9,9 +9,6 @@ use crate::spec::{SPECS, When};
 use crate::system::{SystemStates, issue_keys, system_entities};
 use crate::{entities, schema};
 
-const EN: &str = include_str!("../translations/en.json");
-const DE: &str = include_str!("../translations/de.json");
-
 /// A state with every schema field set to a value of its type.
 fn full_state(service_id: &str) -> Value {
     let mut state = Map::new();
@@ -299,8 +296,9 @@ fn translations_match_the_entities() {
             }
         }
     }
-    for (lang, text) in [("en", EN), ("de", DE)] {
-        let json: Value = serde_json::from_str(text).expect("valid json");
+    for language in crate::Language::ALL {
+        let lang = language.code();
+        let json: Value = serde_json::from_str(language.json()).expect(lang);
         let mut have = BTreeSet::new();
         leaves("", &json, &mut have);
         let missing: Vec<_> = needed.difference(&have).collect();

@@ -434,7 +434,7 @@ mod tests {
         for e in &room {
             assert_eq!(e.name, None, "{}", e.unique_id);
             assert!(e.translation_key.is_some(), "{}", e.unique_id);
-            for language in [Language::En, Language::De] {
+            for language in Language::ALL {
                 let name = display_name(e, language).unwrap_or_default();
                 assert!(!name.is_empty(), "{}", e.unique_id);
                 assert!(!name.contains("Living room"), "{}: {name}", e.unique_id);

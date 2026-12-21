@@ -1,4 +1,4 @@
-//! Entity names and enum state labels from `translations/{en,de}.json`.
+//! Entity names and enum state labels from `translations/<language>.json`.
 //!
 //! Home Assistant integrations translate entities through `translation_key`. Consumers that
 //! cannot (e.g. MQTT discovery) look the texts up here.
@@ -10,9 +10,6 @@ use serde::Deserialize;
 
 use crate::model::{EntityDescription, Platform};
 
-const EN: &str = include_str!("../translations/en.json");
-const DE: &str = include_str!("../translations/de.json");
-
 /// Language of the bundled translations.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default, Deserialize)]
 #[serde(rename_all = "lowercase")]
@@ -20,14 +17,76 @@ pub enum Language {
     #[default]
     En,
     De,
+    Fr,
+    Nl,
+    It,
+    Es,
+    Pt,
+    Pl,
+    Cs,
+    Sk,
+    Da,
+    Sv,
+    Nb,
+    Fi,
 }
 
 impl Language {
+    /// Every bundled language, English first.
+    pub const ALL: [Self; 14] = [
+        Self::En,
+        Self::De,
+        Self::Fr,
+        Self::Nl,
+        Self::It,
+        Self::Es,
+        Self::Pt,
+        Self::Pl,
+        Self::Cs,
+        Self::Sk,
+        Self::Da,
+        Self::Sv,
+        Self::Nb,
+        Self::Fi,
+    ];
+
     /// Language code, e.g. `en`.
     pub fn code(self) -> &'static str {
         match self {
             Self::En => "en",
             Self::De => "de",
+            Self::Fr => "fr",
+            Self::Nl => "nl",
+            Self::It => "it",
+            Self::Es => "es",
+            Self::Pt => "pt",
+            Self::Pl => "pl",
+            Self::Cs => "cs",
+            Self::Sk => "sk",
+            Self::Da => "da",
+            Self::Sv => "sv",
+            Self::Nb => "nb",
+            Self::Fi => "fi",
+        }
+    }
+
+    /// The bundled translation file.
+    pub(crate) fn json(self) -> &'static str {
+        match self {
+            Self::En => include_str!("../translations/en.json"),
+            Self::De => include_str!("../translations/de.json"),
+            Self::Fr => include_str!("../translations/fr.json"),
+            Self::Nl => include_str!("../translations/nl.json"),
+            Self::It => include_str!("../translations/it.json"),
+            Self::Es => include_str!("../translations/es.json"),
+            Self::Pt => include_str!("../translations/pt.json"),
+            Self::Pl => include_str!("../translations/pl.json"),
+            Self::Cs => include_str!("../translations/cs.json"),
+            Self::Sk => include_str!("../translations/sk.json"),
+            Self::Da => include_str!("../translations/da.json"),
+            Self::Sv => include_str!("../translations/sv.json"),
+            Self::Nb => include_str!("../translations/nb.json"),
+            Self::Fi => include_str!("../translations/fi.json"),
         }
     }
 }
@@ -36,13 +95,17 @@ impl std::str::FromStr for Language {
     type Err = String;
 
     fn from_str(s: &str) -> Result<Self, Self::Err> {
-        match s.trim().to_ascii_lowercase().as_str() {
-            "en" => Ok(Self::En),
-            "de" => Ok(Self::De),
-            other => Err(format!(
-                "unsupported language {other:?} (expected en or de)"
-            )),
-        }
+        let code = s.trim().to_ascii_lowercase();
+        Self::ALL
+            .into_iter()
+            .find(|l| l.code() == code)
+            .ok_or_else(|| {
+                let all: Vec<_> = Self::ALL.iter().map(|l| l.code()).collect();
+                format!(
+                    "unsupported language {code:?} (expected one of {})",
+                    all.join(", ")
+                )
+            })
     }
 }
 
@@ -62,13 +125,13 @@ struct Entry {
 /// The parsed translations of `language`. An unparsable file yields no texts instead of a
 /// panic; the unit tests guarantee that the bundled files parse.
 fn file(language: Language) -> &'static File {
-    static EN_FILE: OnceLock<File> = OnceLock::new();
-    static DE_FILE: OnceLock<File> = OnceLock::new();
-    let (cell, json) = match language {
-        Language::En => (&EN_FILE, EN),
-        Language::De => (&DE_FILE, DE),
-    };
-    cell.get_or_init(|| serde_json::from_str(json).unwrap_or_default())
+    static FILES: [OnceLock<File>; Language::ALL.len()] =
+        [const { OnceLock::new() }; Language::ALL.len()];
+    let index = Language::ALL
+        .iter()
+        .position(|l| *l == language)
+        .unwrap_or_default();
+    FILES[index].get_or_init(|| serde_json::from_str(language.json()).unwrap_or_default())
 }
 
 fn entry(platform: Platform, key: &str, language: Language) -> Option<&'static Entry> {
@@ -147,9 +210,10 @@ mod tests {
 
     #[test]
     fn bundled_files_parse() {
-        for json in [EN, DE] {
-            let parsed: Result<File, _> = serde_json::from_str(json);
-            assert!(!parsed.expect("parses").entity.is_empty());
+        for language in Language::ALL {
+            let parsed: Result<File, _> = serde_json::from_str(language.json());
+            let parsed = parsed.unwrap_or_else(|e| panic!("{}: {e}", language.code()));
+            assert!(!parsed.entity.is_empty());
         }
     }
 
@@ -173,7 +237,9 @@ mod tests {
             None
         );
         assert_eq!("DE".parse(), Ok(Language::De));
-        assert!("fr".parse::<Language>().is_err());
+        assert_eq!(" fr ".parse(), Ok(Language::Fr));
+        assert_eq!("nb".parse(), Ok(Language::Nb));
+        assert!("xx".parse::<Language>().is_err());
         assert_eq!(Language::default().code(), "en");
     }
 
