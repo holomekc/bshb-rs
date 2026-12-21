@@ -32,7 +32,7 @@ Unique id suffix = `<service>_<role>`. Abbreviations: cfg = entity category conf
 | ShutterContact | contact | binary_sensor (main) | door for profiles ENTRANCE_DOOR, FRENCH_WINDOW, else window; on = OPEN |
 | Bypass | bypass | switch | BYPASS_ACTIVE/INACTIVE |
 | VibrationSensor | vibration / vibration_detection / vibration_sensitivity | binary_sensor / switch / select | detection + sensitivity cfg |
-| SurveillanceAlarm | alarm_state | enum sensor | |
+| SurveillanceAlarm | alarm_state / smoke | enum sensor / binary_sensor (main, smoke) | smoke only on SMOKE_DETECTION_SYSTEM: on = ALARM_ON, ALARM_MUTED (all detectors incl. Twinguards) |
 | IntrusionDetectionControl | mute | button | `POST /intrusion/actions/mute` |
 | SmokeDetectionControl | mute | button | PUT `value REQUEST_MUTE_SECONDARY_ALARMS` |
 | BatteryLevel | battery | binary_sensor | diag, fault LOW_BATTERY / CRITICALLY_LOW_BATTERY |
@@ -47,12 +47,12 @@ Unique id suffix = `<service>_<role>`. Abbreviations: cfg = entity category conf
 | EnergySavingMode | energy_saving_mode | switch | cfg |
 | LedBrightnessConfiguration | led_brightness | number | cfg, % |
 | AirQualityLevel | temperature, humidity | sensor | only if the device lacks TemperatureLevel / HumidityLevel |
-| AirQualityLevel | purity / air_quality, air_quality_description / *_rating | sensor / enum sensors | ppm CO2; ratings off |
-| SmokeDetectorCheck | smoke_test | enum sensor | diag |
+| AirQualityLevel | purity / air_quality, air_quality_description / *_rating | sensor / enum sensors | ppm CO2 |
+| SmokeDetectorCheck | smoke_test | enum sensor | diag; no test button (only `access: r` fields) |
 | SmokeSensitivity | smoke_sensitivity / pre_alarm | select / switch | cfg |
 | TwinguardNightlyPromise | nightly_promise | switch | cfg |
-| Alarm | smoke / smoke_alarm_state | binary_sensor (main) / enum sensor | on = PRIMARY_ALARM |
-| LatestMotion | last_motion | sensor | timestamp |
+| Alarm | smoke / smoke_alarm_state | binary_sensor (main) / enum sensor | plain smoke detectors (Twinguards lack it); on = PRIMARY_ALARM |
+| LatestMotion | motion_detected / last_motion | binary_sensor (main, motion) / sensor | on for 3 min after `latestMotionDetected` (`Recent`) / timestamp |
 | MultiLevelSensor | illuminance | sensor | lx |
 | OccupancyDetection | occupancy | binary_sensor | |
 | LatestTamper | tamper / tamper_protection | binary_sensor / switch | diag / cfg |
@@ -64,7 +64,7 @@ Unique id suffix = `<service>_<role>`. Abbreviations: cfg = entity category conf
 | PrivacyMode | privacy_mode | binary_sensor | on = ENABLED |
 | CameraNotification | camera_notifications | switch | cfg |
 | CameraLight | camera_light | switch | ON/OFF |
-| PresenceSimulationConfiguration | presence_simulation | binary_sensor | running |
+| PresenceSimulationConfiguration | presence_simulation | switch | `enabled` (writable despite the schema) |
 | VentilationDelay | ventilation_delay | sensor | diag |
 | OutdoorSirenPowerSupply | battery_level | sensor | diag, % |
 
@@ -84,5 +84,6 @@ Controller-level unless noted; each only when its source answers (`src/system/<m
 ## Known schema gaps
 - Room climate setpoint range/step is not in the schema (fixed 5-30 °C, 0.5).
 - Virtual devices (INTRUSION_DETECTION_SYSTEM, SMOKE_DETECTION_SYSTEM, VENTILATION_SERVICE) have no service list in the schema `devices`; coverage tests add them by hand.
+- Schema read-only flags can be wrong: presence simulation `enabled` is writable (`WRITABLE_DESPITE_SCHEMA`); SmokeDetectorCheck, ChildProtection, PrivacyMode are writable services with only `access: r` fields.
 - Services without `stateType` (BoilerHeating, ChildProtection, DimmerConfiguration, ElectricalFaults, ImpulseSwitch, SwitchConfiguration) can never be written.
 - The controller does not report the active light color mode.

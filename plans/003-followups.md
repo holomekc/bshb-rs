@@ -2,7 +2,6 @@
 
 Goal: close the loose ends left by plan 002 and get the repository ready to go public.
 
-- [ ] MQTT entity ids of the temperature-drop switches come out doubled (`switch.<room>_<room>_temperaturabsenkung…`) although name and device name are right: find why and fix.
 - [ ] Repair issue placeholders show raw `surveillanceEvents` JSON with millisecond timestamps: render readable text.
 - [ ] CommunicationQuality reports `UNKNOWN`: map it (or treat as unknown value) instead of an odd state.
 - [ ] `include_str!` of files outside the crate (schema, translations) vs `cargo package`: make the crates packageable.

@@ -21,7 +21,7 @@ description: Crates, data flow and invariants of bshb-rs; tolerant decoding and 
 
 ## Data flow
 1. `bshb-hub` reads `/devices`, `/services`, `/rooms`, `/scenarios`, `/userdefinedstates`, `/information` plus `bshb_ha::system_sources()` and streams long-poll events (`PollItem::Event(Value)`).
-2. `bshb-hub::Installation` keeps the latest documents and feeds them to `bshb-ha` (`ha_device`, `entities`, `ServiceStates`, `SystemStates`, `value`); bridge and wheel only consume the hub.
+2. `bshb-hub::Installation` keeps the latest documents and feeds them to `bshb-ha` (`ha_device`, `entities`, `ServiceStates`, `SystemStates`, `value`), adds what the pure mapping cannot know (the clock for time-dependent values, English `object_id`s from device names, parents-first device order); bridge and wheel only consume the hub.
 3. An HA command (MQTT `set` topic or integration entity) → `Hub::command` → `bshb-ha` (`SystemStates::command` covers all) → `Command` (`PutState` / `Operation` / `Rest`, path relative to `/smarthome`) → client `request`; the new state returns as an event.
 4. `PollItem::Subscribed` after the first subscribe or a resubscribe = events may be lost → consumers re-read all state.
 

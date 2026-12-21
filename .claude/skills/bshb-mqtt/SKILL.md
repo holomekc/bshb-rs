@@ -22,8 +22,8 @@ Daemon on `bshb_hub::Hub` (the one controller runtime: cache, system sources, lo
 `<node>` = device id, `<key>` = `<service>_<role>`, `<object>` = unique id; all sanitized (char outside `[A-Za-z0-9_-]` → `_`). Defaults: base `bshb`, prefix `homeassistant`. Everything QoS 1. Numbers: integral floats print without `.0` (`Display`, not `json!`).
 
 ## Discovery (`src/discovery.rs`)
-- One retained config per entity, each with the full `device` block: identifiers `bshb_<device id>`, `via_device` `bshb_<root device id>`, model/serial/sw/suggested area from `bshb-ha::ha_device`.
-- `unique_id` = `bshb_` + the `bshb-ha` unique id (stable, never change). `name: null` for the device's main feature, else the translated display name (`homeassistant.language`, `en`/`de`).
+- One retained config per entity, each with the full `device` block: identifiers `bshb_<device id>`, `via_device` `bshb_<ha_device.via_device>` (parent device, else controller), model/serial/sw/suggested area from `bshb-ha::ha_device`.
+- `unique_id` = `bshb_` + the `bshb-ha` unique id (stable, never change). `default_entity_id` = `<platform>.<object_id>` from the hub snapshot (English id, skill `bshb-ha-mapping`; HA keeps registered ids). `name: null` for the device's main feature, else the translated display name (`homeassistant.language`, `en`/`de`).
 - Availability: `[bridge/state, <node>/availability]`, mode `all`; controller-level entities (scenarios, user-defined states, system entities) only the bridge topic. Extra entity: bridge connectivity binary sensor `bshb_<controller>_bridge` (diagnostic).
 - Platforms beyond the 11 entity platforms: `update` (controller firmware; install = command) and `device_automation` triggers from `bshb_ha::device_triggers`: they reuse the event entity's state topic (`value_template` on `event_type`, `payload` = event type) and carry no unique_id/availability (consistency checks special-case them).
 - Each render yields the full retained set; topics published before but not rendered now get an empty retained payload (removed/deleted devices, stale configs from earlier runs seen via `<prefix>/+/<base>/+/config`).
