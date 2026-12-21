@@ -6,7 +6,6 @@
 
 use std::fmt;
 use std::path::Path;
-use std::sync::Arc;
 
 use base64::Engine as _;
 use rcgen::{
@@ -197,10 +196,6 @@ impl ClientCertificate {
         })?;
         Ok(certified)
     }
-
-    pub(crate) fn certified_key_arc(&self) -> Result<Arc<CertifiedKey>> {
-        self.certified_key().map(Arc::new)
-    }
 }
 
 fn generate_rsa_key_pair(bits: usize) -> Result<KeyPair> {
@@ -290,7 +285,9 @@ mod tests {
             pem.push_str(std::str::from_utf8(line).unwrap());
             pem.push('\n');
         }
-        pem.push_str(&format!("-----END {label}-----\n"));
+        pem.push_str("-----END ");
+        pem.push_str(label);
+        pem.push_str("-----\n");
         pem
     }
 
