@@ -31,8 +31,6 @@
 All three share one mapping of controller services to Home Assistant entities, so the
 integration and the bridge show the same entities with the same ids.
 
-> **Status:** preview, before the first release.
-
 ## Features
 
 - **Local push**: events arrive by long polling, nothing goes through a cloud.
@@ -50,15 +48,19 @@ integration and the bridge show the same entities with the same ids.
 
 ## Home Assistant integration
 
-**Install**: copy `custom_components/bshb` into the `custom_components` folder of your Home
-Assistant configuration and restart. Home Assistant installs the `bshb` Python package (Rust
-inside) from PyPI.
+**Install** with [HACS](https://hacs.xyz): *HACS → ⋮ → Custom repositories*, add
+`https://github.com/holomekc/bshb-rs` as type *Integration*, install **Bosch Smart Home
+(local)** and restart Home Assistant.
 
 **Configure**: *Settings → Devices & services → Add integration → Bosch Smart Home (local)*;
 controllers on the network are also discovered. Enter the controller's address, then either
 
 - **pair** a new client: enter the system password and press the button on the controller, or
 - use an **existing certificate** and key (PEM).
+
+The integration finds the Bosch devices and creates their entities. The controller pushes
+changes through long polling. Names follow Home Assistant's language; entity ids are English
+in every language. Use *Reconfigure* on the entry after a new address.
 
 | | |
 |---|---|
@@ -67,7 +69,7 @@ controllers on the network are also discovered. Enter the controller's address, 
 | Device triggers | key presses of buttons and universal switches |
 | Repairs | controller messages appear as repair issues; fixing one deletes the message |
 | Options | certificate verification |
-| Also | reauthentication, *Reconfigure* for a new address, diagnostics (anonymized) |
+| Also | reauthentication, diagnostics (anonymized) |
 
 ## MQTT bridge
 
